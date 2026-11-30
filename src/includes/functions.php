@@ -2128,6 +2128,17 @@ function betweenURLs($page, $total, $base_url, $urlappend, &$prevPage, &$nextPag
         $next = $page + 1;
         $nextPage = urlRewriteWithDomain($base_url . $urlappend . $next, NV_MAIN_DOMAIN);
     }
+
+    /**
+     * @hook between_urls Sau khi xác định liên kết trang trước, trang sau trong betweenURLs. Dùng để xử lý thêm cho trang phân trang, VD: noindex khi không có dữ liệu hoặc vượt số trang cho phép
+     * @param int $page Trang hiện tại
+     * @param int $total Tổng số trang
+     * @param string $base_url
+     * @param string $urlappend
+     * @param string $prevPage Liên kết trang trước (tham chiếu, hook có thể thay đổi)
+     * @param string $nextPage Liên kết trang sau (tham chiếu, hook có thể thay đổi)
+     */
+    nv_apply_hook('', 'between_urls', [$page, $total, $base_url, $urlappend, &$prevPage, &$nextPage]);
 }
 
 /**
