@@ -2135,10 +2135,10 @@ function betweenURLs($page, $total, $base_url, $urlappend, &$prevPage, &$nextPag
      * @param int $total Tổng số trang
      * @param string $base_url
      * @param string $urlappend
-     * @param string $prevPage Liên kết trang trước
-     * @param string $nextPage Liên kết trang sau
+     * @param string $prevPage Liên kết trang trước (tham chiếu, hook có thể thay đổi)
+     * @param string $nextPage Liên kết trang sau (tham chiếu, hook có thể thay đổi)
      */
-    nv_apply_hook('', 'between_urls', [$page, $total, $base_url, $urlappend, $prevPage, $nextPage]);
+    nv_apply_hook('', 'between_urls', [$page, $total, $base_url, $urlappend, &$prevPage, &$nextPage]);
 }
 
 /**
