@@ -102,4 +102,4 @@ Không commit, trừ khi Dev yêu cầu.
 
 - CSS biên dịch và file `.map` được sửa trực tiếp cùng file SCSS nguồn. Thay đổi chỉ nằm trong comment banner nên kết quả giống hệt khi build lại bằng npm, không cần chạy `npm run site-css`, `admin-css`, `core-css`.
 - Lên phiên bản lớn mới (ví dụ 6.x): sửa hằng `BANNER_VERSION` trong `tools/update-banner.php` trước khi chạy skill.
-- Chuỗi sinh header trong code (`NV_FILEHEAD` ở `src/includes/constants.php`, `IP_FILEHEAD` ở `tools/GeoLite2/src/functions.php`) không phải comment nên tool không đụng tới.
+- Chuỗi sinh header trong code (`NV_FILEHEAD` ở `src/includes/constants.php`) không phải comment nên tool không đụng tới.

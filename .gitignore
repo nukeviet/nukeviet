@@ -24,10 +24,6 @@
 /vendor
 /.env
 
-/tools/GeoLite2/libs/*
-!/tools/GeoLite2/libs/.gitkeep
-/tools/GeoLite2/release
-
 /src/assets/css/*.opt.css
 /src/assets/logo_*
 /src/assets/about
