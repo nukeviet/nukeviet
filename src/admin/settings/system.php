@@ -121,6 +121,16 @@ if ($nv_Request->isset_request('checkss', 'post') and csrf_check($nv_Request->ge
         if (empty($site_timezone) or (!empty($site_timezone) and (in_array($site_timezone, $timezone_array, true) or $site_timezone == 'byCountry'))) {
             $array_config_global['site_timezone'] = $site_timezone;
         }
+
+        // Chỉ bật được xác định quốc gia bằng dữ liệu IP khi đã chép đủ data/ip và data/ip6
+        $array_config_global['geoip_data'] = (int) $nv_Request->get_bool('geoip_data', 'post', false);
+        if ($array_config_global['geoip_data'] and (!is_dir(NV_ROOTDIR . '/' . NV_IP_DIR) or !is_dir(NV_ROOTDIR . '/' . NV_IP_DIR . '6'))) {
+            nv_jsonOutput([
+                'status' => 'error',
+                'mess' => $nv_Lang->getModule('geoip_data_missing', NV_IP_DIR, NV_IP_DIR . '6'),
+                'input' => 'geoip_data'
+            ]);
+        }
         $my_domains = $nv_Request->get_title('my_domains', 'post', '');
         if (!empty($my_domains)) {
             $my_domains = array_map('trim', explode(',', $my_domains));

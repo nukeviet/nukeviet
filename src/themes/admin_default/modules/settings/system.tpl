@@ -114,6 +114,18 @@
                                 {/foreach}
                             </select>
                             <div class="form-text">{$LANG->getModule('current_time', $smarty.const.NV_CURRENTTIME|ddatetime:1:0)}</div>
+                            {if not $smarty.const.NV_GEOIP_AVAILABLE and $GDATA.site_timezone eq 'byCountry'}
+                            <div class="form-text text-warning-emphasis">{$LANG->getGlobal('geoip_unavailable')}</div>
+                            {/if}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-8 col-lg-6 col-xxl-5 offset-sm-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="geoip_data" value="1"{if not empty($GDATA.geoip_data)} checked{/if} role="switch" id="element_geoip_data">
+                                <label class="form-check-label" for="element_geoip_data">{$LANG->getModule('geoip_data')}</label>
+                            </div>
+                            <div class="form-text">{$LANG->getModule('geoip_data_help', $smarty.const.NV_IP_DIR, $smarty.const.NV_IP_DIR|cat:'6')}</div>
                         </div>
                     </div>
                     {/if}
@@ -203,6 +215,9 @@
                                     <label class="form-check-label" for="element_lang_geo">{$LANG->getModule('lang_geo')}</label>
                                 </div>
                                 <div class="mt-1"><a href="{$smarty.const.NV_BASE_ADMINURL}index.php?{$smarty.const.NV_LANG_VARIABLE}={$smarty.const.NV_LANG_DATA}&amp;{$smarty.const.NV_NAME_VARIABLE}=language&amp;{$smarty.const.NV_OP_VARIABLE}=countries">{$LANG->getModule('lang_geo_config')}</a></div>
+                                {if not $smarty.const.NV_GEOIP_AVAILABLE}
+                                <div class="form-text text-warning-emphasis">{$LANG->getGlobal('geoip_unavailable')}</div>
+                                {/if}
                             </div>
                         </div>
                     </div>

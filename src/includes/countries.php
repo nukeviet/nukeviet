@@ -244,7 +244,11 @@ $countries = [
     'ZZ' => ['RES', 'Reserved', '', '', '']
 ];
 
-function inet_to_bits($inet)
+/**
+ * @param string $inet
+ * @return string
+ */
+function inet_to_bits(string $inet): string
 {
     $unpacked = unpack('A16', $inet);
     $unpacked = str_split($unpacked[1]);
@@ -257,9 +261,11 @@ function inet_to_bits($inet)
 }
 
 /**
- * nv_getCountry_from_file()
+ * Xác định quốc gia từ dữ liệu IP trong data/ip (IPv4) và data/ip6 (IPv6).
+ * Dữ liệu này không có sẵn trong core, quản trị tự cài rồi bật cấu hình geoip_data.
  *
  * @param string $ip
+ * @return string Mã quốc gia, ZZ nếu không xác định được
  */
 function nv_getCountry_from_file($ip)
 {
@@ -277,7 +283,8 @@ function nv_getCountry_from_file($ip)
         }
     } elseif (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
         $numbers = explode(':', $ip);
-        if (preg_match('/^[a-f0-9]*$/i', $numbers[0]) && file_exists(NV_ROOTDIR . '/' . NV_IP_DIR . '6/' . $numbers[0] . '.php')) {
+        $file = NV_ROOTDIR . '/' . NV_IP_DIR . '6/' . strtolower($numbers[0]) . '.php';
+        if (preg_match('/^[a-f0-9]+$/i', $numbers[0]) && file_exists($file)) {
             $ip_pton = inet_pton($ip);
 
             // Đảm bảo inet_pton không trả về false (tránh Fatal Error PHP 8)
@@ -285,7 +292,7 @@ function nv_getCountry_from_file($ip)
                 $binaryip = inet_to_bits($ip_pton);
 
                 $ranges = [];
-                include NV_ROOTDIR . '/' . NV_IP_DIR . '6/' . $numbers[0] . '.php';
+                include $file;
 
                 foreach ($ranges as $cidrnet => $country) {
                     [$net, $maskbits] = explode('/', $cidrnet);

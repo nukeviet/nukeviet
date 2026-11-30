@@ -83,7 +83,11 @@ define('NV_CLIENT_IP', $client_info['ip']);
 
 // Xac dinh Quoc gia
 require NV_ROOTDIR . '/includes/countries.php';
-$client_info['country'] = $_SERVER['GEOIP_COUNTRY_CODE'] ?? nv_getCountry_from_cookie(NV_CLIENT_IP);
+// Dữ liệu IP không có sẵn trong core nên khi cài đặt chỉ lấy quốc gia từ header của máy chủ
+$client_info['country'] = strtoupper((string) ($_SERVER['GEOIP_COUNTRY_CODE'] ?? 'ZZ'));
+if (!isset($countries[$client_info['country']])) {
+    $client_info['country'] = 'ZZ';
+}
 
 // Mui gio
 require NV_ROOTDIR . '/includes/timezone.php';

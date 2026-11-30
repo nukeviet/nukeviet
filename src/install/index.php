@@ -868,6 +868,7 @@ if ($step == 1) {
                             ['sys', 'global', 'str_referer_blocker', $global_config['str_referer_blocker']],
                             ['sys', 'global', 'lang_multi', $global_config['lang_multi']],
                             ['sys', 'global', 'lang_geo', $global_config['lang_geo']],
+                            ['sys', 'global', 'geoip_data', $global_config['geoip_data']],
                             ['sys', 'global', 'ftp_server', $global_config['ftp_server']],
                             ['sys', 'global', 'ftp_port', $global_config['ftp_port']],
                             ['sys', 'global', 'ftp_user_name', $global_config['ftp_user_name']],

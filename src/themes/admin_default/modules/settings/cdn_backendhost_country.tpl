@@ -1,3 +1,6 @@
+{if not $smarty.const.NV_GEOIP_AVAILABLE}
+<div class="alert alert-warning" role="alert">{$LANG->getGlobal('geoip_unavailable')}</div>
+{/if}
 <form method="post" class="ajax-submit" action="{$smarty.const.NV_BASE_ADMINURL}index.php?{$smarty.const.NV_LANG_VARIABLE}={$smarty.const.NV_LANG_DATA}&amp;{$smarty.const.NV_NAME_VARIABLE}={$MODULE_NAME}&amp;{$smarty.const.NV_OP_VARIABLE}={$OP}&amp;by_country=1" novalidate>
     <input type="hidden" name="checkss" value="{$CHECKSS}">
     <ul class="list-group list-group-flush">

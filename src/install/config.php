@@ -87,6 +87,7 @@ $global_config['trusted_proxy_enable'] = 1;
 
 $global_config['lang_multi'] = 1;
 $global_config['lang_geo'] = 0;
+$global_config['geoip_data'] = 0;
 $global_config['site_lang'] = 'en';
 $global_config['engine_allowed'] = [];
 $global_config['site_theme'] = 'default';

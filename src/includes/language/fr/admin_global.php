@@ -105,3 +105,4 @@ $lang_global['merge_field_sys_langdata'] = 'Lang data';
 $lang_global['merge_field_sys_langinterface'] = 'Lang interface';
 $lang_global['merge_field_sys_assetsdir'] = 'Thumb dir du système';
 $lang_global['merge_field_sys_filesdir'] = 'Thumb dir du module';
+$lang_global['geoip_unavailable'] = 'Aucune source de détection du pays par IP : le serveur ne fournit pas de code pays (Cloudflare, GeoIP de Nginx) et la détection du pays à partir des données IP n\'est pas activée dans la Configuration du système. Tous les visiteurs sont considérés comme de pays inconnu, les fonctions basées sur le pays n\'auront aucun effet.';

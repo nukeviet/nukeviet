@@ -105,3 +105,4 @@ $lang_global['merge_field_sys_langdata'] = 'Lang data';
 $lang_global['merge_field_sys_langinterface'] = 'Lang interface';
 $lang_global['merge_field_sys_assetsdir'] = 'Thumb dir of system';
 $lang_global['merge_field_sys_filesdir'] = 'Thumb dir of module';
+$lang_global['geoip_unavailable'] = 'No IP-based country source: the server does not provide a country code (Cloudflare, Nginx GeoIP) and country detection using IP data is not enabled in System settings. All visitors are treated as unknown country, country-based features will have no effect.';

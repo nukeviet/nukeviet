@@ -40,6 +40,8 @@
 /src/uploads
 
 /src/config.php
+/src/data/ip
+/src/data/ip6
 /src/data/cache/*
 /src/data/config/config_ini.*.php
 /src/data/config/diagnostic-*.xml

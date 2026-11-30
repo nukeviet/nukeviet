@@ -105,3 +105,4 @@ $lang_global['merge_field_sys_langdata'] = 'Khóa ngôn ngữ data';
 $lang_global['merge_field_sys_langinterface'] = 'Khóa ngôn ngữ giao diện';
 $lang_global['merge_field_sys_assetsdir'] = 'Thư mục thumb của hệ thống';
 $lang_global['merge_field_sys_filesdir'] = 'Thư mục thumb của các module';
+$lang_global['geoip_unavailable'] = 'Chưa có nguồn xác định quốc gia theo IP: máy chủ không gửi mã quốc gia (Cloudflare, GeoIP của Nginx) và chưa bật xác định quốc gia bằng dữ liệu IP ở Cấu hình hệ thống. Mọi khách truy cập được coi là không xác định quốc gia, các chức năng theo quốc gia sẽ không có tác dụng.';

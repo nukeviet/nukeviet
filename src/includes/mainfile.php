@@ -112,21 +112,34 @@ if (NV_CLIENT_IP == 'none') {
 
 // Xac dinh Quoc gia
 require NV_ROOTDIR . '/includes/countries.php';
-if (isset($_SERVER['HTTP_CF_IPCOUNTRY'])) {
-    // Cloudflare IP Geolocation
+$geoip_available = true;
+if (isset($_SERVER['HTTP_CF_IPCOUNTRY']) and $ips->isProxyHeaderTrusted()) {
+    // Cloudflare IP Geolocation, là header của request nên chỉ tin khi đến từ proxy tin cậy
     $client_info['country'] = $_SERVER['HTTP_CF_IPCOUNTRY'];
 } elseif (isset($_SERVER['GEOIP_COUNTRY_CODE'])) {
     // fastcgi_param GEOIP_COUNTRY_CODE
     $client_info['country'] = $_SERVER['GEOIP_COUNTRY_CODE'];
-} elseif (isset($_SERVER['HTTP_GEOIP_COUNTRY_CODE'])) {
-    // proxy_set_header GEOIP_COUNTRY_CODE
+} elseif (isset($_SERVER['HTTP_GEOIP_COUNTRY_CODE']) and $ips->isProxyHeaderTrusted()) {
+    // proxy_set_header GEOIP_COUNTRY_CODE, chỉ tin khi đến từ proxy tin cậy
     $client_info['country'] = $_SERVER['HTTP_GEOIP_COUNTRY_CODE'];
 } elseif (isset($_SERVER['COUNTRY_CODE'])) {
     // fastcgi_param COUNTRY_CODE
     $client_info['country'] = $_SERVER['COUNTRY_CODE'];
-} else {
+} elseif (!empty($global_config['geoip_data'])) {
+    // Dữ liệu IP trong gói data/ip, data/ip6 cài thêm
     $client_info['country'] = nv_getCountry_from_cookie(NV_CLIENT_IP);
+} else {
+    $client_info['country'] = 'ZZ';
+    $geoip_available = false;
 }
+// Chỉ nhận mã quốc gia có trong $countries, giá trị khác (kể cả XX, T1 của Cloudflare) đưa về ZZ
+$client_info['country'] = strtoupper((string) $client_info['country']);
+if (!isset($countries[$client_info['country']])) {
+    $client_info['country'] = 'ZZ';
+}
+// Có nguồn xác định quốc gia theo IP hay không: header từ server hoặc dữ liệu IP đã cài
+define('NV_GEOIP_AVAILABLE', $geoip_available);
+unset($geoip_available);
 $client_info['ip'] = NV_CLIENT_IP;
 
 // Mui gio
