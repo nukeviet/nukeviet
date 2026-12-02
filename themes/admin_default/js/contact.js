@@ -7,12 +7,6 @@
  * @see https://github.com/nukeviet The NukeViet CMS GitHub project
  */
 
-$(document).ready(function() {
-    $('#departmentid').change(function() {
-        window.location.href = script_name + "?" + nv_lang_variable + "=" + nv_lang_data + "&" + nv_name_variable + "=" + nv_module_name + "&" + nv_fc_variable + "=supporter&departmentid=" + $(this).val();
-    });
-});
-
 function mark_as_unread() {
     $.ajax({
         type: "POST",
@@ -198,3 +192,18 @@ function nv_open_file($_this) {
     nv_open_browse(script_name + '?' + nv_name_variable + "=upload&popup=1&area=" + area + "&path=" + path + "&currentpath=" + currentpath + "&type=" + type, "NVImg", 850, 500, "resizable=no,scrollbars=no,toolbar=no,location=no,status=no");
     return false;
 }
+
+$(document).ready(function() {
+    // Luôn mở tab mới đối với liên kết trong nội dung liên hệ ngoài site gửi về
+    $('.contact-content-isolated a[href]').each(function() {
+        $(this).attr({
+            target: '_blank',
+            rel: 'noopener noreferrer nofollow',
+            title: this.href
+        });
+    });
+
+    $('#departmentid').change(function() {
+        window.location.href = script_name + "?" + nv_lang_variable + "=" + nv_lang_data + "&" + nv_name_variable + "=" + nv_module_name + "&" + nv_fc_variable + "=supporter&departmentid=" + $(this).val();
+    });
+});

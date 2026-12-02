@@ -113,3 +113,4 @@ $lang_module['mark_as_unprocess'] = 'Mark unprocess';
 $lang_module['tt3_row_title'] = 'Processed!';
 $lang_module['process'] = 'Processed!';
 $lang_module['row_new'] = 'New mail';
+$lang_module['content_security_warning'] = 'The content below was entered by the sender and may contain fake links or images. Check the address carefully before clicking a link (hover over it to see the real address). Never enter passwords or login details on a page opened from this content.';

@@ -28,7 +28,10 @@
 				<td>{DATA.cat}</td>
 			</tr>
 			<tr>
-				<td colspan="2">{DATA.content}</td>
+				<td colspan="2">
+					<div class="alert alert-warning contact-content-warning"><em class="fa fa-exclamation-triangle">&nbsp;</em>{LANG.content_security_warning}</div>
+					<div class="contact-content-isolated">{DATA.content}</div>
+				</td>
 			</tr>
 		</tbody>
 	</table>

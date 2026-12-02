@@ -114,3 +114,15 @@
 .listdata .tr2:hover {
     background: #f2f2f2;
 }
+
+.contact-content-isolated {
+    position: relative;
+    contain: paint;
+    isolation: isolate;
+    overflow: auto;
+    max-width: 100%;
+}
+
+.contact-content-warning {
+    margin-bottom: 10px;
+}
