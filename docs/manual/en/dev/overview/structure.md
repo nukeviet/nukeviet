@@ -84,7 +84,7 @@ Each entry point file defines a constant marking the request type, then loads `i
 | `install/` | Installer and upgrade data |
 | `config.php` | Database connection details, created on install |
 
-When `config.php` does not exist, the system redirects to the installer in `install/` ([src/includes/mainfile.php#L57](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L57)).
+When `config.php` does not exist, the system redirects to the installer in `install/` ([src/includes/mainfile.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php), tìm `if (file_exists(NV_ROOTDIR . '/' . NV_CONFIG_FILENAME))`).
 
 ## `includes/` - system core
 
@@ -138,7 +138,7 @@ Each subdirectory is a system admin area. These are not modules: they cannot be 
 | `upload` | Upload |
 | `webtools` | Webtools |
 
-Each area has `admin.menu.php`, `functions.php` and one `<op>.php` file per page, like the admin part of a module ([src/admin/index.php#L94](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L94)).
+Each area has `admin.menu.php`, `functions.php` and one `<op>.php` file per page, like the admin part of a module ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `$include_functions = NV_ROOTDIR . '/' . NV_ADMINDIR`).
 
 ## `modules/` - modules
 

@@ -33,7 +33,7 @@ Bản cài mặc định có `about` (Giới thiệu) và `siteterms` (Điều k
 - Tạo: Quản trị → Quản lý Modules → Thêm module ảo, chọn Module gốc và nhập Tên module mới
 - Mọi module, gốc hay ảo, đều được ghi vào bảng `<prefix>_<lang>_modules`
 
-Khi xử lý request, router đọc bản ghi của module và gán 4 biến, không suy ra biến này từ biến kia ([src/index.php#L177](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L177)):
+Khi xử lý request, router đọc bản ghi của module và gán 4 biến, không suy ra biến này từ biến kia ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Global variable for module`):
 
 | Biến | Dùng cho | Module ảo `about` |
 |---|---|---|
@@ -80,7 +80,7 @@ Dựng link tới function: lấy alias qua `$module_info['alias']['<tên-functi
 
 ### `$array_op`
 
-Op không khớp alias nào thì router tách theo `/` ([src/index.php#L188](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L188)):
+Op không khớp alias nào thì router tách theo `/` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Xac dinh biến $array_op`):
 
 ```php
 $array_op = [];
@@ -185,7 +185,7 @@ Hook là điểm mở rộng mà core hoặc module đặt sẵn trong code, t�
 - Đăng ký: `nv_add_hook()` trong file plugin
 
 ::: info Ví dụ
-Hook hệ thống trong [src/includes/footer.php#L39](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/footer.php#L39), cho phép sửa HTML trước khi gửi:
+Hook hệ thống trong [src/includes/footer.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/footer.php) (tìm `'change_site_buffer'`), cho phép sửa HTML trước khi gửi:
 
 ```php
 [$contents, $headers] = nv_apply_hook('', 'change_site_buffer', [$global_config, [$contents, $headers]], [$contents, $headers]);
@@ -210,10 +210,10 @@ nv_add_hook($module_name, 'change_site_buffer', $priority, $callback, $hook_modu
 | Vị trí file | Đăng ký |
 |---|---|
 | `includes/plugin/<tên>.php` | Kích hoạt tay tại Quản trị → Cấu hình → Thiết lập Plugin |
-| `modules/<module>/hooks/<tên>.php` | Tự đăng ký khi cài module ([src/admin/modules/setup.php#L62](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/modules/setup.php#L62)) |
+| `modules/<module>/hooks/<tên>.php` | Tự đăng ký khi cài module ([src/admin/modules/setup.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/modules/setup.php), tìm `// Kiểm tra các module liên quan nếu module này có hook`) |
 
 ::: info Ví dụ
-Hook sự kiện `user_delete`: module `users` phát khi xóa thành viên ([src/modules/users/functions.php#L412](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/users/functions.php#L412)). Module khác đăng ký plugin tại hook này để xóa dữ liệu của thành viên đó.
+Hook sự kiện `user_delete`: module `users` phát khi xóa thành viên ([src/modules/users/functions.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/users/functions.php), tìm `nv_apply_hook($module_name, 'user_delete'`). Module khác đăng ký plugin tại hook này để xóa dữ liệu của thành viên đó.
 :::
 
 ::: warning
@@ -276,7 +276,7 @@ Kiểm tra thuộc nhóm: `nv_user_in_groups('4,10')`.
 
 Quyền quản trị tính theo **cấp**, tách biệt với ID nhóm: 1 quản trị tối cao, 2 điều hành chung, 3 quản trị module được giao.
 
-Hằng xác định danh tính, đặt sẵn sau khi kiểm tra phiên ([src/includes/core/is_admin.php#L58](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/is_admin.php#L58)):
+Hằng xác định danh tính, đặt sẵn sau khi kiểm tra phiên ([src/includes/core/is_admin.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/is_admin.php), tìm `define('NV_IS_ADMIN', true);`):
 
 | Hằng | Có khi |
 |---|---|

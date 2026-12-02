@@ -1,0 +1,4 @@
+# Commit có sửa src/ hoặc docs/manual/ thì kiểm tra link từ tài liệu tới mã nguồn
+if git diff --cached --name-only | grep -qE '^(src|docs/manual)/'; then
+    node docs/manual/scripts/check-source-refs.mjs
+fi

@@ -84,7 +84,7 @@ Mỗi file điểm vào đặt một hằng đánh dấu loại request rồi n�
 | `install/` | Trình cài đặt và dữ liệu nâng cấp |
 | `config.php` | Thông tin kết nối CSDL, sinh ra khi cài đặt |
 
-Khi chưa có `config.php`, hệ thống chuyển sang trình cài đặt trong `install/` ([src/includes/mainfile.php#L57](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L57)).
+Khi chưa có `config.php`, hệ thống chuyển sang trình cài đặt trong `install/` ([src/includes/mainfile.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php), tìm `if (file_exists(NV_ROOTDIR . '/' . NV_CONFIG_FILENAME))`).
 
 ## `includes/` - lõi hệ thống
 
@@ -138,7 +138,7 @@ Mỗi thư mục con là một khu vực quản trị của hệ thống. Đây 
 | `upload` | Quản lý File |
 | `webtools` | Công cụ web |
 
-Mỗi khu vực có `admin.menu.php`, `functions.php` và mỗi trang một file `<op>.php`, tương tự phần quản trị của module ([src/admin/index.php#L94](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L94)).
+Mỗi khu vực có `admin.menu.php`, `functions.php` và mỗi trang một file `<op>.php`, tương tự phần quản trị của module ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `$include_functions = NV_ROOTDIR . '/' . NV_ADMINDIR`).
 
 ## `modules/` - các module
 

@@ -83,21 +83,21 @@ The admin area shares step 1, then follows its own flow; see [Admin area](#admin
 
 ## 1. Shared bootstrap
 
-Every entry point file (`index.php`, `admin/index.php`, `api.php`, `sload.php`, `mload.php`...) defines a constant marking the request type, then loads `includes/mainfile.php` ([src/index.php#L12](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L12)). This file builds the shared environment in a fixed order:
+Every entry point file (`index.php`, `admin/index.php`, `api.php`, `sload.php`, `mload.php`...) defines a constant marking the request type, then loads `includes/mainfile.php` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `define('NV_SYSTEM', true);`). This file builds the shared environment in a fixed order:
 
-| Order | Work | Available afterwards | Code line |
+| Order | Work | Available afterwards | Search in `mainfile.php` |
 |---|---|---|---|
-| 1 | Load constants, pre-generated configuration, Composer autoload | System constants, `$global_config` from file | [L30](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L30) |
-| 2 | Load `config.php`. If missing, redirect to the installer | `$db_config` | [L57](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L57) |
-| 3 | Load core function files | Shared functions | [L139](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L139) |
-| 4 | Parse friendly URLs into `$_GET`, create the request object | `$nv_Request` | [L151](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L151) |
-| 5 | Determine the language | `NV_LANG_DATA`, `NV_LANG_INTERFACE`, `$nv_Lang` | [L194](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L194) |
-| 6 | Load registered plugins, call hook `check_server` | Plugins | [L218](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L218) |
-| 7 | Cache, device detection, captcha, flood protection, hook `sector1` | `$nv_Cache`, `$client_info` | [L257](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L257) |
-| 8 | Connect to the database, read configuration | `$db`, full `$global_config`, `$module_config` | [L329](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L329) |
-| 9 | Run cronjobs when due | | [L458](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L458) |
-| 10 | Check the admin session, close the site during maintenance or upgrade | `$admin_info`, `NV_IS_ADMIN`... | [L501](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L501) |
-| 11 | Hook `modify_global_config`, read the module list, hook `sector2` | `$sys_mods` | [L536](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L536) |
+| 1 | Load constants, pre-generated configuration, Composer autoload | System constants, `$global_config` from file | [`// Ket noi voi cac file constants, config`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 2 | Load `config.php`. If missing, redirect to the installer | `$db_config` | [`if (file_exists(NV_ROOTDIR . '/' . NV_CONFIG_FILENAME))`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 3 | Load core function files | Shared functions | [`// Ket noi voi cac file cau hinh, function va template`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 4 | Parse friendly URLs into `$_GET`, create the request object | `$nv_Request` | [`/includes/request_uri.php`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 5 | Determine the language | `NV_LANG_DATA`, `NV_LANG_INTERFACE`, `$nv_Lang` | [`// Ngon ngu`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 6 | Load registered plugins, call hook `check_server` | Plugins | [`// Load các plugin`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 7 | Cache, device detection, captcha, flood protection, hook `sector1` | `$nv_Cache`, `$client_info` | [`// Khởi tạo hệ thống cache`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 8 | Connect to the database, read configuration | `$db`, full `$global_config`, `$module_config` | [`// Bat dau phien lam viec cua Database`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 9 | Run cronjobs when due | | [`// Cronjobs execute`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 10 | Check the admin session, close the site during maintenance or upgrade | `$admin_info`, `NV_IS_ADMIN`... | [`// Kiem tra tu cach admin`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 11 | Hook `modify_global_config`, read the module list, hook `sector2` | `$sys_mods` | [`nv_apply_hook('', 'modify_global_config');`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
 
 ::: warning
 Plugins are loaded at order 6, before the database exists. A callback can only use what exists when its hook is called:
@@ -112,37 +112,37 @@ Plugins are loaded at order 6, before the database exists. A callback can only u
 
 ## 2. Identify the member
 
-The system checks the login cookie against the session stored in the database. Only when valid are `$user_info` and the constant `NV_IS_USER` set ([src/index.php#L41](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L41)).
+The system checks the login cookie against the session stored in the database. Only when valid are `$user_info` and the constant `NV_IS_USER` set ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Check user`).
 
 A logged-in administrator is also treated as a site member; `$user_info` is taken from `$admin_info` ([src/includes/core/is_user.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/is_user.php)).
 
 ## 3. Resolve the module and check view permission
 
-1. Read the module name from the `nv` parameter. If absent, use the home module from configuration ([L86](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L86))
-2. Build `$site_mods`: the modules the visitor may access, based on the groups in each module's view permission ([L138](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L138))
-3. Module not in `$site_mods` ([L141](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L141)):
+1. Read the module name from the `nv` parameter. If absent, use the home module from configuration ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Xác định biến $module_name`)
+2. Build `$site_mods`: the modules the visitor may access, based on the groups in each module's view permission ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Danh sách module ngoài site`)
+3. Module not in `$site_mods` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Phương án xử lý khi module không có trong danh sách module ngoài site`):
     - Members only (group 4) and the visitor is a guest: redirect to the login page
     - Administrators only (groups 1, 2) and the visitor is not an administrator: show an error
     - Otherwise: 404 error
-4. Set the module variables: `$module_info`, `$module_file`, `$module_data`, `$module_upload` ([L177](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L177))
+4. Set the module variables: `$module_info`, `$module_file`, `$module_data`, `$module_upload` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Global variable for module`)
 
 ## 4. Resolve the function
 
-Read the op from the `op` parameter, default `main`. When the op matches no alias of the module, it is split by `/` into `$array_op` ([L188](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L188)). Details: [Concepts → `$array_op`](./concepts.md#array-op).
+Read the op from the `op` parameter, default `main`. When the op matches no alias of the module, it is split by `/` into `$array_op` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Xac dinh biến $array_op`). Details: [Concepts → `$array_op`](./concepts.md#array-op).
 
-Visitors with admin rights on the current module also get the constant `NV_IS_MODADMIN` ([L209](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L209)).
+Visitors with admin rights on the current module also get the constant `NV_IS_MODADMIN` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Xac dinh quyen dieu hanh module`).
 
 ## 5. Choose theme and layout
 
-1. Load the module's language file ([L232](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L232))
-2. Choose the theme in this order: the theme the visitor picked (if allowed), the module's own theme, the site theme. Mobile devices use the mobile theme when configured ([src/includes/core/user_functions.php#L1082](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/user_functions.php#L1082))
+1. Load the module's language file ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Ket noi ngon ngu cua module`)
+2. Choose the theme in this order: the theme the visitor picked (if allowed), the module's own theme, the site theme. Mobile devices use the mobile theme when configured ([src/includes/core/user_functions.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/user_functions.php), tìm `function set_theme_configs(`)
 3. Read the layouts assigned to each function of the module
 4. Create `$csrf_key`, used for the module's anti-CSRF tokens
-5. Read block positions, load `themes/<theme>/theme.php` and the theme's language ([L279](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L279))
+5. Read block positions, load `themes/<theme>/theme.php` and the theme's language ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Doc file cau hinh giao dien`)
 
 ## 6. Load module files
 
-Fixed order ([L295](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L295)):
+Fixed order ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Ket noi voi file functions.php, file chua cac function dung chung`):
 
 1. `modules/<module_file>/functions.php`
 2. Resolve `$op_file` from `$op`. This runs after `functions.php`, so the module can change `$op` in step 1
@@ -157,10 +157,10 @@ The function file calls the last three steps itself:
 
 1. `includes/header.php`: starts output buffering
 2. `nv_site_theme($contents)`: wraps `$contents`, the module's HTML, into the function's layout; replaces position tags with block HTML; adds meta tags, CSS, JS
-3. `includes/footer.php`: rewrites links to friendly URLs, calls hook `change_site_buffer` ([src/includes/footer.php#L39](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/footer.php#L39)), sends headers and content, ends the request
+3. `includes/footer.php`: rewrites links to friendly URLs, calls hook `change_site_buffer` ([src/includes/footer.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/footer.php), tìm `'change_site_buffer'`), sends headers and content, ends the request
 
 ::: info Example
-End of the file [src/modules/page/funcs/main.php#L240](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/funcs/main.php#L240):
+End of the file [src/modules/page/funcs/main.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/funcs/main.php) (tìm `echo nv_site_theme($contents);`):
 
 ```php
 include NV_ROOTDIR . '/includes/header.php';
@@ -175,15 +175,15 @@ Requests returning JSON skip these three steps: the function file calls `nv_json
 
 A request to `admin/index.php` shares the bootstrap step, then follows its own flow ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php)):
 
-1. Not logged in as administrator: show the login form and stop ([L19](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L19))
+1. Not logged in as administrator: show the login form and stop ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `// Admin dang nhap`)
 2. Read the system admin areas allowed for the admin level, and the modules assigned to the administrator
 3. Read the module or area name from the `nv` parameter, defaulting to the administrator's main module. Read the op from the `op` parameter, default `main`
-4. Determine the files to load ([L74](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L74)):
+4. Determine the files to load ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `$include_functions = NV_ROOTDIR . '/modules/'`):
     - Module: `modules/<module_file>/admin.functions.php`, `admin.menu.php` and `admin/<op>.php`
     - System area: `admin/<area>/functions.php`, `admin.menu.php` and `admin/<area>/<op>.php`
-5. When both files exist, define `NV_IS_MODADMIN` ([L100](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L100))
-6. Load the admin theme, `admin.menu.php`, `admin.functions.php` ([L128](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L128))
-7. An op not listed in the `$allow_func` declared by `admin.menu.php` gets an error ([L173](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L173))
+5. When both files exist, define `NV_IS_MODADMIN` ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `define('NV_IS_MODADMIN', true);`)
+6. Load the admin theme, `admin.menu.php`, `admin.functions.php` ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `// Ket noi voi giao dien chung cua admin`)
+7. An op not listed in the `$allow_func` declared by `admin.menu.php` gets an error ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `in_array($op, $allow_func, true)`)
 8. Load the op file. It ends with `header.php`, `nv_admin_theme($contents)`, `footer.php`
 
 ::: tip `NV_IS_FILE_ADMIN`
@@ -191,7 +191,7 @@ The system does not define this constant. Each module defines it in `admin.funct
 :::
 
 ::: info Example
-The `page` module defines the constant in [src/modules/page/admin.functions.php#L26](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/admin.functions.php#L26); the file [src/modules/page/admin/main.php#L12](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/admin/main.php#L12) checks it:
+The `page` module defines the constant in [src/modules/page/admin.functions.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/admin.functions.php) (tìm `define('NV_IS_FILE_ADMIN', true);`); the file [src/modules/page/admin/main.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/admin/main.php) (tìm `if (!defined('NV_IS_FILE_ADMIN'))`) checks it:
 
 ```php
 if (!defined('NV_IS_FILE_ADMIN')) {

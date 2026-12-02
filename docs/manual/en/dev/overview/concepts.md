@@ -33,7 +33,7 @@ A default install has `about` (About) and `siteterms` (Terms) as two virtual mod
 - Create: Admin → Modules → Add virtual module, choose the Original module and enter the Module name
 - Every module, original or virtual, is recorded in the table `<prefix>_<lang>_modules`
 
-When handling a request, the router reads the module record and sets 4 variables; none of them is derived from another ([src/index.php#L177](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L177)):
+When handling a request, the router reads the module record and sets 4 variables; none of them is derived from another ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Global variable for module`):
 
 | Variable | Used for | Virtual module `about` |
 |---|---|---|
@@ -80,7 +80,7 @@ When building a link to a function, get the alias from `$module_info['alias']['<
 
 ### `$array_op`
 
-When the op matches no alias, the router splits it by `/` ([src/index.php#L188](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L188)):
+When the op matches no alias, the router splits it by `/` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Xac dinh biến $array_op`):
 
 ```php
 $array_op = [];
@@ -185,7 +185,7 @@ A hook is an extension point placed in the code by the core or a module, where o
 - Register: `nv_add_hook()` in the plugin file
 
 ::: info Example
-System hook in [src/includes/footer.php#L39](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/footer.php#L39), allowing the HTML to be modified before it is sent:
+System hook in [src/includes/footer.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/footer.php) (tìm `'change_site_buffer'`), allowing the HTML to be modified before it is sent:
 
 ```php
 [$contents, $headers] = nv_apply_hook('', 'change_site_buffer', [$global_config, [$contents, $headers]], [$contents, $headers]);
@@ -210,10 +210,10 @@ nv_add_hook($module_name, 'change_site_buffer', $priority, $callback, $hook_modu
 | File location | Registration |
 |---|---|
 | `includes/plugin/<name>.php` | Activate manually at Admin → Configuration → Set up Plugin |
-| `modules/<module>/hooks/<name>.php` | Registered automatically when the module is installed ([src/admin/modules/setup.php#L62](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/modules/setup.php#L62)) |
+| `modules/<module>/hooks/<name>.php` | Registered automatically when the module is installed ([src/admin/modules/setup.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/modules/setup.php), tìm `// Kiểm tra các module liên quan nếu module này có hook`) |
 
 ::: info Example
-Event hook `user_delete`: the `users` module emits it when a member is deleted ([src/modules/users/functions.php#L412](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/users/functions.php#L412)). Other modules register a plugin at this hook to delete that member's data.
+Event hook `user_delete`: the `users` module emits it when a member is deleted ([src/modules/users/functions.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/users/functions.php), tìm `nv_apply_hook($module_name, 'user_delete'`). Other modules register a plugin at this hook to delete that member's data.
 :::
 
 ::: warning
@@ -276,7 +276,7 @@ Check group membership: `nv_user_in_groups('4,10')`.
 
 Admin permissions are by **level**, separate from group IDs: 1 super administrator, 2 general administrator, 3 administrator of assigned modules.
 
-Identity constants, set after the session is checked ([src/includes/core/is_admin.php#L58](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/is_admin.php#L58)):
+Identity constants, set after the session is checked ([src/includes/core/is_admin.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/is_admin.php), tìm `define('NV_IS_ADMIN', true);`):
 
 | Constant | Defined when |
 |---|---|

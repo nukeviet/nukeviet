@@ -1,6 +1,6 @@
 # Build và deploy tài liệu docs/manual lên GitHub Pages
 #
-# - Pull request: build thử, kiểm link hỏng, cảnh báo bản dịch và hook chưa có mô tả
+# - Pull request: build thử, kiểm link hỏng, kiểm link tới mã nguồn, cảnh báo bản dịch và hook chưa có mô tả
 # - Push lên nhánh nukeviet5.x: build rồi ghi vào thư mục <phiên bản>/ trên nhánh gh-pages,
 #   các phiên bản khác trên gh-pages giữ nguyên
 #
@@ -76,6 +76,9 @@ jobs:
 
       - name: Kiểm tra bản dịch
         run: npm run check-translations
+
+      - name: Kiểm tra link tới mã nguồn
+        run: npm run check-source-refs
 
       # prebuild chạy tools/functions.php và tools/hooks.php trước khi build
       - name: Build site

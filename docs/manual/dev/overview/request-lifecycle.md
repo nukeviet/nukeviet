@@ -83,21 +83,21 @@ Khu vực quản trị dùng chung bước 1, các bước sau đi theo luồng 
 
 ## 1. Khởi động chung
 
-Mọi file điểm vào (`index.php`, `admin/index.php`, `api.php`, `sload.php`, `mload.php`...) đặt hằng đánh dấu loại request rồi nạp `includes/mainfile.php` ([src/index.php#L12](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L12)). File này dựng môi trường dùng chung theo thứ tự cố định:
+Mọi file điểm vào (`index.php`, `admin/index.php`, `api.php`, `sload.php`, `mload.php`...) đặt hằng đánh dấu loại request rồi nạp `includes/mainfile.php` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `define('NV_SYSTEM', true);`). File này dựng môi trường dùng chung theo thứ tự cố định:
 
-| Thứ tự | Việc | Có sau bước này | Dòng code |
+| Thứ tự | Việc | Có sau bước này | Tìm trong `mainfile.php` |
 |---|---|---|---|
-| 1 | Nạp hằng, cấu hình sinh sẵn, Composer autoload | Hằng hệ thống, `$global_config` từ file | [L30](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L30) |
-| 2 | Nạp `config.php`. Chưa có thì chuyển sang trình cài đặt | `$db_config` | [L57](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L57) |
-| 3 | Nạp các file hàm lõi | Hàm dùng chung | [L139](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L139) |
-| 4 | Phân tích URL thân thiện vào `$_GET`, tạo đối tượng request | `$nv_Request` | [L151](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L151) |
-| 5 | Xác định ngôn ngữ | `NV_LANG_DATA`, `NV_LANG_INTERFACE`, `$nv_Lang` | [L194](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L194) |
-| 6 | Nạp plugin đã đăng ký, gọi hook `check_server` | Plugin | [L218](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L218) |
-| 7 | Cache, nhận diện thiết bị, captcha, chống flood, hook `sector1` | `$nv_Cache`, `$client_info` | [L257](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L257) |
-| 8 | Kết nối CSDL, đọc cấu hình | `$db`, `$global_config` đầy đủ, `$module_config` | [L329](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L329) |
-| 9 | Chạy cronjob nếu đến hạn | | [L458](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L458) |
-| 10 | Kiểm tra phiên quản trị, đóng site nếu đang bảo trì hoặc nâng cấp | `$admin_info`, `NV_IS_ADMIN`... | [L501](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L501) |
-| 11 | Hook `modify_global_config`, đọc danh sách module, hook `sector2` | `$sys_mods` | [L536](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php#L536) |
+| 1 | Nạp hằng, cấu hình sinh sẵn, Composer autoload | Hằng hệ thống, `$global_config` từ file | [`// Ket noi voi cac file constants, config`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 2 | Nạp `config.php`. Chưa có thì chuyển sang trình cài đặt | `$db_config` | [`if (file_exists(NV_ROOTDIR . '/' . NV_CONFIG_FILENAME))`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 3 | Nạp các file hàm lõi | Hàm dùng chung | [`// Ket noi voi cac file cau hinh, function va template`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 4 | Phân tích URL thân thiện vào `$_GET`, tạo đối tượng request | `$nv_Request` | [`/includes/request_uri.php`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 5 | Xác định ngôn ngữ | `NV_LANG_DATA`, `NV_LANG_INTERFACE`, `$nv_Lang` | [`// Ngon ngu`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 6 | Nạp plugin đã đăng ký, gọi hook `check_server` | Plugin | [`// Load các plugin`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 7 | Cache, nhận diện thiết bị, captcha, chống flood, hook `sector1` | `$nv_Cache`, `$client_info` | [`// Khởi tạo hệ thống cache`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 8 | Kết nối CSDL, đọc cấu hình | `$db`, `$global_config` đầy đủ, `$module_config` | [`// Bat dau phien lam viec cua Database`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 9 | Chạy cronjob nếu đến hạn | | [`// Cronjobs execute`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 10 | Kiểm tra phiên quản trị, đóng site nếu đang bảo trì hoặc nâng cấp | `$admin_info`, `NV_IS_ADMIN`... | [`// Kiem tra tu cach admin`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
+| 11 | Hook `modify_global_config`, đọc danh sách module, hook `sector2` | `$sys_mods` | [`nv_apply_hook('', 'modify_global_config');`](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/mainfile.php) |
 
 ::: warning
 Plugin được nạp ở thứ tự 6, trước khi có CSDL. Callback chỉ dùng được những gì đã có tại thời điểm hook được gọi:
@@ -112,37 +112,37 @@ Plugin được nạp ở thứ tự 6, trước khi có CSDL. Callback chỉ d�
 
 ## 2. Xác định thành viên
 
-Hệ thống kiểm tra cookie đăng nhập với phiên lưu trong CSDL. Chỉ khi hợp lệ mới có `$user_info` và hằng `NV_IS_USER` ([src/index.php#L41](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L41)).
+Hệ thống kiểm tra cookie đăng nhập với phiên lưu trong CSDL. Chỉ khi hợp lệ mới có `$user_info` và hằng `NV_IS_USER` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Check user`).
 
 Người quản trị đã đăng nhập cũng được coi là thành viên ngoài site, `$user_info` lấy từ `$admin_info` ([src/includes/core/is_user.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/is_user.php)).
 
 ## 3. Xác định module và kiểm tra quyền xem
 
-1. Lấy tên module từ tham số `nv`. Không có thì dùng module trang chủ trong cấu hình ([L86](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L86))
-2. Dựng `$site_mods`: các module người đang xem được phép truy cập, theo nhóm trong cấu hình quyền xem của từng module ([L138](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L138))
-3. Module không có trong `$site_mods` ([L141](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L141)):
+1. Lấy tên module từ tham số `nv`. Không có thì dùng module trang chủ trong cấu hình ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Xác định biến $module_name`)
+2. Dựng `$site_mods`: các module người đang xem được phép truy cập, theo nhóm trong cấu hình quyền xem của từng module ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Danh sách module ngoài site`)
+3. Module không có trong `$site_mods` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Phương án xử lý khi module không có trong danh sách module ngoài site`):
     - Chỉ dành cho thành viên (nhóm 4) mà người xem là khách: chuyển tới trang đăng nhập
     - Chỉ dành cho quản trị (nhóm 1, 2) mà người xem không phải quản trị: báo lỗi
     - Còn lại: lỗi 404
-4. Gán biến của module: `$module_info`, `$module_file`, `$module_data`, `$module_upload` ([L177](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L177))
+4. Gán biến của module: `$module_info`, `$module_file`, `$module_data`, `$module_upload` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Global variable for module`)
 
 ## 4. Xác định function
 
-Lấy op từ tham số `op`, mặc định `main`. Op không khớp alias nào của module thì tách theo `/` vào `$array_op` ([L188](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L188)). Cơ chế chi tiết: [Các khái niệm → `$array_op`](./concepts.md#array-op).
+Lấy op từ tham số `op`, mặc định `main`. Op không khớp alias nào của module thì tách theo `/` vào `$array_op` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Xac dinh biến $array_op`). Cơ chế chi tiết: [Các khái niệm → `$array_op`](./concepts.md#array-op).
 
-Người có quyền quản trị module đang xem có thêm hằng `NV_IS_MODADMIN` ([L209](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L209)).
+Người có quyền quản trị module đang xem có thêm hằng `NV_IS_MODADMIN` ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Xac dinh quyen dieu hanh module`).
 
 ## 5. Chọn theme và layout
 
-1. Nạp file ngôn ngữ của module ([L232](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L232))
-2. Chọn theme theo thứ tự: theme người xem tự chọn (nếu được phép), theme riêng của module, theme của site. Thiết bị di động dùng theme di động nếu có cấu hình ([src/includes/core/user_functions.php#L1082](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/user_functions.php#L1082))
+1. Nạp file ngôn ngữ của module ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Ket noi ngon ngu cua module`)
+2. Chọn theme theo thứ tự: theme người xem tự chọn (nếu được phép), theme riêng của module, theme của site. Thiết bị di động dùng theme di động nếu có cấu hình ([src/includes/core/user_functions.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/core/user_functions.php), tìm `function set_theme_configs(`)
 3. Đọc layout đã gán cho từng function của module
 4. Tạo `$csrf_key` dùng cho token chống CSRF của module
-5. Đọc vị trí block, nạp `themes/<theme>/theme.php` và ngôn ngữ của theme ([L279](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L279))
+5. Đọc vị trí block, nạp `themes/<theme>/theme.php` và ngôn ngữ của theme ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Doc file cau hinh giao dien`)
 
 ## 6. Nạp file của module
 
-Thứ tự cố định ([L295](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php#L295)):
+Thứ tự cố định ([src/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/index.php), tìm `// Ket noi voi file functions.php, file chua cac function dung chung`):
 
 1. `modules/<module_file>/functions.php`
 2. Tra `$op_file` từ `$op`. Bước này chạy sau `functions.php`, nên module đổi được `$op` ở bước 1
@@ -157,10 +157,10 @@ File function tự gọi ba bước cuối:
 
 1. `includes/header.php`: bắt đầu bộ đệm đầu ra
 2. `nv_site_theme($contents)`: bọc `$contents`, phần HTML của module, vào layout của function; thay các thẻ vị trí bằng HTML của block; thêm thẻ meta, CSS, JS
-3. `includes/footer.php`: viết lại link sang URL thân thiện, gọi hook `change_site_buffer` ([src/includes/footer.php#L39](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/footer.php#L39)), gửi header và nội dung, kết thúc request
+3. `includes/footer.php`: viết lại link sang URL thân thiện, gọi hook `change_site_buffer` ([src/includes/footer.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/includes/footer.php), tìm `'change_site_buffer'`), gửi header và nội dung, kết thúc request
 
 ::: info Ví dụ
-Cuối file [src/modules/page/funcs/main.php#L240](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/funcs/main.php#L240):
+Cuối file [src/modules/page/funcs/main.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/funcs/main.php) (tìm `echo nv_site_theme($contents);`):
 
 ```php
 include NV_ROOTDIR . '/includes/header.php';
@@ -175,15 +175,15 @@ Request trả JSON không qua ba bước này: file function gọi `nv_jsonOutpu
 
 Request vào `admin/index.php` dùng chung bước khởi động, sau đó đi theo luồng riêng ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php)):
 
-1. Chưa đăng nhập quản trị: hiện form đăng nhập rồi dừng ([L19](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L19))
+1. Chưa đăng nhập quản trị: hiện form đăng nhập rồi dừng ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `// Admin dang nhap`)
 2. Đọc danh sách khu vực quản trị hệ thống được phép theo cấp quản trị, và danh sách module người quản trị được giao
 3. Lấy tên module hoặc khu vực từ tham số `nv`, mặc định là module chính của người quản trị. Lấy op từ tham số `op`, mặc định `main`
-4. Xác định file cần nạp ([L74](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L74)):
+4. Xác định file cần nạp ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `$include_functions = NV_ROOTDIR . '/modules/'`):
     - Module: `modules/<module_file>/admin.functions.php`, `admin.menu.php` và `admin/<op>.php`
     - Khu vực hệ thống: `admin/<khu-vực>/functions.php`, `admin.menu.php` và `admin/<khu-vực>/<op>.php`
-5. Cả hai file đều tồn tại thì đặt `NV_IS_MODADMIN` ([L100](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L100))
-6. Nạp theme quản trị, `admin.menu.php`, `admin.functions.php` ([L128](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L128))
-7. Op không có trong `$allow_func` do `admin.menu.php` khai báo thì báo lỗi ([L173](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php#L173))
+5. Cả hai file đều tồn tại thì đặt `NV_IS_MODADMIN` ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `define('NV_IS_MODADMIN', true);`)
+6. Nạp theme quản trị, `admin.menu.php`, `admin.functions.php` ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `// Ket noi voi giao dien chung cua admin`)
+7. Op không có trong `$allow_func` do `admin.menu.php` khai báo thì báo lỗi ([src/admin/index.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/index.php), tìm `in_array($op, $allow_func, true)`)
 8. Nạp file của op. File này kết thúc bằng `header.php`, `nv_admin_theme($contents)`, `footer.php`
 
 ::: tip `NV_IS_FILE_ADMIN`
@@ -191,7 +191,7 @@ Hằng này không do hệ thống đặt. Mỗi module tự định nghĩa tron
 :::
 
 ::: info Ví dụ
-Module `page` định nghĩa hằng ở [src/modules/page/admin.functions.php#L26](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/admin.functions.php#L26), file [src/modules/page/admin/main.php#L12](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/admin/main.php#L12) kiểm tra:
+Module `page` định nghĩa hằng ở [src/modules/page/admin.functions.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/admin.functions.php) (tìm `define('NV_IS_FILE_ADMIN', true);`), file [src/modules/page/admin/main.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/page/admin/main.php) (tìm `if (!defined('NV_IS_FILE_ADMIN'))`) kiểm tra:
 
 ```php
 if (!defined('NV_IS_FILE_ADMIN')) {
