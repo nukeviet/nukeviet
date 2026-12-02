@@ -33,6 +33,7 @@ if ($global_config['idsite']) {
         $array_site_cat_theme = explode(',', $theme);
     }
     $array_site_cat_theme = array_unique(array_merge($array_site_theme, $array_site_cat_theme));
+    $array_site_cat_theme = array_unique(array_merge($array_site_cat_theme, (array) ($global_config['extra_themes'] ?? [])));
 } else {
     $array_site_cat_theme = $array_site_theme;
 }

@@ -25,6 +25,7 @@ if ($global_config['idsite']) {
             unset($_scratch);
             $array_site_cat_theme[] = $theme;
         }
+        $array_site_cat_theme = array_merge($array_site_cat_theme, (array) ($global_config['extra_themes'] ?? []));
         $theme_array = array_intersect($theme_array, $array_site_cat_theme);
     }
 }
