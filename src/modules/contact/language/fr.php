@@ -201,3 +201,4 @@ $lang_module['requestform_help'] = 'Si vous avez besoin d\'aide, veuillez laisse
 $lang_module['requestform_ftitle'] = 'Demande de contact';
 $lang_module['select_image'] = 'Sélectionner une image';
 $lang_module['help_show'] = 'Afficher/masquer l\'aide';
+$lang_module['content_security_warning'] = 'Le contenu ci-dessous a été saisi par l\'expéditeur et peut contenir des liens ou des images trompeurs. Vérifiez attentivement l\'adresse avant de cliquer sur un lien (survolez-le pour voir l\'adresse réelle). Ne saisissez jamais de mot de passe ni d\'identifiants sur une page ouverte depuis ce contenu.';

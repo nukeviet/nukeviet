@@ -60,6 +60,15 @@ function department_view(url, icon, id = undefined) {
 }
 
 $(function() {
+    // Luôn mở tab mới đối với liên kết trong nội dung liên hệ ngoài site gửi về
+    $('.contact-content-isolated a[href]').each(function() {
+        $(this).attr({
+            target: '_blank',
+            rel: 'noopener noreferrer nofollow',
+            title: this.href
+        });
+    });
+
     $('.view_feedback').on('click', function() {
         window.location.href = $(this).parents('.item').data('url')
     });

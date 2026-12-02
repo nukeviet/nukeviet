@@ -94,7 +94,8 @@
                     </div>
                 </li>
                 <li class="list-group-item">
-                    <div style="min-height:150px">
+                    <div class="alert alert-warning contact-content-warning"><i class="fa-solid fa-triangle-exclamation"></i> {$LANG->getModule('content_security_warning')}</div>
+                    <div class="contact-content-isolated" style="min-height:150px">
                         {$DATA.content}
                     </div>
                 </li>

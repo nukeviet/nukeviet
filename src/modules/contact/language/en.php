@@ -201,3 +201,4 @@ $lang_module['requestform_help'] = 'If you need support, please leave your conta
 $lang_module['requestform_ftitle'] = 'Request a callback';
 $lang_module['select_image'] = 'Select image';
 $lang_module['help_show'] = 'Show/hide help';
+$lang_module['content_security_warning'] = 'The content below was entered by the sender and may contain fake links or images. Check the address carefully before clicking a link (hover over it to see the real address). Never enter passwords or login details on a page opened from this content.';

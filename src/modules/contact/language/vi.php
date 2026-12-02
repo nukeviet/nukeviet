@@ -201,3 +201,4 @@ $lang_module['requestform_help'] = 'Nếu bạn cần hỗ trợ hãy để lạ
 $lang_module['requestform_ftitle'] = 'Yêu cầu liên hệ lại';
 $lang_module['select_image'] = 'Chọn hình ảnh';
 $lang_module['help_show'] = 'Bật/tắt hướng dẫn';
+$lang_module['content_security_warning'] = 'Nội dung dưới đây do người gửi tự nhập và có thể chứa liên kết, hình ảnh giả mạo. Hãy kiểm tra kỹ địa chỉ trước khi nhấp vào liên kết (di chuột lên liên kết để xem địa chỉ thật). Không nhập mật khẩu hay thông tin đăng nhập vào trang được mở từ nội dung này.';

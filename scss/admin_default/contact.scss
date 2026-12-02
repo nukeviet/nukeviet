@@ -1,0 +1,28 @@
+/**
+ * NukeViet Content Management System
+ * @version 5.x
+ * @author VINADES.,JSC <contact@vinades.vn>
+ * @copyright (C) 2009-2026 VINADES.,JSC. All rights reserved
+ * @license GNU/GPL version 2 or any later version
+ * @see https://github.com/nukeviet The NukeViet CMS GitHub project
+ */
+
+// Define variable
+@import "../functions";
+@import "variables";
+@import "variables-dark";
+@import "../../node_modules/bootstrap/scss/functions";
+@import "../../node_modules/bootstrap/scss/variables";
+
+// Cô lập nội dung người gửi nhập để tránh CSS phủ đè giao diện quản trị
+.contact-content-isolated {
+    position: relative;
+    contain: paint;
+    isolation: isolate;
+    overflow: auto;
+    max-width: 100%;
+}
+
+.contact-content-warning {
+    margin-bottom: 10px;
+}
