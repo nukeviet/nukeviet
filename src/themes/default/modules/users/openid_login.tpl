@@ -70,6 +70,7 @@
                     <div class="invalid-feedback"></div>
                 </div>
                 <input type="hidden" name="nv_reg" value="1">
+                <input type="hidden" name="checkss" value="{$CHECKSS}">
                 {if not empty($NV_REDIRECT)}
                 <input type="hidden" name="nv_redirect" value="{$NV_REDIRECT}">
                 {/if}
@@ -97,6 +98,7 @@
                     <div class="invalid-feedback"></div>
                 </div>
                 <input type="hidden" name="nv_login" value="1">
+                <input type="hidden" name="checkss" value="{$CHECKSS}">
                 {if not empty($NV_REDIRECT)}
                 <input type="hidden" name="nv_redirect" value="{$NV_REDIRECT}">
                 {/if}
@@ -110,6 +112,7 @@
         <div class="d-none" data-area="usersOpenidAuto">
             <form action="{$FORM_ACTION}" method="post">
                 <input type="hidden" name="nv_auto" value="1">
+                <input type="hidden" name="checkss" value="{$CHECKSS}">
                 {if not empty($NV_REDIRECT)}
                 <input type="hidden" name="nv_redirect" value="{$NV_REDIRECT}">
                 {/if}

@@ -727,6 +727,14 @@ if (defined('NV_OPENID_ALLOWED') and $nv_Request->isset_request('server', 'get')
         ]);
     }
 
+    // Kiểm tra token khi người dùng gửi một trong các form tự tạo, gán tài khoản, đăng ký mới
+    if ($nv_Request->isset_request('nv_auto,nv_login,nv_reg', 'post', false) and !csrf_check($nv_Request->get_string('checkss', 'post'), $csrf_key)) {
+        opidr_login([
+            'status' => 'error',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
+    }
+
     // Neu he thong tu dong tao tai khoan moi va gan Oauth nay vao
     if (isset($op_process['auto']) and ($op_process_count == 1 or $nv_Request->isset_request('nv_auto', 'post'))) {
         $reg_username = create_username_from_email($email);

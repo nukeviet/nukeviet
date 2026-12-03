@@ -330,7 +330,7 @@ function user_login(bool $is_ajax = false): string
  */
 function user_openid_login($attribs, $op_process)
 {
-    global $global_config, $nv_Lang, $module_name, $nv_redirect, $page_title;
+    global $global_config, $nv_Lang, $module_name, $nv_redirect, $page_title, $csrf_key;
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_module_tpl_dir('openid_login.tpl'));
@@ -388,6 +388,7 @@ function user_openid_login($attribs, $op_process)
     $tpl->assign('NV_REDIRECT', $nv_redirect);
     $tpl->assign('PASSWORD_PATTERN', $password_pattern);
     $tpl->assign('PASSWORD_RULE', $password_rule);
+    $tpl->assign('CHECKSS', csrf_create($csrf_key));
 
     return $tpl->fetch('openid_login.tpl');
 }
