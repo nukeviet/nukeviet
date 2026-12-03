@@ -31,6 +31,56 @@ class Request
 
     const REQUEST_BLOCKED = 'Your request is blocked';
 
+    /**
+     * Các tags luôn bị cấm trong nội dung HTML người dùng gửi lên, không thể gỡ bỏ bằng cấu hình
+     * NV_ALLOWED_HTML_TAGS (dù có khai báo cũng bị loại bỏ, trang cấu hình bảo mật cũng tự lọc ra).
+     * Nguyên tắc: HTML do người dùng gửi lên chỉ để hiển thị, mọi tag có thể thực thi mã, nạp mã,
+     * thay đổi cách trang nạp/chạy mã hoặc gây sai lệch khi phân tích HTML (mXSS) đều bị cấm.
+     * Cần nội dung phức tạp hơn thì xây dựng công cụ/module quản lý riêng.
+     *
+     * @since 5.0.00
+     */
+    const ALWAYS_DISABLED_TAGS = [
+        // script
+        'script', // Chạy JavaScript (cả trong HTML lẫn SVG)
+        'handler', // SVG Tiny 1.2: chứa mã script chạy khi xảy ra sự kiện
+        'listener', // XML Events (SVG Tiny 1.2): gắn sự kiện vào handler chạy script
+
+        // SVG
+        'set', // <set attributeName="onload" to="..."> gán event handler, hoặc gán href="javascript:"
+        'animate', // Như set, dùng values/from/to để gán event handler hoặc href
+        'animatetransform', // Biến thể của animate, cùng cơ chế attributeName
+        'animatemotion', // Biến thể của animate, có sự kiện onbegin/onend
+        'animatecolor', // SVG 1.1 (đã bỏ), cùng cơ chế attributeName
+        'mpath', // Con của animateMotion, tham chiếu href tới phần tử khác
+        'discard', // SVG 2: xóa phần tử theo thời gian, có sự kiện onbegin
+        'foreignobject', // Nhúng HTML tùy ý vào trong SVG (iframe, form, script...)
+
+        // plugin
+        'applet', // Java applet: chạy mã Java từ máy chủ bất kỳ
+
+        // Thay đổi cách trang nạp/chạy mã
+        'base', // Đổi URL gốc: mọi script/link đường dẫn tương đối của trang bị nạp từ máy chủ kẻ tấn công
+        'meta', // http-equiv="refresh" chuyển hướng tới javascript:/data:, set-cookie (trình duyệt cũ), ghi đè CSP/referrer
+        'link', // rel=import (HTML Imports) chạy script, rel=stylesheet nạp CSS ngoài, rel=preload/modulepreload nạp script
+        'style', // CSS toàn trang không qua lọc thuộc tính: expression() (IE), -moz-binding (Firefox cũ), behavior (IE), @import, giả mạo giao diện
+        'xml', // IE data island: kết hợp datasrc/datafld để chèn HTML chạy script
+        'isindex', // HTML cũ: action/formaction trỏ javascript:, tạo form tự động
+        'layer', // Netscape 4: src nạp nội dung/JavaScript từ URL bất kỳ
+        'ilayer', // Netscape 4: layer nội tuyến, cùng cơ chế src
+        'bgsound', // IE: src="javascript:" chạy script ở trình duyệt cũ
+        'frameset', // HTML 4 (đã bỏ): thay thế body, chia trang thành các khung nạp trang khác, chiếm giao diện; onload chạy script
+        'frame', // HTML 4 (đã bỏ): khung con của frameset, src="javascript:" chạy script ở trình duyệt cũ
+
+        // Sai lệch phân tích HTML
+        'noscript', // Trình duyệt phân tích nội dung khác với bộ lọc khi bật/tắt JS: <noscript><p title="</noscript><img onerror=...>">
+        'noembed', // Nội dung dạng raw text, cùng kiểu sai lệch như noscript
+        'noframes', // Nội dung dạng raw text, cùng kiểu sai lệch như noscript
+        'xmp', // Raw text: thẻ bên trong không được trình duyệt phân tích như bộ lọc
+        'plaintext', // Mọi thứ phía sau thành văn bản thô, phá vỡ cấu trúc trang
+        'listing' // Raw text (đã bỏ), cùng kiểu sai lệch như xmp
+    ];
+
     public $session_id;
 
     public $doc_root;
@@ -125,28 +175,19 @@ class Request
 
     private $engine_allowed = [];
 
-    // Cac tags bi cam dung mac dinh, co the go bo bang cach thay doi cac tags cho phep cua NV_ALLOWED_HTML_TAGS
+    /**
+     * Các tags bị cấm mặc định, có thể gỡ bỏ bằng cách thêm vào các tags cho phép của NV_ALLOWED_HTML_TAGS.
+     * Các tags có thể thực thi mã không nằm ở đây mà ở self::ALWAYS_DISABLED_TAGS.
+     */
     private $disabletags = [
-        'applet',
         'body',
         'basefont',
         'head',
         'html',
         'id',
-        'meta',
-        'xml',
         'blink',
-        'link',
-        'style',
-        'script',
         'iframe',
-        'frame',
-        'frameset',
-        'ilayer',
-        'layer',
-        'bgsound',
-        'title',
-        'base'
+        'title'
     ];
 
     protected $remoteAttrCheck = [
@@ -941,7 +982,7 @@ class Request
                 $tagName = strtolower($tagName);
             }
 
-            if ((!preg_match('/^[a-z][a-z0-9]*$/i', $tagName)) or in_array($tagName, $this->disabletags, true)) {
+            if ((!preg_match('/^[a-z][a-z0-9]*$/i', $tagName)) or in_array($tagName, $this->disabletags, true) or in_array($tagName, self::ALWAYS_DISABLED_TAGS, true)) {
                 $postTag = substr($postTag, ($tagLength + 2));
                 $tagOpen_start = strpos($postTag, '<');
                 $isvalid = false;

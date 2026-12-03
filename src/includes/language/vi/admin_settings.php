@@ -51,6 +51,7 @@ $lang_module['max_requests_error'] = 'Lỗi: Cần nhập số request lớn hơ
 $lang_module['nv_anti_iframe'] = 'Chống IFRAME';
 $lang_module['nv_anti_agent'] = 'Chặn truy vấn nếu User-Agent không được xác định';
 $lang_module['nv_allowed_html_tags'] = 'Các thẻ HTML được chấp nhận sử dụng';
+$lang_module['nv_allowed_html_tags_warning'] = 'Cảnh báo bảo mật: Danh sách thẻ này được dùng để lọc nội dung HTML do người dùng gửi lên, bao gồm cả khách chưa đăng nhập (ví dụ: form liên hệ). Nội dung sau khi lọc sẽ được hiển thị cho quản trị viên và người truy cập. Việc cho phép thêm thẻ HTML mà không đánh giá đầy đủ có thể tạo ra lỗ hổng nghiêm trọng như thực thi mã độc (XSS), chiếm quyền phiên đăng nhập quản trị hoặc giả mạo giao diện nhằm lừa đảo. Chỉ bổ sung thẻ khi thực sự cần thiết và đã hiểu rõ chức năng cũng như rủi ro của thẻ đó. Các thẻ sau luôn bị chặn do có khả năng thực thi mã và sẽ được tự động loại bỏ khi lưu cấu hình: %s.';
 $lang_module['nv_debug'] = 'Chế độ nhà phát triển';
 $lang_module['nv_debug_help'] = 'Chế độ hiển thị lỗi trực quan được <strong>khuyến nghị bật</strong> trong quá trình lập trình và <strong>khuyến nghị tắt</strong> khi website chạy trong môi trường mạng công cộng.';
 $lang_module['domains_restrict'] = 'Giới hạn tên miền ở các thẻ HTML nguy hiểm như iframe, object, embed...';

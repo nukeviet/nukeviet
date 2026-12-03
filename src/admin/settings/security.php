@@ -221,7 +221,8 @@ if (defined('NV_IS_GODADMIN') and $nv_Request->isset_request('basicsave', 'post'
     $nv_allowed_html_tags = [];
     foreach ($variable as $value) {
         $value = trim($value);
-        if (preg_match('/^[a-z0-9]+$/', $value) and !in_array($value, $nv_allowed_html_tags, true)) {
+        // Bỏ qua các tags luôn bị cấm, không thể cho phép bằng cấu hình
+        if (preg_match('/^[a-z0-9]+$/', $value) and !in_array($value, $nv_allowed_html_tags, true) and !in_array($value, \NukeViet\Core\Request::ALWAYS_DISABLED_TAGS, true)) {
             $nv_allowed_html_tags[] = $value;
         }
     }
@@ -1047,6 +1048,7 @@ $tpl->assign('CHECKSS', csrf_create($csrf_key));
 $tpl->assign('FORM_ACTION', NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op);
 $tpl->assign('GDATA', $global_config_list);
 $tpl->assign('DDATA', $define_config_list);
+$tpl->assign('ALLOWED_HTML_TAGS_WARNING', $nv_Lang->getModule('nv_allowed_html_tags_warning', implode(', ', \NukeViet\Core\Request::ALWAYS_DISABLED_TAGS)));
 $tpl->assign('FDATA', $flood_config_list);
 $tpl->assign('DATA', $global_config);
 

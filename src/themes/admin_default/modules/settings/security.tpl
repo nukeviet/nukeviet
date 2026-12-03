@@ -197,6 +197,7 @@
                                 <label for="nv_allowed_html_tags" class="col-sm-5 col-form-label text-sm-end py-only-sm-0"><strong>{$LANG->getModule('nv_allowed_html_tags')}</strong></label>
                                 <div class="col-sm-7">
                                     <textarea id="nv_allowed_html_tags" name="nv_allowed_html_tags" class="form-control" rows="5">{$DDATA.nv_allowed_html_tags}</textarea>
+                                    <div class="alert alert-warning mt-2 mb-0" role="alert"><i class="fa-solid fa-triangle-exclamation"></i> {$ALLOWED_HTML_TAGS_WARNING}</div>
                                 </div>
                             </div>
                         </li>

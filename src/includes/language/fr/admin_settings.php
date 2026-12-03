@@ -51,6 +51,7 @@ $lang_module['max_requests_error'] = 'Erreur: Veuillez entrer un numéro de requ
 $lang_module['nv_anti_iframe'] = 'Contre IFRAME';
 $lang_module['nv_anti_agent'] = 'Bloquer la requête si User-Agent n\'est pas défini';
 $lang_module['nv_allowed_html_tags'] = 'Code HTML est accepté par le système';
+$lang_module['nv_allowed_html_tags_warning'] = 'Avertissement de sécurité : ces balises servent à filtrer le contenu HTML envoyé par les utilisateurs, y compris les visiteurs non connectés (par exemple via le formulaire de contact). Le contenu filtré est affiché aux administrateurs et aux visiteurs du site. Autoriser des balises supplémentaires sans évaluation préalable peut introduire des failles graves, telles que le cross-site scripting (XSS), le détournement de session d\'un administrateur ou des interfaces falsifiées à des fins d\'hameçonnage. N\'ajoutez une balise que si elle est réellement nécessaire et que vous en maîtrisez pleinement le fonctionnement et les risques. Les balises suivantes sont toujours bloquées, car elles peuvent exécuter du code, et sont supprimées automatiquement lors de l\'enregistrement : %s.';
 $lang_module['nv_debug'] = 'Mode développeur';
 $lang_module['nv_debug_help'] = 'L\'affichage visuel des erreurs est <strong>recommandé d\'activer</strong> pendant la programmation et <strong>recommandé de désactiver</strong> lorsque le site Web s\'exécute dans un environnement de réseau public.';
 $lang_module['domains_restrict'] = 'Limitez les noms de domaine aux balises HTML dangereuses (iframe, object, embed...)';

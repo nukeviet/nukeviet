@@ -3,6 +3,7 @@ http://nukeviet.vn
 NUKEVIET 5.0.00
 - Contact admin: isolate sender-submitted content to prevent CSS overlay/UI redress, open its links in a new tab with noopener/noreferrer, and add a phishing warning. Thanks Jace from GitHub @manus-use
 - Fix comment attachment download: check approval status and view permission, use secure random filenames. Thanks Vo Le Anh Tuan from GitHub @tuankhongbietcode
+- Harden HTML and SVG sanitizers: add Request::ALWAYS_DISABLED_TAGS, a list of tags that can run, load or alter code (script, SVG animation, foreignObject, applet, base, meta, link, style, noscript...) which are always stripped from submitted HTML and can no longer be enabled via the allowed HTML tags setting; reject uploaded SVG files containing animation elements. Thanks Torch4084 from GitHub @Torch4084
 - Fix admin firewall Basic Auth always failing on Apache + FastCGI
 - Fix group leader account takeover of admins and other groups' members via editinfo password reset. Thanks Ngo Xuan Ha from GitHub @h4nx0x
 - Fix authenticated LFI in theme block management via unvalidated block file_name. Thanks Ngo Xuan Ha from GitHub @h4nx0x
