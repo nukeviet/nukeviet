@@ -190,6 +190,13 @@ if (!empty($id)) {
 }
 
 if ($nv_Request->isset_request('save', 'post')) {
+    if (!csrf_check($nv_Request->get_string('checkss', 'post'), $csrf_key)) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
+    }
+
     $item['title'] = $nv_Request->get_title('title', 'post', '', 250);
     $item['voice_key'] = $nv_Request->get_title('voice_key', 'post', '', 250);
     $item['description'] = $nv_Request->get_string('description', 'post', '');
