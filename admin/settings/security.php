@@ -125,7 +125,8 @@ if (defined('NV_IS_GODADMIN') and $nv_Request->isset_request('submitbasic', 'pos
     $nv_allowed_html_tags = [];
     foreach ($variable as $value) {
         $value = trim($value);
-        if (preg_match('/^[a-z0-9]+$/', $value) and !in_array($value, $nv_allowed_html_tags, true)) {
+        // Bỏ qua các tags luôn bị cấm, không thể cho phép bằng cấu hình
+        if (preg_match('/^[a-z0-9]+$/', $value) and !in_array($value, $nv_allowed_html_tags, true) and !in_array($value, \NukeViet\Core\Request::ALWAYS_DISABLED_TAGS, true)) {
             $nv_allowed_html_tags[] = $value;
         }
     }
@@ -675,6 +676,7 @@ if (defined('NV_IS_GODADMIN')) {
 }
 
 $xtpl->assign('NV_ALLOWED_HTML_TAGS', $array_config_define['nv_allowed_html_tags']);
+$xtpl->assign('ALLOWED_HTML_TAGS_WARNING', sprintf($lang_module['nv_allowed_html_tags_warning'], implode(', ', \NukeViet\Core\Request::ALWAYS_DISABLED_TAGS)));
 
 $mask_text_array = [];
 $mask_text_array[0] = '255.255.255.255';

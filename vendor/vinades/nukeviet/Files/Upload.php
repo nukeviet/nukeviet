@@ -933,6 +933,11 @@ class Upload
      */
     private function sanitize_svg_dom($dom)
     {
+        /*
+         * SVG upload chỉ để hiển thị: không cho phép SVG animation (animate, set, mpath...)
+         * vì có thể dùng attributeName để gán event handler/link thực thi script.
+         * File chứa tag ngoài danh sách này sẽ bị từ chối.
+         */
         static $allowed_tags = [
             'svg', 'g', 'defs', 'symbol', 'use', 'desc', 'title', 'metadata',
             'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path',
@@ -945,11 +950,9 @@ class Upload
             'feflood', 'fefunca', 'fefuncb', 'fefuncg', 'fefuncr', 'fegaussianblur', 'feimage',
             'femerge', 'femergenode', 'femorphology', 'feoffset', 'fepointlight',
             'fespecularlighting', 'fespotlight', 'fetile', 'feturbulence',
-            'animate', 'animatetransform', 'animatemotion', 'set', 'mpath',
             'style',
         ];
 
-        static $animate_tags = ['animate', 'animatetransform', 'animatemotion', 'set'];
         static $url_attrs = ['href', 'src', 'action'];
 
         $xpath = new \DOMXPath($dom);
@@ -973,11 +976,6 @@ class Upload
 
                     // Chặn event handler attributes (on*)
                     if (strncmp($name, 'on', 2) === 0) {
-                        return false;
-                    }
-
-                    // animate/set không được trỏ attributeName vào event handler
-                    if (in_array($tag, $animate_tags, true) && $name === 'attributename' && strncasecmp(trim($value), 'on', 2) === 0) {
                         return false;
                     }
 

@@ -4,6 +4,7 @@ NUKEVIET 4.5.15
 - Contact admin: isolate sender-submitted content to prevent CSS overlay/UI redress, open its links in a new tab with noopener/noreferrer, and add a phishing warning. Thanks Jace from GitHub @manus-use
 - CKEditor v49.1.0, Chart.js v4.6.1, DOMPurify 3.4.17
 - Fix comment attachment download: check approval status and view permission, use secure random filenames. Thanks Vo Le Anh Tuan from GitHub @tuankhongbietcode
+- Harden HTML and SVG sanitizers: add Request::ALWAYS_DISABLED_TAGS, a list of tags that can run, load or alter code (script, SVG animation, foreignObject, applet, base, meta, link, style, noscript...) which are always stripped from submitted HTML and can no longer be enabled via the allowed HTML tags setting; reject uploaded SVG files containing animation elements. Thanks Torch4084 from GitHub @Torch4084
 
 NUKEVIET 4.5.14
 - Fix admin firewall Basic Auth always failing on Apache + FastCGI
