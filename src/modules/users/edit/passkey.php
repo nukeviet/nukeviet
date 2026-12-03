@@ -55,15 +55,8 @@ $email_fields = [
 if ($nv_Request->isset_request('create_challenge', 'post')) {
     $enable_login = $nv_Request->get_bool('enable_login', 'post', false);
 
-    /**
-     * name: tên website
-     * id: tên miền website
-     * @var mixed
-     */
-    $rpEntity = PublicKeyCredentialRpEntity::create(
-        $global_config['site_name'],
-        NV_SERVER_NAME
-    );
+    // Relying Party: id là tên miền website, name thư viện tự lấy theo id
+    $rpEntity = PublicKeyCredentialRpEntity::create(id: NV_SERVER_NAME);
 
     /**
      * name: tên người dùng ví dụ user name
