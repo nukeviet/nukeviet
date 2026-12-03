@@ -94,7 +94,10 @@
                                 </tr>
                                 <tr>
                                     <td><strong>{LANG.nv_allowed_html_tags}</strong></td>
-                                    <td><textarea name="nv_allowed_html_tags" class="form-control" style="height: 100px" class="required">{NV_ALLOWED_HTML_TAGS}</textarea></td>
+                                    <td>
+                                        <textarea name="nv_allowed_html_tags" class="form-control" style="height: 100px" class="required">{NV_ALLOWED_HTML_TAGS}</textarea>
+                                        <div class="alert alert-warning" style="margin: 10px 0 0"><em class="fa fa-exclamation-triangle">&nbsp;</em>{ALLOWED_HTML_TAGS_WARNING}</div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><strong>{LANG.domains_restrict}</strong></td>

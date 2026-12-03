@@ -49,6 +49,7 @@ $lang_module['max_requests_error'] = 'Error: Please enter a request number great
 $lang_module['nv_anti_iframe'] = 'Anti-Iframe';
 $lang_module['nv_anti_agent'] = 'Check and block computer if the agent does not exist';
 $lang_module['nv_allowed_html_tags'] = 'HTML code was approved in the system';
+$lang_module['nv_allowed_html_tags_warning'] = 'Security warning: These tags are used to filter HTML content submitted by users, including visitors who are not logged in (for example, through the contact form). The filtered content is displayed to administrators and site visitors. Allowing additional tags without a proper assessment may introduce serious vulnerabilities, such as cross-site scripting (XSS), administrator session hijacking or spoofed interfaces used for phishing. Only add a tag when it is genuinely required and you fully understand its function and associated risks. The following tags are always blocked because they can execute code, and are removed automatically when the settings are saved: %s.';
 $lang_module['nv_debug'] = 'Debug mode';
 $lang_module['nv_debug_help'] = 'If this option is enabled, the system will display errors to help developers easily check in the programming process. If your website is operating in a real environment, <strong>disable</strong> this option';
 $lang_module['domains_restrict'] = 'Limit domain names to dangerous HTML tags (iframe, object, embed...)';
