@@ -274,6 +274,12 @@ if ($action == 'del' and $nv_Request->isset_request('userid', 'post')) {
 //Thêm quyền truy cập API-role
 if ($action == 'credential') {
     if ($nv_Request->isset_request('add', 'post') or $nv_Request->isset_request('edit', 'post')) {
+        if (!csrf_check($nv_Request->get_string('checkss', 'post'), $csrf_key)) {
+            nv_jsonOutput([
+                'status' => 'error',
+                'mess' => $nv_Lang->getGlobal('error_checkss')
+            ]);
+        }
         $isAdd = $nv_Request->isset_request('add', 'post') ? true : false;
         $userid = $nv_Request->get_int('userid', 'post', 0);
         if (empty($userid)) {
