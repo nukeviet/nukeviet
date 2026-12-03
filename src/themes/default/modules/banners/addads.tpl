@@ -50,6 +50,7 @@
     <div class="mb-3 row">
         <div class="col-md-9 offset-md-3">
             <input type="hidden" name="confirm" value="1">
+            <input type="hidden" name="checkss" value="{$CHECKSS}">
             <button type="submit" class="btn btn-primary">{$LANG->getModule('add_banner')}</button>
         </div>
     </div>

@@ -44,7 +44,7 @@ function nv_banner_theme_main($array)
  */
 function nv_banner_theme_addads($global_array_uplans, $page_url)
 {
-    global $module_name, $nv_Lang, $lang_array, $manament;
+    global $module_name, $nv_Lang, $lang_array, $manament, $csrf_key;
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_module_tpl_dir('addads.tpl'));
@@ -66,6 +66,7 @@ function nv_banner_theme_addads($global_array_uplans, $page_url)
     $tpl->assign('PLANS', $plans);
     $tpl->assign('CURRENT_PLAN', $current_plan);
     $tpl->assign('CAPTCHA_ATTRS', nv_captcha_form_attrs('captcha'));
+    $tpl->assign('CHECKSS', csrf_create($csrf_key));
 
     return $tpl->fetch('addads.tpl');
 }

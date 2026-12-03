@@ -20,6 +20,14 @@ if (!defined('NV_IS_BANNER_CLIENT')) {
 }
 
 if ($nv_Request->isset_request('confirm', 'post')) {
+    if (!csrf_check($nv_Request->get_string('checkss', 'post'), $csrf_key)) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'input' => '',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
+    }
+
     $post = [
         'title' => $nv_Request->get_title('title', 'post', ''),
         'blockid' => $nv_Request->get_title('block', 'post', ''),
