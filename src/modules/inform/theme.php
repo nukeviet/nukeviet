@@ -18,13 +18,14 @@ if (!defined('NV_IS_INFORM')) {
  */
 function main_theme()
 {
-    global $nv_Lang, $module_info, $module_name;
+    global $nv_Lang, $module_info, $module_name, $_csrf_key;
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_module_tpl_dir('main.tpl'));
     $tpl->assign('LANG', $nv_Lang);
     $tpl->assign('MODULE_NAME', $module_name);
     $tpl->assign('PAGE_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name);
+    $tpl->assign('CHECKSS', csrf_create($_csrf_key));
 
     $filters = [
         ['key' => 'unviewed', 'title' => $nv_Lang->getModule('filter_unviewed')],

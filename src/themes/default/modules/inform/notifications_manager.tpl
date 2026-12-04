@@ -7,7 +7,7 @@
 <script src="{$smarty.const.NV_STATIC_URL}themes/{$INFORM_MANAGER_THEME}/js/inform-manager.js"></script>
 <div id="notifications_manager" class="notifications_manager"
      data-url="{$MANAGER_PAGE_URL}"
-     data-csrf="{$CHECKSS}"
+     data-checkss="{$CHECKSS}"
      data-delete-confirm="{$LANG->getModule('delete_confirm')}"
      data-label-id="{$LANG->getModule('id')}"
      data-label-username="{$LANG->getModule('username')}"

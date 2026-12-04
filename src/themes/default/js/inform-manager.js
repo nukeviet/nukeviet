@@ -179,7 +179,7 @@ $(function() {
         const orig = icon.data('icon');
         const id = btn.parents('.notification-item').data('id');
         const url = notificationObj.data('url');
-        const csrf = notificationObj.data('csrf');
+        const checkss = notificationObj.data('checkss');
         const confirmMsg = notificationObj.data('delete-confirm');
         nvConfirm(confirmMsg, function() {
             if (icon.is('.fa-spinner')) return;
@@ -188,7 +188,7 @@ $(function() {
                 type: 'POST',
                 cache: false,
                 url: url,
-                data: { delete: id, _csrf: csrf },
+                data: { delete: id, checkss: checkss },
                 dataType: 'json',
                 success: function(result) {
                     icon.removeClass('fa-spinner fa-spin-pulse').addClass(orig);

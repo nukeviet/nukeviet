@@ -1,4 +1,4 @@
-<div id="inform" class="card inform" data-page-url="{$PAGE_URL}">
+<div id="inform" class="card inform" data-page-url="{$PAGE_URL}" data-checkss="{$CHECKSS}">
     <div class="card-header filter-select d-flex align-items-center gap-2">
         <label class="form-label mb-0">{$LANG->getModule('filter_by_criteria')}</label>
         <select class="form-select form-select-sm w-auto" name="filter">

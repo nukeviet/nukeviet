@@ -3626,8 +3626,14 @@ function add_notification($args)
     $sth->bindValue(':add_time', $data['add_time'], PDO::PARAM_INT);
     $sth->bindValue(':exp_time', $data['exp_time'], PDO::PARAM_INT);
     $sth->execute();
+    $id = $db->lastInsertId();
 
-    return $db->lastInsertId();
+    // Xóa cache đếm thông báo của người nhận cụ thể để họ thấy ngay
+    if (!empty($data['receiver_ids'])) {
+        $db->query('UPDATE ' . NV_USERS_GLOBALTABLE . "_info SET inform = '' WHERE userid IN (" . $data['receiver_ids'] . ')');
+    }
+
+    return $id;
 }
 
 /**

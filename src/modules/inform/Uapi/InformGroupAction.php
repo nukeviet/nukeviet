@@ -280,6 +280,11 @@ class InformGroupAction implements UiApi
             $sth->bindValue(':add_time', $postdata['add_time'], PDO::PARAM_INT);
             $sth->bindValue(':exp_time', $postdata['exp_time'], PDO::PARAM_INT);
             $sth->execute();
+
+            // Xóa cache đếm thông báo của người nhận cụ thể để họ thấy ngay
+            if (!empty($postdata['receiver_ids'])) {
+                $db->query('UPDATE ' . NV_USERS_GLOBALTABLE . "_info SET inform = '' WHERE userid IN (" . $postdata['receiver_ids'] . ')');
+            }
         }
 
         $this->result->setSuccess();

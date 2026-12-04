@@ -15,7 +15,7 @@ function informSetStatus(id, status, callback) {
     $.ajax({
         type: 'POST',
         url: url,
-        data: 'setStatus=' + status + '&id=' + id,
+        data: 'setStatus=' + status + '&id=' + id + '&checkss=' + informObject.data('checkss'),
         dataType: 'json',
         success: function(result) {
             if ('OK' === result.status) {

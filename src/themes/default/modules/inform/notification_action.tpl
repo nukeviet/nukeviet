@@ -1,6 +1,6 @@
 <form method="post" action="{$MANAGER_PAGE_URL}" id="notification_action_form">
     <input type="hidden" name="action" value="{$DATA.id}">
-    <input type="hidden" name="_csrf" value="{$CHECKSS}">
+    <input type="hidden" name="checkss" value="{$CHECKSS}">
     <div class="mb-3">
         <label class="form-label">{$LANG->getModule('receiver')}</label>
         <select name="receiver_ids[]" class="receiver_ids form-select" multiple

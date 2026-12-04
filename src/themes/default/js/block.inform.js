@@ -37,10 +37,14 @@ nukeviet.inform.GetCount = () => {
                 __checkInform: 1,
                 __userid: ctn.data('userid'),
                 __groups: ctn.data('usergroups'),
-                _csrf: ctn.data('csrf')
+                checkss: ctn.data('checkss')
             },
             dataType: "json",
             success: function(data) {
+                // Server cấp token mới khi token cũ gần hết hạn
+                if (data.checkss) {
+                    ctn.data('checkss', data.checkss);
+                }
                 nukeviet.inform.lastCount = parseInt(data.count);
                 nv_setCookie(nukeviet.inform.cookie.count, nukeviet.inform.lastCount, 365);
                 $('[data-toggle="unreadCounter"]', ctn).text(nukeviet.inform.lastCount > 99 ? '99+' : nukeviet.inform.lastCount);
@@ -105,7 +109,7 @@ nukeviet.inform.SetStatus = (id, status, callback) => {
     $.ajax({
         type: 'POST',
         url: url,
-        data: 'setStatus=' + status + '&id=' + id,
+        data: 'setStatus=' + status + '&id=' + id + '&checkss=' + ctn.data('checkss'),
         dataType: "json",
         success: function(result) {
             if ('OK' == result.status) {

@@ -323,6 +323,11 @@ if ($action == 'inform_action') {
         $sth->execute();
 
         $log_id = !empty($id) ? $id : $db->lastInsertId();
+
+        // Xóa cache đếm thông báo của người nhận cụ thể để họ thấy ngay
+        if (!empty($postdata['receiver_ids'])) {
+            $db->query('UPDATE ' . NV_USERS_GLOBALTABLE . "_info SET inform = '' WHERE userid IN (" . $postdata['receiver_ids'] . ')');
+        }
         nv_insert_logs(NV_LANG_DATA, $module_name, !empty($id) ? 'Edit inform' : 'Add inform', $log_id, $admin_info['userid']);
         nv_jsonOutput([
             'status' => 'OK',

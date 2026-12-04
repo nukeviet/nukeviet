@@ -16,11 +16,20 @@ if (!defined('NV_MAINFILE') or !defined('NV_SYS_LOAD')) {
 session_write_close();
 
 $count = 0;
+$newCheckss = '';
 $userid = $nv_Request->get_int('__userid', 'post', 0);
 $groups = $nv_Request->get_title('__groups', 'post', '');
-$csrf = $nv_Request->get_title('_csrf', 'post', '');
-$checkss = md5($userid . $groups . NV_CHECK_SESSION);
-if ($userid and hash_equals($checkss, $csrf)) {
+$checkss = $nv_Request->get_string('checkss', 'post', '');
+
+// Key chung của module inform ngoài site: inform_userid_nhóm (nhóm >= 10, nối bằng dấu phẩy)
+$_csrf_key = 'inform_' . $userid . '_' . $groups;
+
+if ($userid and csrf_check($checkss, $_csrf_key)) {
+    // Token đã quá nửa thời hạn thì cấp token mới để trang mở lâu không bị hết hạn
+    if ((int) substr($checkss, -10) < NV_CURRENTTIME - 1800) {
+        $newCheckss = csrf_create($_csrf_key);
+    }
+
     /**
      * @hook check_inform Khi trình duyệt kiểm tra định kỳ số thông báo mới của thành viên, trước khi đọc số thông báo
      * @param int $userid ID thành viên
@@ -63,5 +72,6 @@ if ($userid and hash_equals($checkss, $csrf)) {
 }
 
 nv_jsonOutput([
-    'count' => $count
+    'count' => $count,
+    'checkss' => $newCheckss
 ]);

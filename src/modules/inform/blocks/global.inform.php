@@ -50,7 +50,6 @@ if (!empty($global_config['inform_active']) and defined('NV_IS_USER') and !defin
      * @return string URL trang danh sách thông báo
      */
     $viewall_url = nv_apply_hook('inform', 'get_all_inform_link', [], $module_url);
-    $csrf = md5($user_info['userid'] . $u_groups . NV_CHECK_SESSION);
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_block_tpl_dir('block.inform.tpl', module: $block_config['module']));
@@ -62,7 +61,8 @@ if (!empty($global_config['inform_active']) and defined('NV_IS_USER') and !defin
     $tpl->assign('CHECK_INFORM_URL', NV_BASE_SITEURL . 'sload.php');
     $tpl->assign('USERID', $user_info['userid']);
     $tpl->assign('USERGROUPS', $u_groups);
-    $tpl->assign('CSRF', $csrf);
+    // Key chung của module inform ngoài site: inform_userid_nhóm
+    $tpl->assign('CHECKSS', csrf_create('inform_' . $user_info['userid'] . '_' . $u_groups));
     $tpl->assign('FILTERS', $filters);
     $tpl->assign('FILTER_DEFAULT', $inform_filter_default);
 

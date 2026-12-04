@@ -6,7 +6,7 @@
     'unviewed' => '<i class="fa-solid fa-circle" data-icon="fa-circle"></i>',
     'favorite' => '<i class="fa-solid fa-star" data-icon="fa-star"></i>'
 ]}
-<div class="dropdown site-user-inform" id="inform-notification" data-refresh-time="{$REFRESH_TIME}" data-url="{$INFORM_MODULE_URL}" data-checkinform-url="{$CHECK_INFORM_URL}" data-userid="{$USERID}" data-usergroups="{$USERGROUPS}" data-csrf="{$CSRF}">
+<div class="dropdown site-user-inform" id="inform-notification" data-refresh-time="{$REFRESH_TIME}" data-url="{$INFORM_MODULE_URL}" data-checkinform-url="{$CHECK_INFORM_URL}" data-userid="{$USERID}" data-usergroups="{$USERGROUPS}" data-checkss="{$CHECKSS}">
     <a class="inform-toggle" href="#" data-bs-toggle="dropdown" title="{$LANG->getGlobal('inform_notifications')}" aria-label="{$LANG->getGlobal('inform_notifications')}" data-bs-auto-close="outside" data-bs-offset="40,0" aria-expanded="false">
         <i data-toggle="loader" class="fa-solid fa-bell fa-lg fa-fw text-center" data-icon="fa-bell"></i>
         <span class="counter badge rounded-pill bg-danger d-none" data-toggle="unreadBadge">

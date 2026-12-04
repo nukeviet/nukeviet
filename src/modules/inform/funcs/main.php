@@ -22,6 +22,9 @@ $u_groups = array_unique(array_filter(array_map(function ($gr) {
     return $gr >= 10 ? (int) $gr : 0;
 }, $user_info['in_groups'])));
 
+// Key chung của module inform ngoài site: inform_userid_nhóm (khớp với block và includes/core/check_inform.php)
+$_csrf_key = 'inform_' . $user_info['userid'] . '_' . implode(',', $u_groups);
+
 /**
  * Khu vực quản lý thông báo của trưởng nhóm
  * Truy cập từ khu vực users/groups/ID/ ngoài site
@@ -73,15 +76,14 @@ if ($nv_Request->isset_request('manager', 'get')) {
         nv_jsonOutput($data);
     }
 
-    $checkss = md5(NV_CHECK_SESSION . '_' . $module_name);
+    $checkss = csrf_create($_csrf_key);
     $where = "(mtb.sender_role='group' AND mtb.sender_group=:group_id)";
     $base_url .= '&amp;manager=' . $group_id;
     $page_url = $base_url;
 
     // Xóa thông báo
-    if ($nv_Request->isset_request('delete,_csrf', 'post')) {
-        $csrf = $nv_Request->get_title('_csrf', 'post', '');
-        if (!hash_equals($checkss, $csrf)) {
+    if ($nv_Request->isset_request('delete,checkss', 'post')) {
+        if (!csrf_check($nv_Request->get_string('checkss', 'post'), $_csrf_key)) {
             nv_jsonOutput([
                 'status' => 'error',
                 'mess' => 'ERROR'
@@ -131,8 +133,7 @@ if ($nv_Request->isset_request('manager', 'get')) {
             }
         }
 
-        $csrf = $nv_Request->get_title('_csrf', 'post', '');
-        if (hash_equals($checkss, $csrf)) {
+        if (csrf_check($nv_Request->get_string('checkss', 'post'), $_csrf_key)) {
             $postdata = [
                 'receiver_ids' => $nv_Request->get_typed_array('receiver_ids', 'post', 'int', []),
                 'message' => $nv_Request->get_typed_array('message', 'post', 'title', []),
@@ -244,6 +245,11 @@ if ($nv_Request->isset_request('manager', 'get')) {
             $sth->bindValue(':add_time', $postdata['add_time'], PDO::PARAM_INT);
             $sth->bindValue(':exp_time', $postdata['exp_time'], PDO::PARAM_INT);
             $sth->execute();
+
+            // Xóa cache đếm thông báo của người nhận cụ thể để họ thấy ngay
+            if (!empty($postdata['receiver_ids'])) {
+                $db->query('UPDATE ' . NV_USERS_GLOBALTABLE . "_info SET inform = '' WHERE userid IN (" . $postdata['receiver_ids'] . ')');
+            }
 
             nv_jsonOutput([
                 'status' => 'OK'
@@ -472,6 +478,13 @@ if (!empty($u_groups)) {
 
 // Thay đổi trạng thái đã xem/chưa xem, đã ẩn/chưa ẩn
 if ($nv_Request->isset_request('setStatus', 'post')) {
+    if (!csrf_check($nv_Request->get_string('checkss', 'post'), $_csrf_key)) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
+    }
+
     $status = $nv_Request->get_title('setStatus', 'post', '');
     if (!in_array($status, ['viewed', 'unviewed', 'favorite', 'unfavorite', 'hidden', 'unhidden'], true)) {
         $status = '';

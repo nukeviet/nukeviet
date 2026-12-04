@@ -370,7 +370,7 @@ define('NV_REFSTAT_TABLE', NV_PREFIXLANG . '_referer_stats');
 
 // Lấy tổng số thông báo chưa xem
 if (defined('NV_SYS_LOAD')) {
-    if (defined('NV_IS_AJAX') and $nv_Request->isset_request('__checkInform, __userid, __groups, _csrf', 'post')) {
+    if (defined('NV_IS_AJAX') and $nv_Request->isset_request('__checkInform, __userid, __groups, checkss', 'post')) {
         require NV_ROOTDIR . '/includes/core/check_inform.php';
     }
 }
