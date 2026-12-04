@@ -94,11 +94,12 @@ npm run core-css   # Build CSS Core
 1. **Input:** Phải qua `$nv_Request`. không dùng `$_GET`/`$_POST`/`$_REQUEST` trực tiếp
 2. **SQL:** Chuỗi user → `prepare()` + `bindParam()`. Số nguyên → cast `(int)` nối thẳng
 3. **Output HTML:** Raw DB/user data → `nv_htmlspecialchars()`. Data từ `get_title()` đã escape - không escape lại (tránh double-encode)
-4. **CSRF:**
+4. **CSRF:** kiểm tra token trước khi xử lý POST, dùng `$csrf_key` hệ thống tạo sẵn
    ```php
-   $csrf     = csrf_create($csrf_key);   // $csrf_key hệ thống định nghĩa sẵn
-   csrf_check($csrf, $csrf_key);          // kiểm tra khi nhận POST
+   if (!csrf_check($nv_Request->get_string('checkss', 'post'), $csrf_key)) { /* báo lỗi */ }
+   $tpl->assign('CHECKSS', csrf_create($csrf_key)); // dùng 1 lần thì gán thẳng, không tạo biến phụ
    ```
+   Cần key khác thì đặt `$_csrf_key`, không ghi đè `$csrf_key`
 5. **File:** Dùng `nv_is_file()`, không `is_file()` với path từ user
 6. **Admin:** Luôn kiểm tra `defined('NV_IS_ADMIN')` trước khi ghi dữ liệu
 
