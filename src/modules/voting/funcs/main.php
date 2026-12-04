@@ -42,7 +42,7 @@ if (empty($vid)) {
                 $items = $nv_Cache->db($sql, 'id', $module_name, bind: $bind);
 
                 $allowed[] = [
-                    'checkss' => md5($row['vid'] . NV_CHECK_SESSION),
+                    'checkss' => csrf_create($module_name . '_' . $row['vid']),
                     'accept' => (int) $row['acceptcm'],
                     'active_captcha' => (int) $row['active_captcha'],
                     'errsm' => (int) $row['acceptcm'] > 1 ? $nv_Lang->getModule('voting_warning_all', (int) $row['acceptcm']) : $nv_Lang->getModule('voting_warning_accept1'),
@@ -122,10 +122,10 @@ $is_error = false;
 
 // Gửi bình chọn
 if ($nv_Request->isset_request('checkss', 'post')) {
-    if ($nv_Request->get_title('checkss', 'post', '') !== md5($vid . NV_CHECK_SESSION)) {
+    if (!csrf_check($nv_Request->get_string('checkss', 'post', ''), $module_name . '_' . $vid)) {
         nv_jsonOutput([
             'status' => 'error',
-            'mess' => 'Session error!'
+            'mess' => $nv_Lang->getGlobal('error_checkss')
         ]);
     }
 

@@ -122,7 +122,7 @@ if (!nv_function_exists('nv_block_voting')) {
         $tpl->assign('CAPTCHA_ATTRS', nv_captcha_form_attrs('fcode', nv_module_captcha($module)));
 
         $voting_array = [
-            'checkss' => md5($current_voting['vid'] . NV_CHECK_SESSION),
+            'checkss' => csrf_create($module . '_' . $current_voting['vid']),
             'accept' => (int) $current_voting['acceptcm'],
             'active_captcha' => (int) $current_voting['active_captcha'],
             'errsm' => (int) $current_voting['acceptcm'] > 1 ? $nv_Lang->getModule('voting_warning_all', (int) $current_voting['acceptcm']) : $nv_Lang->getModule('voting_warning_accept1'),
