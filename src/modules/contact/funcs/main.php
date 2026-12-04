@@ -70,10 +70,19 @@ if (defined('NV_IS_USER')) {
 
 // Nhận phản hồi
 if ($nv_Request->isset_request('checkss', 'post')) {
-    $checkss = $nv_Request->get_title('checkss', 'post', '');
-    $is_reqform = ($nv_Request->get_title('request_form', 'post', '') === md5($module_name . '_request_form_' . NV_CHECK_SESSION));
-    if ($checkss != NV_CHECK_SESSION) {
-        exit();
+    $checkss = $nv_Request->get_string('checkss', 'post', '');
+
+    /**
+     * Checkss là dấu hiệu cho form "để lại liên hệ". Bỏ qua các yêu cầu bắt buộc
+     * do gọi cross func nên dùng key riêng
+     */
+    $is_reqform = csrf_check($checkss, $module_name . '_request_form');
+    if (!$is_reqform and !csrf_check($checkss, $csrf_key)) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'input' => '',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
     }
 
     /*
@@ -91,7 +100,7 @@ if ($nv_Request->isset_request('checkss', 'post')) {
             'sender_address_required' => $feedback['sender_address_required'],
             'sendcopy' => $feedback['sendcopy'],
             'bodytext' => ''
-        ], $current_departments, $categories, $base_url, NV_CHECK_SESSION);
+        ], $current_departments, $categories, $base_url, csrf_create($csrf_key));
 
         nv_htmlOutput($form);
     }
@@ -359,7 +368,7 @@ if ($is_specific) {
 
 $canonicalUrl = getCanonicalUrl($page_url);
 
-$contents = contact_main_theme($array_content, $is_specific, $current_departments, $categories, $supporters, $page_url, NV_CHECK_SESSION);
+$contents = contact_main_theme($array_content, $is_specific, $current_departments, $categories, $supporters, $page_url, csrf_create($csrf_key));
 
 include NV_ROOTDIR . '/includes/header.php';
 echo nv_site_theme($contents, $full_theme);

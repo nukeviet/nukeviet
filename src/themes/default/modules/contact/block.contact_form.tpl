@@ -11,8 +11,7 @@
             </div>
             <div class="d-grid">
                 <button type="submit" class="btn btn-primary">{$LANG->getModule('sendcontact')}</button>
-                <input type="hidden" name="checkss" value="{$smarty.const.NV_CHECK_SESSION}">
-                <input type="hidden" name="request_form" value="{$REQUEST_FORM}">
+                <input type="hidden" name="checkss" value="{$CHECKSS}">
             </div>
         </div>
     </div>
