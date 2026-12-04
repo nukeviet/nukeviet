@@ -46,7 +46,7 @@ $error_tab = '';
 $clean_tab = $success = 0;
 
 // Lưu các thiết lập
-if ($nv_Request->get_title('checkss', 'post', '') === NV_CHECK_SESSION) {
+if (csrf_check($nv_Request->get_string('checkss', 'post', ''), $csrf_key)) {
     // Chế độ màu
     $value = $nv_Request->get_title('color_mode', 'post', '');
     if (in_array($value, ['light', 'dark', 'auto'], true)) {
@@ -256,6 +256,7 @@ $tpl->assign('ERROR', $error);
 $tpl->assign('CLEAN_TAB', $clean_tab);
 $tpl->assign('SUCCESS', $success);
 $tpl->assign('WARNING', $warning);
+$tpl->assign('CHECKSS', csrf_create($csrf_key));
 
 $config_theme['css'] = nv_htmlspecialchars($config_theme['css'] ?? '');
 $tpl->assign('CONFIG', $config_theme);

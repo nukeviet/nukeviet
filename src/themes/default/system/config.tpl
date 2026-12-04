@@ -214,5 +214,5 @@
         </div>
     </div>
     <input type="hidden" name="tab" value="{$TAB}">
-    <input type="hidden" name="checkss" value="{$smarty.const.NV_CHECK_SESSION}">
+    <input type="hidden" name="checkss" value="{$CHECKSS}">
 </form>
