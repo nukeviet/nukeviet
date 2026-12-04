@@ -40,21 +40,32 @@ if (!empty($list)) {
     }
 }
 
-// Thiết lập giọng đọc mặc định
-if ($nv_Request->isset_request('setDefaultVoice', 'post')) {
-    $voice_id = $nv_Request->get_absint('id', 'post', 0);
-    if (isset($voice_id, $global_array_voices) and $nv_Request->get_title('setDefaultVoice', 'post', '') === NV_CHECK_SESSION) {
-        // Dùng chung cookie cho toàn bộ module news và module ảo của nó
-        $nv_Request->set_Cookie($module_file . '_voice', $voice_id, NV_LIVE_COOKIE_TIME);
+// Thiết lập giọng đọc mặc định, bật/tắt autoplay
+if ($nv_Request->isset_request('setDefaultVoice', 'post') or $nv_Request->isset_request('setAutoPlayVoice', 'post')) {
+    if (!csrf_check($nv_Request->get_string('checkss', 'post', ''), $module_name . '_voice')) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
     }
-    nv_jsonOutput([]);
-}
 
-// Thiết lập autoplay
-if ($nv_Request->isset_request('setAutoPlayVoice', 'post') and $nv_Request->get_title('setAutoPlayVoice', 'post', '') === NV_CHECK_SESSION) {
+    // Thiết lập giọng đọc mặc định
+    if ($nv_Request->isset_request('setDefaultVoice', 'post')) {
+        $voice_id = $nv_Request->get_absint('id', 'post', 0);
+        if (isset($global_array_voices[$voice_id])) {
+            // Dùng chung cookie cho toàn bộ module news và module ảo của nó
+            $nv_Request->set_Cookie($module_file . '_voice', $voice_id, NV_LIVE_COOKIE_TIME);
+        }
+        nv_jsonOutput([
+            'status' => 'OK'
+        ]);
+    }
+
+    // Thiết lập autoplay
     $setCookieVal = (int) (!$nv_Request->get_bool($module_file . '_autoplayvoice', 'cookie', false));
     $nv_Request->set_Cookie($module_file . '_autoplayvoice', $setCookieVal, NV_LIVE_COOKIE_TIME);
     nv_jsonOutput([
+        'status' => 'OK',
         'value' => $setCookieVal
     ]);
 }

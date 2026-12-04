@@ -430,12 +430,17 @@ $(function() {
             cache: false,
             url: nv_base_siteurl + 'index.php?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&nocache=' + new Date().getTime(),
             data: {
-                setDefaultVoice: btn.data('tokend'),
-                id: btn.data('id')
+                setDefaultVoice: 1,
+                id: btn.data('id'),
+                checkss: btn.data('checkss')
             },
             dataType: 'json',
-            success: function() {
+            success: function(res) {
                 btn.data('busy', false);
+                if (res.status != 'OK') {
+                    nukeviet.toast(res.mess, 'error');
+                    return;
+                }
                 $('[data-area="newsVoiceVal"]').text(btn.text());
                 newsPlayVoice(btn.data('id'), btn.data('path'), btn.text(), true);
             },
@@ -458,10 +463,16 @@ $(function() {
             cache: false,
             url: nv_base_siteurl + 'index.php?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&nocache=' + new Date().getTime(),
             data: {
-                setAutoPlayVoice: ipt.data('tokend')
+                setAutoPlayVoice: 1,
+                checkss: ipt.data('checkss')
             },
             dataType: 'json',
             success: function(res) {
+                if (res.status != 'OK') {
+                    ipt.prop('disabled', false).prop('checked', !checked);
+                    nukeviet.toast(res.mess, 'error');
+                    return;
+                }
                 ipt.prop('disabled', false).prop('checked', res.value == 1);
             },
             error: function(xhr, text, err) {

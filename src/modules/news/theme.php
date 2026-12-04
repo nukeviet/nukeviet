@@ -367,6 +367,7 @@ function detail_theme($news_contents, $array_keyword, $related_new_array, $relat
     $tpl->assign('MODULE_NAME', $module_name);
     $tpl->assign('MCONFIG', $mconfig);
     $tpl->assign('DETAIL', $news_contents);
+    $tpl->assign('VOICE_CHECKSS', csrf_create($module_name . '_voice'));
     $tpl->assign('KEYWORDS', $keywords);
     $tpl->assign('SOCIALS', $socials);
     $tpl->assign('RELATED_ARTICLES', $prepareArticles($news_contents['related_articles']));

@@ -125,12 +125,12 @@
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
                 {foreach from=$DETAIL.voicedata item=voice}
-                <li><a class="dropdown-item" href="#" data-toggle="newsVoiceSel" data-id="{$voice.id}" data-path="{$voice.path}" data-tokend="{$smarty.const.NV_CHECK_SESSION}">{$voice.title}</a></li>
+                <li><a class="dropdown-item" href="#" data-toggle="newsVoiceSel" data-id="{$voice.id}" data-path="{$voice.path}" data-checkss="{$VOICE_CHECKSS}">{$voice.title}</a></li>
                 {/foreach}
             </ul>
         </div>
         <div class="form-check form-switch mb-0">
-            <input class="form-check-input" type="checkbox" role="switch" id="newsVoiceAutoplay" data-toggle="newsVoiceAutoplay" data-tokend="{$smarty.const.NV_CHECK_SESSION}"{if $DETAIL.autoplay} checked{/if}>
+            <input class="form-check-input" type="checkbox" role="switch" id="newsVoiceAutoplay" data-toggle="newsVoiceAutoplay" data-checkss="{$VOICE_CHECKSS}"{if $DETAIL.autoplay} checked{/if}>
             <label class="form-check-label" for="newsVoiceAutoplay">{$LANG->getModule('autoplay')}</label>
         </div>
     </div>
