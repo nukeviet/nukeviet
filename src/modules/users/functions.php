@@ -720,7 +720,8 @@ if ($nv_Request->isset_request('field_fileupload,field,_csrf', 'post')) {
         'status' => 'OK',
         'file_value' => shorten_name($bsname, $extension),
         'file_key' => $upload_info['basename'],
-        'csrf' => md5(NV_CHECK_SESSION . '_' . $module_name . $file_save_info['basename'])
+        // Token gắn với tên file, chỉ cho xóa đúng file vừa tải lên
+        'csrf' => csrf_create($module_name . '_filedel_' . $file_save_info['basename'])
     ]);
 }
 
@@ -737,12 +738,10 @@ if ($nv_Request->isset_request('field_filedel,file,_csrf', 'post')) {
 
     $file_save_info = get_file_save_info($file);
 
-    $checkss = md5(NV_CHECK_SESSION . '_' . $module_name . $file_save_info['basename']);
-    $csrf = $nv_Request->get_title('_csrf', 'post', '');
-    if (!hash_equals($checkss, $csrf)) {
+    if (!csrf_check($nv_Request->get_string('_csrf', 'post', ''), $module_name . '_filedel_' . $file_save_info['basename'])) {
         nv_jsonOutput([
             'status' => 'error',
-            'mess' => 'Stop!!!'
+            'mess' => $nv_Lang->getGlobal('error_checkss')
         ]);
     }
 
