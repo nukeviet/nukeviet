@@ -266,7 +266,7 @@ function user_register($gfx_chk, $checkss, $data_questions, $array_field_config,
  */
 function user_login(bool $is_ajax = false): string
 {
-    global $module_info, $global_config, $nv_Lang, $module_name, $module_captcha, $op, $nv_header, $nv_redirect, $page_url;
+    global $module_info, $global_config, $nv_Lang, $module_name, $module_captcha, $op, $nv_header, $nv_redirect, $page_url, $csrf_key;
 
     // Lấy lang phù hợp với kiểu đăng nhập
     $method = (preg_match('/^([^0-9]+[a-z0-9\_]+)$/', $global_config['login_name_type']) and module_file_exists('users/methods/' . $global_config['login_name_type'] . '.php')) ? $global_config['login_name_type'] : 'username';
@@ -287,7 +287,7 @@ function user_login(bool $is_ajax = false): string
     $tpl->assign('GCONFIG', $global_config);
     $tpl->assign('MODULE_NAME', $module_name);
     $tpl->assign('CSS_JS', addition_module_assets($module_name, 'both', false));
-    $tpl->assign('CSRF', md5(NV_CHECK_SESSION . '_' . $module_name . '_' . $op));
+    $tpl->assign('CSRF', csrf_create($csrf_key));
 
     $array_gfx_chk = !empty($global_config['captcha_area']) ? explode(',', $global_config['captcha_area']) : [];
     $gfx_chk = (!empty($array_gfx_chk) and in_array('l', $array_gfx_chk, true)) ? 1 : 0;

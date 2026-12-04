@@ -966,10 +966,12 @@ if (defined('NV_OPENID_ALLOWED') and $nv_Request->isset_request('server', 'get')
 
 // Dang nhap kieu thong thuong
 if ($nv_Request->isset_request('_csrf, nv_login', 'post')) {
-    $checkss = md5(NV_CHECK_SESSION . '_' . $module_name . '_' . $op);
-    $csrf = $nv_Request->get_title('_csrf', 'post', '');
-    if (!hash_equals($checkss, $csrf)) {
-        exit('Stop!!!');
+    if (!csrf_check($nv_Request->get_string('_csrf', 'post', ''), $csrf_key)) {
+        signin_result([
+            'status' => 'error',
+            'input' => '',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
     }
 
     $nv_username = $nv_Request->get_title('nv_login', 'post', '', 100);

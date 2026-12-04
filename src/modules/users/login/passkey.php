@@ -22,12 +22,11 @@ use Webauthn\CredentialRecord;
 use Webauthn\AuthenticatorAssertionResponse;
 use Webauthn\AuthenticatorAssertionResponseValidator;
 
-$checkss = md5(NV_CHECK_SESSION . '_' . $module_name . '_' . $op);
-$csrf = $nv_Request->get_title('checkss', 'post', '');
-if (!hash_equals($checkss, $csrf)) {
+// Token tạo ở user_login(), JS gửi lên qua tham số checkss
+if (!csrf_check($nv_Request->get_string('checkss', 'post', ''), $csrf_key)) {
     signin_result([
         'status' => 'error',
-        'mess' => 'Session error, please reload page and try again!',
+        'mess' => $nv_Lang->getGlobal('error_checkss'),
     ]);
 }
 
