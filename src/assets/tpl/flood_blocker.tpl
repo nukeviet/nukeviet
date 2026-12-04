@@ -28,7 +28,7 @@
                 <div class="title"><strong>{$LANG->getGlobal('flood_info1')}</strong></div>
                 <div class="message">{$LANG->getGlobal('flood_info2')} <span id="secField">{$FLB->flood_block_time}</span> {$LANG->getGlobal('sec')}...</div>
                 {if $CAPTCHA_PASS}
-                <form method="post" action="{NV_BASE_SITEURL}" id="formPassFlood">
+                <form method="post" action="{$smarty.const.NV_BASE_SITEURL}" id="formPassFlood">
                     {if $GCONFIG.recaptcha_ver eq 2}
                     <p>{$LANG->getGlobal('flood_captcha_pass')}.</p>
                     <script src="https://www.google.com/recaptcha/api.js?hl={$smarty.const.NV_LANG_INTERFACE}&amp;onload=buildRecaptcha&amp;render=explicit" async defer></script>

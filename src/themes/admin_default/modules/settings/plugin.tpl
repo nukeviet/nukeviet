@@ -1,4 +1,3 @@
-<!-- BEGIN: main-->
 <div class="card border-primary border-3 border-bottom-0 border-start-0 border-end-0 mb-4">
     <div class="card-header fw-medium fs-5">
         <i class="fa-solid fa-plug"></i> {$LANG->getModule('plugin_integrated')}

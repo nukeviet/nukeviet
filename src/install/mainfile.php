@@ -41,7 +41,6 @@ require NV_ROOTDIR . '/includes/vendor/autoload.php';
 if (file_exists(NV_ROOTDIR . '/vendor/autoload.php')) {
     require NV_ROOTDIR . '/vendor/autoload.php';
 }
-require NV_ROOTDIR . '/includes/xtemplate.class.php';
 
 $nv_Server = new NukeViet\Core\Server();
 
