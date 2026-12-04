@@ -29,7 +29,7 @@ if ($nv_Request->isset_request('nv_redirect', 'post,get')) {
  * nv_json_result()
  *
  * @param array $array
- * @return never
+ * @return void
  */
 function nv_json_result($array)
 {
@@ -40,7 +40,7 @@ function nv_json_result($array)
 }
 
 if ($tokend_confirm_password != $tokend) {
-    $checkss = $nv_Request->get_title('checkss', 'post', '');
+    $checkss = $nv_Request->get_string('checkss', 'post', '');
 
     $blocker = new NukeViet\Core\Blocker(NV_ROOTDIR . '/' . NV_LOGS_DIR . '/ip_logs', NV_CLIENT_IP);
     $rules = [
@@ -57,7 +57,15 @@ if ($tokend_confirm_password != $tokend) {
     $stmt->closeCursor();
     $is_pass_valid = !empty($db_password);
 
-    if ($checkss == NV_CHECK_SESSION and $is_pass_valid) {
+    if ($is_pass_valid and $nv_Request->isset_request('checkss', 'post')) {
+        if (!csrf_check($checkss, $csrf_key)) {
+            nv_json_result([
+                'status' => 'error',
+                'input' => '',
+                'mess' => $nv_Lang->getGlobal('error_checkss')
+            ]);
+        }
+
         if ($global_config['login_number_tracking'] and $blocker->is_blocklogin($user_info['username'])) {
             nv_json_result([
                 'status' => 'error',

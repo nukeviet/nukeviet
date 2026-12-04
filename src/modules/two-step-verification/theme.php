@@ -108,7 +108,7 @@ function nv_theme_config_2step($secretkey, $nv_redirect)
  */
 function nv_theme_confirm_password($is_pass_valid)
 {
-    global $nv_Lang, $op, $module_name;
+    global $nv_Lang, $op, $module_name, $csrf_key;
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_module_tpl_dir('confirm_password.tpl'));
@@ -116,6 +116,7 @@ function nv_theme_confirm_password($is_pass_valid)
     $tpl->assign('LANG', $nv_Lang);
     $tpl->assign('MODULE_NAME', $module_name);
     $tpl->assign('OP', $op);
+    $tpl->assign('CHECKSS', csrf_create($csrf_key));
     $tpl->assign('IS_PASS_VALID', $is_pass_valid);
     $tpl->assign('USERS_PASS_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=users&amp;' . NV_OP_VARIABLE . '=editinfo/password');
 
