@@ -19,7 +19,7 @@ if (!defined('NV_MOD_2STEP_VERIFICATION')) {
  */
 function nv_theme_info_2step(array $data)
 {
-    global $nv_Lang, $user_info, $module_name, $global_config, $client_info;
+    global $nv_Lang, $user_info, $module_name, $global_config, $client_info, $csrf_key;
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_module_tpl_dir('main.tpl'));
@@ -70,6 +70,7 @@ function nv_theme_info_2step(array $data)
     }
 
     $tpl->assign('DATA', $data);
+    $tpl->assign('CHECKSS', csrf_create($csrf_key));
     $tpl->assign('SECKEYS', $seckeys);
     $tpl->assign('CODE_UNUSED', $code_unused);
 
@@ -85,10 +86,11 @@ function nv_theme_info_2step(array $data)
  */
 function nv_theme_config_2step($secretkey, $nv_redirect)
 {
-    global $nv_Lang, $module_name, $op;
+    global $nv_Lang, $module_name, $op, $csrf_key;
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_module_tpl_dir('config.tpl'));
+    $tpl->assign('CHECKSS', csrf_create($csrf_key));
 
     $tpl->assign('LANG', $nv_Lang);
     $tpl->assign('MODULE_NAME', $module_name);

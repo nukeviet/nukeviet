@@ -17,7 +17,7 @@
         <select class="form-select w-auto" name="preferred_2fa_method"
                 data-toggle="preferred_2fa_method"
                 data-current="{$DATA.pref_2fa}"
-                data-checkss="{$smarty.const.NV_CHECK_SESSION}">
+                data-checkss="{$CHECKSS}">
             {if $DATA.publicKeys}
             <option value="2"{if $DATA.pref_2fa == 2} selected{/if}>{$LANG->getModule('tstep_key')}</option>
             {/if}
@@ -211,7 +211,7 @@
                 <p class="text-muted">{$LANG->getModule('creat_other_note')}</p>
                 <button type="button" class="btn btn-secondary"
                         data-toggle="changecode2step"
-                        data-tokend="{$smarty.const.NV_CHECK_SESSION}">
+                        data-checkss="{$CHECKSS}">
                     <i class="fa-solid fa-arrows-rotate" data-icon="fa-arrows-rotate" aria-hidden="true"></i> {$LANG->getModule('creat_other_code')}
                 </button>
             </div>
@@ -269,7 +269,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-danger"
                         data-toggle="turnoff2step"
-                        data-tokend="{$smarty.const.NV_CHECK_SESSION}">
+                        data-checkss="{$CHECKSS}">
                     <i class="fa-solid fa-ban" data-icon="fa-ban" aria-hidden="true"></i> {$LANG->getModule('turnoff_2step')}
                 </button>
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">

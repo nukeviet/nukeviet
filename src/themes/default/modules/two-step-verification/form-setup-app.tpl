@@ -20,7 +20,7 @@
         <div class="invalid-feedback"></div>
     </div>
     <div class="text-center">
-        <input type="hidden" name="checkss" value="{$smarty.const.NV_CHECK_SESSION}">
+        <input type="hidden" name="checkss" value="{$CHECKSS}">
         <input type="hidden" name="nv_redirect" value="{$NV_REDIRECT}">
         <button class="btn btn-primary" type="submit">
             <i class="fa-solid fa-check"></i> {$LANG->getModule('confirm')}

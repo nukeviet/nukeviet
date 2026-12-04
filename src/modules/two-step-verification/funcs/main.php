@@ -56,10 +56,10 @@ $stmt->closeCursor();
 
 // Lưu phương thức xác thực 2 bước ưu thích
 if ($nv_Request->isset_request('change_preferred_2fa', 'post')) {
-    if (!defined('NV_IS_AJAX') or $nv_Request->get_title('change_preferred_2fa', 'post', '') !== NV_CHECK_SESSION) {
+    if (!defined('NV_IS_AJAX') or !csrf_check($nv_Request->get_string('checkss', 'post', ''), $csrf_key)) {
         nv_jsonOutput([
             'status' => 'error',
-            'mess' => 'Not allowed!'
+            'mess' => $nv_Lang->getGlobal('error_checkss')
         ]);
     }
     $pref_2fa = $nv_Request->get_int('pref_2fa', 'post', 0);
@@ -97,11 +97,10 @@ if ($nv_Request->isset_request('change_preferred_2fa', 'post')) {
 
 // Tắt xác thực hai bước
 if ($nv_Request->isset_request('turnoff2step', 'post')) {
-    $tokend = $nv_Request->get_title('tokend', 'post', '');
-    if (!defined('NV_IS_AJAX') or $tokend != NV_CHECK_SESSION) {
+    if (!defined('NV_IS_AJAX') or !csrf_check($nv_Request->get_string('checkss', 'post', ''), $csrf_key)) {
         nv_jsonOutput([
             'status' => 'error',
-            'mess' => 'Not allowed!'
+            'mess' => $nv_Lang->getGlobal('error_checkss')
         ]);
     }
 
@@ -142,11 +141,10 @@ if ($nv_Request->isset_request('turnoff2step', 'post')) {
 
 // Tạo lại mã dự phòng
 if ($nv_Request->isset_request('changecode2step', 'post')) {
-    $tokend = $nv_Request->get_title('tokend', 'post', '');
-    if (!defined('NV_IS_AJAX') or $tokend != NV_CHECK_SESSION) {
+    if (!defined('NV_IS_AJAX') or !csrf_check($nv_Request->get_string('checkss', 'post', ''), $csrf_key)) {
         nv_jsonOutput([
             'status' => 'error',
-            'mess' => 'Not allowed!'
+            'mess' => $nv_Lang->getGlobal('error_checkss')
         ]);
     }
     nv_creat_backupcodes();
@@ -235,12 +233,11 @@ if ($array_data['show_type'] == 'app') {
 
     // Lưu thiết lập
     if ($nv_Request->isset_request('checkss', 'post')) {
-        $checkss = $nv_Request->get_title('checkss', 'post', '');
-        if ($checkss !== NV_CHECK_SESSION) {
+        if (!csrf_check($nv_Request->get_string('checkss', 'post', ''), $csrf_key)) {
             nv_jsonOutput([
                 'status' => 'error',
                 'input' => '',
-                'mess' => 'Session error!'
+                'mess' => $nv_Lang->getGlobal('error_checkss')
             ]);
         }
 

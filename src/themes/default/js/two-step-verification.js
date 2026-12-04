@@ -20,7 +20,7 @@ $(function() {
         $.ajax({
             url: nv_base_siteurl + 'index.php?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&nocache=' + Date.now(),
             type: 'post',
-            data: { tokend: btn.data('tokend'), turnoff2step: 1 },
+            data: { checkss: btn.data('checkss'), turnoff2step: 1 },
             dataType: 'json',
             success: function(response) {
                 icon.removeClass('fa-spinner fa-spin-pulse').addClass(icon.data('icon'));
@@ -47,7 +47,7 @@ $(function() {
         $.ajax({
             url: nv_base_siteurl + 'index.php?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&nocache=' + Date.now(),
             type: 'post',
-            data: { tokend: btn.data('tokend'), changecode2step: 1 },
+            data: { checkss: btn.data('checkss'), changecode2step: 1 },
             dataType: 'json',
             success: function(response) {
                 icon.removeClass('fa-spinner fa-spin-pulse').addClass(icon.data('icon'));
@@ -110,7 +110,7 @@ $(function() {
         $.ajax({
             url: nv_base_siteurl + 'index.php?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&nocache=' + Date.now(),
             type: 'post',
-            data: { change_preferred_2fa: btn.data('checkss'), pref_2fa: btn.val() },
+            data: { checkss: btn.data('checkss'), change_preferred_2fa: 1, pref_2fa: btn.val() },
             dataType: 'json',
             success: function(response) {
                 if (response.status !== 'ok') {

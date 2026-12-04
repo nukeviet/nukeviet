@@ -149,10 +149,17 @@ if (!empty($user_info['active2step'])) {
 }
 
 // Verify code
-$checkss = $nv_Request->get_title('checkss', 'post', '');
 $secretkey = nv_get_secretkey();
 
-if ($checkss == NV_CHECK_SESSION) {
+if ($nv_Request->isset_request('checkss', 'post')) {
+    if (!csrf_check($nv_Request->get_string('checkss', 'post', ''), $csrf_key)) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'input' => '',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
+    }
+
     $opt = $nv_Request->get_title('opt', 'post', '');
 
     if (!$GoogleAuthenticator->verifyOpt($secretkey, $opt)) {
