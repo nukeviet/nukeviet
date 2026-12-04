@@ -300,7 +300,7 @@ if (!defined('NV_IS_USER')) {
     nv_redirect_location(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA);
 }
 
-$checkss = md5('datadeletion.' . NV_CHECK_SESSION);
+$checkss = csrf_create($csrf_key);
 
 $array = [];
 $array['link_back'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=security-privacy';
@@ -308,7 +308,7 @@ $array['link_login'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' .
 $array['link_logout'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=logout';
 $array['link_home'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA;
 $array['form_action'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op;
-$array['checkss'] = $nv_Request->get_title('checkss', 'post', '');
+$array['checkss'] = $nv_Request->get_string('checkss', 'post', '');
 $array['error'] = '';
 $array['userid'] = $user_info['userid'];
 $array['username'] = $user_info['username'];
@@ -335,8 +335,8 @@ if (!empty($user_info['delete_at'])) {
 
     // Hủy yêu cầu xóa
     if ($nv_Request->isset_request('checkss', 'post')) {
-        if (!hash_equals($checkss, $array['checkss'])) {
-            $array['error'] = 'Wrong session!!!';
+        if (!csrf_check($array['checkss'], $csrf_key)) {
+            $array['error'] = $nv_Lang->getGlobal('error_checkss');
         } else {
             nv_insert_logs(NV_LANG_DATA, $module_name, 'cancel_request_deletion', '', $user_info['userid']);
 
@@ -452,10 +452,10 @@ if (
     ($array['submit_confirmed'] or $nv_Request->isset_request('resend_code', 'post')) and
     (empty($array['current_code']) or (NV_CURRENTTIME - $array['time_code'] >= 120))
 ) {
-    if (!$array['submit_confirmed'] and !hash_equals($checkss, $array['checkss'])) {
+    if (!$array['submit_confirmed'] and !csrf_check($array['checkss'], $csrf_key)) {
         nv_jsonOutput([
             'status' => 'error',
-            'mess' => 'Wrong session!!!'
+            'mess' => $nv_Lang->getGlobal('error_checkss')
         ]);
     }
 
@@ -493,8 +493,8 @@ if (
 
 // Submit xác nhận xóa
 if (!empty($array['verification_code'])) {
-    if (!hash_equals($checkss, $array['checkss'])) {
-        $array['error'] = 'Wrong session!!!';
+    if (!csrf_check($array['checkss'], $csrf_key)) {
+        $array['error'] = $nv_Lang->getGlobal('error_checkss');
     } elseif ($array['verification_code'] !== $array['current_code']) {
         $array['error'] = $nv_Lang->getModule('lostpass_active_error');
     } else {
