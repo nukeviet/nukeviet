@@ -120,12 +120,19 @@ $array_gfx_chk = !empty($global_config['captcha_area']) ? explode(',', $global_c
 $gfx_chk = (!empty($array_gfx_chk) and in_array('r', $array_gfx_chk, true)) ? 1 : 0;
 
 $array_register = [];
-$array_register['checkss'] = md5(NV_CHECK_SESSION . '_' . $module_name . '_' . $op);
+$array_register['checkss'] = csrf_create($csrf_key);
 $array_register['nv_redirect'] = $nv_redirect;
-$checkss = $nv_Request->get_title('checkss', 'post', '');
+$checkss = $nv_Request->get_string('checkss', 'post', '');
+if (!empty($checkss) and !csrf_check($checkss, $csrf_key)) {
+    reg_result([
+        'status' => 'error',
+        'input' => '',
+        'mess' => $nv_Lang->getGlobal('error_checkss')
+    ]);
+}
 
 // Check email address for AJAX
-if ($nv_Request->isset_request('checkMail', 'post') and $checkss == $array_register['checkss']) {
+if ($nv_Request->isset_request('checkMail', 'post') and !empty($checkss)) {
     $email = nv_strtolower($nv_Request->get_title('email', 'post', '', 100));
     $check_email = nv_check_email_reg($email);
     if (!empty($check_email)) {
@@ -141,7 +148,7 @@ if ($nv_Request->isset_request('checkMail', 'post') and $checkss == $array_regis
 }
 
 // Check Login for AJAX
-if ($nv_Request->isset_request('checkLogin', 'post') and $checkss == $array_register['checkss']) {
+if ($nv_Request->isset_request('checkLogin', 'post') and !empty($checkss)) {
     $login = $nv_Request->get_title('login', 'post', '');
     $check_login = nv_check_username_reg($login);
     if (!empty($check_login)) {
@@ -210,7 +217,7 @@ require_once NV_ROOTDIR . '/' . NV_EDITORSDIR . '/' . NV_EDITOR . '/nv.php';
 
 $custom_fields = $nv_Request->get_array('custom_fields', 'post');
 
-if ($checkss == $array_register['checkss']) {
+if (!empty($checkss)) {
     $array_register['first_name'] = $nv_Request->get_title('first_name', 'post', '', 255);
     $array_register['last_name'] = $nv_Request->get_title('last_name', 'post', '', 255);
     $array_register['username'] = $nv_Request->get_title('username', 'post', '');
