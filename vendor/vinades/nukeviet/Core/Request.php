@@ -259,7 +259,7 @@ class Request
         'Access-Control-Allow-Headers' => 'Origin, X-Requested-With, Content-Type', // Các Header được phép trong CORS
         'Access-Control-Allow-Methods' => 'PUT, GET, POST, DELETE, OPTIONS', // Các phương thước được phép trong CORS
         'Access-Control-Allow-Credentials' => 'true', // Cho phép gửi cookie trong truy vấn CORS
-        'Access-Control-Max-Age' => 10 * 60 * 60, // 10 min, max age for Chrome. Thời gian cache preflight request (request OPTIONS kiểm tra)
+        'Access-Control-Max-Age' => 2 * 60 * 60, // 2 giờ, mức tối đa Chrome chấp nhận. Thời gian cache preflight request (request OPTIONS kiểm tra)
         'Vary' => 'Origin' // Thông báo cho trình duyệt biết, mỗi Origin khác nhau sẽ có mỗi phản hồi khác nhau thay vì dùng *
     ];
 
@@ -400,7 +400,7 @@ class Request
     /**
      * get_Env()
      *
-     * @param string $key
+     * @param string|string[] $key
      * @return string
      */
     private function get_Env($key)
@@ -526,14 +526,14 @@ class Request
         // CORS handle
         if (!empty($this->origin)) {
             $this->corsHeaders['Access-Control-Allow-Origin'] = $this->getAllowOriginHeaderValue();
-            $hasControlRequestHeader = $this->get_Env(['HTTP_ACCESS_CONTROL_REQUEST_HEADERS', 'Access-Control-Request-Headers']);
+            $controlRequestMethod = (string) $this->get_Env(['HTTP_ACCESS_CONTROL_REQUEST_METHOD', 'Access-Control-Request-Method']);
 
             foreach ($this->corsHeaders as $header => $value) {
                 header($header . ': ' . $value);
             }
 
             // Kiểm tra preflight request
-            if ($this->method == 'OPTIONS' and !empty($hasControlRequestHeader)) {
+            if ($this->method == 'OPTIONS' and $controlRequestMethod !== '') {
                 exit(0);
             }
         }
