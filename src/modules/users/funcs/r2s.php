@@ -65,13 +65,16 @@ if ($nv_Request->isset_request('nv_redirect', 'post,get')) {
 $array_gfx_chk = !empty($global_config['captcha_area']) ? explode(',', $global_config['captcha_area']) : [];
 $gfx_chk = (!empty($array_gfx_chk) and in_array('s', $array_gfx_chk, true)) ? 1 : 0;
 $data = [];
-$data['checkss'] = md5(NV_CHECK_SESSION . '_' . $module_name . '_' . $op);
+$data['checkss'] = csrf_create($csrf_key);
 $data['question'] = !empty($row['question']) ? $row['question'] : '';
 
 if ($nv_Request->isset_request('checkss', 'post')) {
-    $checkss = $nv_Request->get_title('checkss', 'post', '');
-    if ($checkss != $data['checkss']) {
-        nv_redirect_location(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name);
+    if (!csrf_check($nv_Request->get_string('checkss', 'post', ''), $csrf_key)) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'input' => '',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
     }
 
     $useremail = $nv_Request->get_title('useremail', 'post', '');
