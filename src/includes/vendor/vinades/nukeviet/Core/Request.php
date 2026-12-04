@@ -1167,19 +1167,7 @@ class Request
             $prefix = 'jsn.';
         }
 
-        if (function_exists('random_bytes')) {
-            $iv = random_bytes(16);
-        } elseif (function_exists('openssl_random_pseudo_bytes')) {
-            $iv = openssl_random_pseudo_bytes(16, $crypto_strong);
-            if ($iv === false || !$crypto_strong) {
-                $iv = hash_hmac('sha256', uniqid(mt_rand(), true), $this->cookie_key, true);
-                $iv = substr($iv, 0, 16);
-            }
-        } else {
-            $iv = hash_hmac('sha256', uniqid(mt_rand(), true), $this->cookie_key, true);
-            $iv = substr($iv, 0, 16);
-        }
-
+        $iv = random_bytes(16);
         $ciphertext = openssl_encrypt($string, 'aes-256-cbc', $this->cookie_key, OPENSSL_RAW_DATA, $iv);
         if ($ciphertext === false) {
             return '';
