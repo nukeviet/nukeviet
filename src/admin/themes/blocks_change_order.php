@@ -23,7 +23,7 @@ $stmt->execute();
 $row = $stmt->fetch();
 $stmt->closeCursor();
 
-if (!empty($row) and $order > 0 and md5($row['theme'] . NV_CHECK_SESSION) == $nv_Request->get_string('checkss', 'post,get')) {
+if (!empty($row) and $order > 0 and csrf_check($nv_Request->get_string('checkss', 'post,get'), 'themes_blocks')) {
     $theme = $row['theme'];
     $position = $row['position'];
 

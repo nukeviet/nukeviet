@@ -22,7 +22,7 @@ $stmt->execute();
 $row = $stmt->fetch();
 $stmt->closeCursor();
 
-if ($func_id > 0 and isset($row['bid']) and md5(NV_CHECK_SESSION . '_' . $bid) == $nv_Request->get_string('checkss', 'post')) {
+if ($func_id > 0 and isset($row['bid']) and csrf_check($nv_Request->get_string('checkss', 'post'), 'themes_blocks')) {
     $sth = $db->prepare('SELECT MAX(weight) FROM ' . NV_BLOCKS_TABLE . '_groups WHERE theme = :theme');
     $sth->bindValue(':theme', $row['theme'], PDO::PARAM_STR);
     $sth->execute();

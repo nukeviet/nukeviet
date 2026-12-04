@@ -14,14 +14,13 @@ if (!defined('NV_IS_FILE_THEMES')) {
 }
 
 $bid = $nv_Request->get_int('bid', 'post');
-$checkss = $nv_Request->get_string('checkss', 'post');
 $stmt = $db->prepare('SELECT bid, theme, position, title FROM ' . NV_BLOCKS_TABLE . '_groups WHERE bid= :bid');
 $stmt->bindValue(':bid', $bid, PDO::PARAM_INT);
 $stmt->execute();
 $row = $stmt->fetch();
 $stmt->closeCursor();
 
-if (!($row['bid'] > 0 and (md5($row['theme'] . NV_CHECK_SESSION) == $checkss or md5(NV_CHECK_SESSION . '_' . $row['bid']) == $checkss))) {
+if (!($row['bid'] > 0 and csrf_check($nv_Request->get_string('checkss', 'post'), 'themes_blocks'))) {
     nv_jsonOutput([
         'success' => 0,
         'text' => 'Request params error!!!'

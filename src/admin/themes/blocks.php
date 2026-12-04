@@ -117,11 +117,13 @@ if ($set_by_func) {
     $sth->bindValue(':theme', $selectthemes, PDO::PARAM_STR);
     $sth->execute();
 }
+// Token dùng chung cho mọi thao tác block, kể cả kéo thả block ngoài site (nv_blocks_content)
+$checkss = csrf_create('themes_blocks');
 $stmt_func = $db->prepare('SELECT a.func_id, a.in_module, a.func_custom_name FROM ' . NV_MODFUNCS_TABLE . ' a INNER JOIN ' . NV_BLOCKS_TABLE . '_weight b ON a.func_id=b.func_id WHERE b.bid= :bid');
 while ($row = $sth->fetch()) {
     $row['module'] = ucfirst($row['module']);
     $row['order_func'] = $set_by_func ? 'order_func' : 'order';
-    $row['checkss'] = md5(NV_CHECK_SESSION . '_' . $row['bid']);
+    $row['checkss'] = $checkss;
     $row['dtime_type_format'] = $nv_Lang->getModule('dtime_type_' . $row['dtime_type']);
 
     // Lấy danh sách function hiển thị của mỗi block
@@ -150,7 +152,7 @@ $tpl->assign('LANG', $nv_Lang);
 $tpl->assign('MODULE_NAME', $module_name);
 $tpl->assign('OP', $op);
 
-$tpl->assign('CHECKSS', md5($selectthemes . NV_CHECK_SESSION));
+$tpl->assign('CHECKSS', $checkss);
 $tpl->assign('SELECTTHEMES', $selectthemes);
 $tpl->assign('FUNC_ID', $func_id);
 $tpl->assign('SELECTEDMODULE', $selectedmodule);

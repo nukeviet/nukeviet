@@ -19,8 +19,7 @@ if ($nv_Request->isset_request('multi, list, checkss', 'post')) {
     $list = $nv_Request->get_string('list', 'post');
     $checkss = $nv_Request->get_string('checkss', 'post');
 
-    $selectthemes = $nv_Request->get_string('selectthemes', 'cookie', $global_config['site_theme']);
-    if (!empty($list) and md5($selectthemes . NV_CHECK_SESSION) == $checkss) {
+    if (!empty($list) and csrf_check($checkss, 'themes_blocks')) {
         $list = preg_replace('/[^0-9\,]+/', '', $list);
         // $list was already stripped of non-[0-9,] chars, building placeholders
         $array_bid = explode(',', $list);
@@ -51,7 +50,7 @@ $stmt->execute();
 $row = $stmt->fetch();
 $stmt->closeCursor();
 
-if (!empty($row) and md5(NV_CHECK_SESSION . '_' . $row['bid']) == $nv_Request->get_string('checkss', 'post')) {
+if (!empty($row) and csrf_check($nv_Request->get_string('checkss', 'post'), 'themes_blocks')) {
     $act = $row['act'] ? 0 : 1;
     $stmt_update = $db->prepare('UPDATE ' . NV_BLOCKS_TABLE . '_groups SET act= :act WHERE bid= :bid');
     $stmt_update->bindValue(':act', $act, PDO::PARAM_INT);

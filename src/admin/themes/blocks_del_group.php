@@ -14,12 +14,11 @@ if (!defined('NV_IS_FILE_THEMES')) {
 }
 
 $list = $nv_Request->get_string('list', 'post,get');
-$selectthemes = $nv_Request->get_string('selectthemes', 'cookie', $global_config['site_theme']);
 
 $array_bid = explode(',', $list);
 $array_bid = array_map('intval', $array_bid);
 
-if (!empty($array_bid) and md5($selectthemes . NV_CHECK_SESSION) == $nv_Request->get_string('checkss', 'post,get')) {
+if (!empty($array_bid) and csrf_check($nv_Request->get_string('checkss', 'post,get'), 'themes_blocks')) {
     $array_expression = [];
     $array_logs = [];
     $placeholders = implode(',', array_fill(0, count($array_bid), '?'));

@@ -13,10 +13,9 @@ if (!defined('NV_IS_FILE_THEMES')) {
     exit('Stop!!!');
 }
 
-$checkss = $nv_Request->get_string('checkss', 'post');
 $theme = $nv_Request->get_string('selectthemes', 'cookie', $global_config['site_theme']);
 
-if (empty($theme) or $checkss !== md5($theme . NV_CHECK_SESSION)) {
+if (empty($theme) or !csrf_check($nv_Request->get_string('checkss', 'post'), 'themes_blocks')) {
     nv_jsonOutput([
         'success' => 0,
         'text' => 'Request params error!!!'
