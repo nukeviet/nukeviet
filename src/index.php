@@ -98,11 +98,10 @@ if ($nv_Request->isset_request(NV_NAME_VARIABLE, 'post,get')) {
         nv_redirect_location(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA);
     }
 
-    // Ghi vào cookie yêu cầu thay đổi giao diện người dùng
+    // Ghi vào cookie yêu cầu thay đổi giao diện người dùng, token tạo bằng csrf_create('nv-choose-theme')
     if ($module_name == 'nv-choose-theme') {
-        $theme = $nv_Request->get_title('theme', 'post,get', '');
-        $tokend = $nv_Request->get_title('tokend', 'post,get', '');
-        if ($tokend === NV_CHECK_SESSION) {
+        $theme = $nv_Request->get_title('theme', 'post', '');
+        if (csrf_check($nv_Request->get_string('checkss', 'post', ''), 'nv-choose-theme')) {
             if (in_array($theme, $global_config['array_user_allowed_theme'], true)) {
                 $nv_Request->set_Cookie('nv_u_theme_' . NV_LANG_DATA, $theme, NV_LIVE_COOKIE_TIME);
             } else {
