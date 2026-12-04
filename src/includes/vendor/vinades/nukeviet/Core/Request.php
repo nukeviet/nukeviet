@@ -268,7 +268,7 @@ class Request
         'Access-Control-Allow-Headers' => 'Origin, X-Requested-With, Content-Type', // Các Header được phép trong CORS
         'Access-Control-Allow-Methods' => 'PUT, GET, POST, DELETE, OPTIONS', // Các phương thước được phép trong CORS
         'Access-Control-Allow-Credentials' => 'true', // Cho phép gửi cookie trong truy vấn CORS
-        'Access-Control-Max-Age' => 10 * 60 * 60, // 10 min, max age for Chrome. Thời gian cache preflight request (request OPTIONS kiểm tra)
+        'Access-Control-Max-Age' => 2 * 60 * 60, // 2 giờ, mức tối đa Chrome chấp nhận. Thời gian cache preflight request (request OPTIONS kiểm tra)
         'Vary' => 'Origin' // Thông báo cho trình duyệt biết, mỗi Origin khác nhau sẽ có mỗi phản hồi khác nhau thay vì dùng *
     ];
 
@@ -501,7 +501,7 @@ class Request
 
         // CORS handle
         if (!empty($this->origin)) {
-            $hasControlRequestHeader = Site::getEnv(['HTTP_ACCESS_CONTROL_REQUEST_HEADERS', 'Access-Control-Request-Headers']);
+            $controlRequestMethod = (string) Site::getEnv(['HTTP_ACCESS_CONTROL_REQUEST_METHOD', 'Access-Control-Request-Method']);
 
             // Kiểm tra isOriginValid (trong hàm) và lấy origin để điền vào header
             $allowOrigin = $this->getAllowOriginHeaderValue();
@@ -513,7 +513,7 @@ class Request
             }
 
             // Kiểm tra preflight request
-            if ($this->method == 'OPTIONS' and !empty($hasControlRequestHeader)) {
+            if ($this->method == 'OPTIONS' and $controlRequestMethod !== '') {
                 exit(0);
             }
         }
