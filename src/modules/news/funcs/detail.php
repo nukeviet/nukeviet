@@ -359,7 +359,8 @@ $schema['datePublished'] = date('c', $news_contents['number_publtime']);
 $schema['dateModified'] = date('c', $news_contents['number_edittime']);
 
 $news_contents['publtime'] = nv_date_format(0, $news_contents['publtime']) . ' ' . nv_time_format(1, $news_contents['publtime']);
-$news_contents['newscheckss'] = md5($news_contents['id'] . NV_CHECK_SESSION);
+// Token dùng chung cho đánh giá, gửi bài cho bạn, báo lỗi bài viết
+$news_contents['newscheckss'] = csrf_create($module_name . '_' . $news_contents['id']);
 
 $related_new_array = [];
 $related_array = [];

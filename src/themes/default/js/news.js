@@ -71,9 +71,13 @@ $(function() {
             data: {
                 checkss: btn.data('ss')
             },
-            dataType: 'html',
             success: function(res) {
                 btn.data('busy', false);
+                // Máy chủ trả JSON khi lỗi, HTML khi thành công
+                if (typeof res === 'object') {
+                    nukeviet.toast(res.mess, 'error');
+                    return;
+                }
                 $('.modal-dialog', modal).html(res);
                 loadCaptcha(modal);
                 modal.data('sendmail-loaded', true);

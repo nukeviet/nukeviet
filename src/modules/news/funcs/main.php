@@ -31,12 +31,10 @@ if (!empty($module_config[$module_name]['report_active']) and (!empty($module_co
                 'mess' => $nv_Lang->getModule('article_not_found')
             ]);
         }
-        $checkss = md5($newsid . NV_CHECK_SESSION);
-        $csrf = $nv_Request->get_title('_csrf', 'post', '');
-        if (!hash_equals($checkss, $csrf)) {
+        if (!csrf_check($nv_Request->get_string('_csrf', 'post', ''), $module_name . '_' . $newsid)) {
             nv_jsonOutput([
                 'status' => 'error',
-                'mess' => 'Stop!!!'
+                'mess' => $nv_Lang->getGlobal('error_checkss')
             ]);
         }
         unset($nv_seccode);

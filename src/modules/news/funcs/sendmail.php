@@ -32,7 +32,14 @@ if ($id > 0 and $catid > 0) {
     [$id, $title, $alias, $hometext] = $result->fetch(3);
     if ($id > 0) {
         $checkss = $nv_Request->get_string('checkss', 'post', '');
-        if ($checkss == md5($id . NV_CHECK_SESSION)) {
+        if (!empty($checkss) and !csrf_check($checkss, $module_name . '_' . $id)) {
+            nv_jsonOutput([
+                'status' => 'error',
+                'input' => '',
+                'mess' => $nv_Lang->getGlobal('error_checkss')
+            ]);
+        }
+        if (!empty($checkss)) {
             $allowed_send = $db->query('SELECT allowed_send FROM ' . NV_PREFIXLANG . '_' . $module_data . '_detail WHERE id=' . $id)->fetchColumn();
             if ($allowed_send == 1) {
                 $your_name = $your_email = '';
@@ -164,7 +171,7 @@ if ($id > 0 and $catid > 0) {
                 }
 
                 $sendmail = [
-                    'checkss' => md5($id . NV_CHECK_SESSION),
+                    'checkss' => csrf_create($module_name . '_' . $id),
                     'your_name' => $your_name,
                     'your_email' => $your_email,
                     'action' => nv_url_rewrite(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=sendmail/' . $global_array_cat[$catid]['alias'] . '/' . $alias . '-' . $id . $global_config['rewrite_exturl'], true)
