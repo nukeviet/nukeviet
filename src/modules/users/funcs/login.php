@@ -50,8 +50,8 @@ $page_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DA
 // Dùng để bật giao diện login box
 $nv_header = '';
 if ($nv_Request->isset_request('nv_header', 'post,get')) {
-    $nv_header = $nv_Request->get_title('nv_header', 'post,get', '');
-    if ($nv_header != NV_CHECK_SESSION) {
+    $nv_header = $nv_Request->get_string('nv_header', 'post,get', '');
+    if (!csrf_check($nv_header, 'nv_header')) {
         $nv_header = '';
     }
 
