@@ -16,7 +16,14 @@ if (!defined('NV_IS_MOD_COMMENT')) {
 $cid = $nv_Request->get_int('cid', 'post');
 $checkss = $nv_Request->get_string('checkss', 'post');
 
-if ($cid > 0 and $checkss == md5($cid . '_' . NV_CHECK_SESSION)) {
+if (!csrf_check($checkss, 'comment_action')) {
+    nv_jsonOutput([
+        'status' => 'error',
+        'mess' => $nv_Lang->getGlobal('error_checkss')
+    ]);
+}
+
+if ($cid > 0) {
     $stmt = $db->prepare('SELECT cid, pid, module, id, attach FROM ' . NV_PREFIXLANG . '_' . $module_data . ' WHERE cid = :cid');
     $stmt->bindValue(':cid', $cid, PDO::PARAM_INT);
     $stmt->execute();

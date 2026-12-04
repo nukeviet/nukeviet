@@ -19,7 +19,14 @@ $difftimeout = 360;
 $cid = $nv_Request->get_int('cid', 'post');
 $checkss = $nv_Request->get_string('checkss', 'post');
 
-if ($cid > 0 and $checkss == md5($cid . '_' . NV_CHECK_SESSION)) {
+if (!csrf_check($checkss, 'comment_action')) {
+    nv_jsonOutput([
+        'status' => 'error',
+        'mess' => $nv_Lang->getGlobal('error_checkss')
+    ]);
+}
+
+if ($cid > 0) {
     if ($nv_Request->isset_request($module_data . '_like_' . $cid, 'cookie')) {
         nv_jsonOutput([
             'status' => 'error',

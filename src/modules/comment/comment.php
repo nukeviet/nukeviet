@@ -89,13 +89,16 @@ function nv_comment_data($module, $area, $id, $page, $sortcomm, $base_url)
 
     $comment_list_id = $comment_array = [];
 
+    // Token dùng chung cho thích/xóa bình luận, kiểm tra ở funcs/like.php, funcs/delete.php
+    $checkss = csrf_create('comment_action');
+
     while ($row = $stmt->fetch()) {
         $comment_list_id[] = $row['cid'];
         if ($row['userid'] > 0) {
             $row['post_email'] = $row['email'];
             $row['post_name'] = $row['first_name'];
         }
-        $row['check_like'] = md5($row['cid'] . '_' . NV_CHECK_SESSION);
+        $row['check_like'] = $checkss;
         $row['post_email'] = ($emailcomm) ? $row['post_email'] : '';
         if (!empty($row['attach'])) {
             $row['attach'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=comment&amp;' . NV_OP_VARIABLE . '=down&cid=' . $row['cid'] . '&amp;tokend=' . md5($row['cid'] . '_' . NV_CHECK_SESSION);
@@ -107,7 +110,7 @@ function nv_comment_data($module, $area, $id, $page, $sortcomm, $base_url)
 
     if (!empty($comment_list_id)) {
         foreach ($comment_list_id as $cid) {
-            $comment_array[$cid]['subcomment'] = nv_comment_get_reply($cid, $module, NV_CHECK_SESSION, $sortcomm);
+            $comment_array[$cid]['subcomment'] = nv_comment_get_reply($cid, $module, $checkss, $sortcomm);
         }
         $generate_page = nv_generate_page($base_url, $num_items, $per_page_comment, $page, true, true, 'nv_urldecode_ajax', 'showcomment');
     } else {
@@ -125,11 +128,11 @@ function nv_comment_data($module, $area, $id, $page, $sortcomm, $base_url)
  *
  * @param int    $cid
  * @param string $module
- * @param string $session_id
+ * @param string $checkss Token thích/xóa bình luận, tạo bằng csrf_create('comment_action')
  * @param int    $sortcomm
  * @return array
  */
-function nv_comment_get_reply($cid, $module, $session_id, $sortcomm)
+function nv_comment_get_reply($cid, $module, $checkss, $sortcomm)
 {
     global $db, $module_config;
 
@@ -163,14 +166,14 @@ function nv_comment_get_reply($cid, $module, $session_id, $sortcomm)
     $stmt->execute();
 
     while ($row = $stmt->fetch()) {
-        $row['check_like'] = md5($row['cid'] . '_' . $session_id);
+        $row['check_like'] = $checkss;
         $row['post_email'] = ($emailcomm) ? $row['post_email'] : '';
         if (!empty($row['attach'])) {
             $row['attach'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=comment&amp;' . NV_OP_VARIABLE . '=down&cid=' . $row['cid'] . '&amp;tokend=' . md5($row['cid'] . '_' . NV_CHECK_SESSION);
         }
         $row['user'] = !empty($row['username']) ? change_alias($row['username']) . '-' . $row['md5username'] : '';
         $data_reply_comment[$row['cid']] = $row;
-        $data_reply_comment[$row['cid']]['subcomment'] = nv_comment_get_reply($row['cid'], $module, $session_id, $sortcomm);
+        $data_reply_comment[$row['cid']]['subcomment'] = nv_comment_get_reply($row['cid'], $module, $checkss, $sortcomm);
     }
     $stmt->closeCursor();
 
