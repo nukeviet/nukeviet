@@ -44,7 +44,7 @@
         "ext-session" : "*",
         "tecnickcom/tc-lib-barcode" : "^1.15",
         "symfony/polyfill-mbstring": "<1.19.0",
-        "phpmailer/phpmailer": "^6.11",
+        "phpmailer/phpmailer": "^7.4",
         "league/oauth2-client": "^2.7"
     }
 }
