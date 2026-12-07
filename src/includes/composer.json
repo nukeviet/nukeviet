@@ -3,7 +3,7 @@
         "php": ">=8.2.0",
         "ext-mbstring": "*",
         "tecnickcom/tc-lib-barcode": "^2.4",
-        "phpmailer/phpmailer": "^6.9",
+        "phpmailer/phpmailer": "^7.4",
         "league/oauth2-client": "^2.8",
         "symfony/polyfill-intl-idn": "^1.31",
         "zaloplatform/zalo-php-sdk": "^4.0",
