@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.6.04
+- PHPMailer v7.4.1
 - Contact admin: isolate sender-submitted content to prevent CSS overlay/UI redress, open its links in a new tab with noopener/noreferrer, and add a phishing warning. Thanks Jace from GitHub @manus-use
 - Fix comment attachment download: check approval status and view permission, use secure random filenames. Thanks Vo Le Anh Tuan from GitHub @tuankhongbietcode
 - Harden HTML and SVG sanitizers: add Request::ALWAYS_DISABLED_TAGS, a list of tags that can run, load or alter code (script, SVG animation, foreignObject, applet, base, meta, link, style, noscript...) which are always stripped from submitted HTML and can no longer be enabled via the allowed HTML tags setting; reject uploaded SVG files containing animation elements. Thanks Torch4084 from GitHub @Torch4084
