@@ -94,6 +94,8 @@ npm run core-css   # Build CSS Core
 1. **Input:** Phải qua `$nv_Request`. không dùng `$_GET`/`$_POST`/`$_REQUEST` trực tiếp
 2. **SQL:** Chuỗi user → `prepare()` + `bindParam()`. Số nguyên → cast `(int)` nối thẳng
 3. **Output HTML:** Raw DB/user data → `nv_htmlspecialchars()`. Data từ `get_title()` đã escape - không escape lại (tránh double-encode)
+   - Giá trị từ header/môi trường không lấy qua hàm `get_*` của `$nv_Request` là dữ liệu thô, luôn escape khi xuất: `$_SERVER[...]`, các thuộc tính `$nv_Request->referer`, `->request_uri`, `->user_agent`, `$client_info['referer']`, `$client_info['selfurl']`... Kể cả khi đã lưu vào CSDL rồi mới hiển thị (VD `click_ref` của banners)
+   - Smarty dùng `|escape:'html'`. Giá trị đưa vào `href` còn phải chặn scheme `javascript:`/`vbscript:`/`data:`
 4. **CSRF:** kiểm tra token trước khi xử lý POST, dùng `$csrf_key` hệ thống tạo sẵn
    ```php
    if (!csrf_check($nv_Request->get_string('checkss', 'post'), $csrf_key)) { /* báo lỗi */ }
