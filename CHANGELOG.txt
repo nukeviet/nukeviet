@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.5.15
+- Fix stored XSS in banners click statistics via a crafted Referer stored as click_ref; escape the click_ref link output, reject URL fragments in nv_is_url(), and escape the admin logout cancel link. Thanks Lucidsec from GitHub @Lucidsec
 - PHPMailer v7.4.1
 - Contact admin: isolate sender-submitted content to prevent CSS overlay/UI redress, open its links in a new tab with noopener/noreferrer, and add a phishing warning. Thanks Jace from GitHub @manus-use
 - CKEditor v49.1.0, Chart.js v4.6.1, DOMPurify 3.4.17

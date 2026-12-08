@@ -2157,6 +2157,10 @@ function nv_is_url($url, $isInternal = false)
         return false;
     }
 
+    if (isset($parts['fragment']) and !preg_match('/^[0-9a-z\+\-\_\/\?\&\=\#\.\,\;\%\\s\!]*$/', $parts['fragment'])) {
+        return false;
+    }
+
     return true;
 }
 
