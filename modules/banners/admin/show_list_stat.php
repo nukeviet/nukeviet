@@ -130,7 +130,7 @@ while ($row = $result->fetch()) {
     $contents['rows'][$a][] = isset($countries[$row['click_country']]) ? $countries[$row['click_country']][1] : $row['click_country'];
     $contents['rows'][$a][] = $row['click_browse_name'];
     $contents['rows'][$a][] = $row['click_os_name'];
-    $contents['rows'][$a][] = !empty($row['click_ref']) ? '<a href="' . $row['click_ref'] . '">' . $lang_module['select'] . '</a>' : '';
+    $contents['rows'][$a][] = !empty($row['click_ref']) ? '<a href="' . nv_htmlspecialchars($row['click_ref']) . '">' . $lang_module['select'] . '</a>' : '';
 
     if ($data_ext == 'browse' and empty($replacement)) {
         $replacement = $row['click_browse_name'];
