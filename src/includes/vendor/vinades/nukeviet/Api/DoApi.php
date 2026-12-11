@@ -25,6 +25,16 @@ use NukeViet\Http\Http;
 class DoApi
 {
     /**
+     * Các phương thức xác thực hỗ trợ
+     */
+    private const AUTH_METHODS = ['password_verify', 'md5_verify', 'none'];
+
+    /**
+     * @var string phương thức xác thực mặc định cho mọi đối tượng DoApi
+     */
+    private static $default_auth_method = 'password_verify';
+
+    /**
      * @var string API url
      */
     private $apiurl;
@@ -62,6 +72,11 @@ class DoApi
      * @var boolean xác thực SSL khi gọi API
      */
     protected $ssl_verify = true;
+
+    /**
+     * @var string|null phương thức xác thực riêng của đối tượng, null thì dùng mặc định
+     */
+    private $auth_method = null;
 
     /**
      * @param string $apiurl
@@ -133,6 +148,37 @@ class DoApi
     }
 
     /**
+     * Đặt phương thức xác thực mặc định cho mọi đối tượng DoApi, gọi một lần ở chỗ khởi tạo chung
+     *
+     * @param string $method password_verify, md5_verify hoặc none
+     * @throws \Exception
+     */
+    public static function setDefaultAuthMethod(string $method): void
+    {
+        if (!in_array($method, self::AUTH_METHODS, true)) {
+            throw new \Exception('Wrong auth method!!!');
+        }
+        self::$default_auth_method = $method;
+    }
+
+    /**
+     * Đặt phương thức xác thực riêng cho đối tượng này, ghi đè phương thức mặc định
+     *
+     * @param string $method password_verify, md5_verify hoặc none
+     * @return \NukeViet\Api\DoApi
+     * @throws \Exception
+     */
+    public function setAuthMethod(string $method)
+    {
+        if (!in_array($method, self::AUTH_METHODS, true)) {
+            throw new \Exception('Wrong auth method!!!');
+        }
+        $this->auth_method = $method;
+
+        return $this;
+    }
+
+    /**
      * @return string
      */
     public function getError()
@@ -152,7 +198,11 @@ class DoApi
         $request = [
             'apikey' => $this->apikey,
             'timestamp' => $timestamp,
-            'hashsecret' => password_hash($this->apisecret . '_' . $timestamp, PASSWORD_DEFAULT),
+            'hashsecret' => match ($this->auth_method ?? self::$default_auth_method) {
+                'md5_verify' => md5($this->apisecret . '_' . $timestamp),
+                'none' => '',
+                default => password_hash($this->apisecret . '_' . $timestamp, PASSWORD_DEFAULT),
+            },
         ];
         $args = [
             'headers' => [
