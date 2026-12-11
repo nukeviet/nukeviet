@@ -713,7 +713,14 @@ class Request
             throw new HttpException(Request::IS_HEADERS_SENT, 500);
         }
 
-        $_secure = ($this->server_protocol == 'https' and $https_only) ? 1 : 0;
+        // Không dùng session trong Remote API
+        if (defined('NV_REMOTE_API')) {
+            $this->session_id = '';
+            $_SESSION = [];
+            return;
+        }
+
+        $_secure =($this->server_protocol == 'https' and $https_only) ? 1 : 0;
         $options = [
             'lifetime' => NV_LIVE_SESSION_TIME,
             'path' => $this->cookie_path,
@@ -1851,6 +1858,11 @@ class Request
      */
     public function sessionRegenerateId($saveOldSession = false)
     {
+        // Không khởi động lại khi phiên không có hoặc không dùng session
+        if (defined('NV_REMOTE_API') or session_status() !== PHP_SESSION_ACTIVE) {
+            return;
+        }
+
         $saveOldSession && $old_session = $_SESSION;
         $new_sessid = function_exists('session_create_id') ? session_create_id() : substr(bin2hex(openssl_random_pseudo_bytes(26)), 0, 26);
         $_SESSION['deleted_time'] = NV_CURRENTTIME;
