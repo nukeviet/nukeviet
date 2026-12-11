@@ -720,7 +720,7 @@ class Request
             return;
         }
 
-        $_secure =($this->server_protocol == 'https' and $https_only) ? 1 : 0;
+        $_secure = ($this->server_protocol == 'https' and $https_only) ? 1 : 0;
         $options = [
             'lifetime' => NV_LIVE_SESSION_TIME,
             'path' => $this->cookie_path,
