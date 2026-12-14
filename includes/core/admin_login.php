@@ -119,9 +119,9 @@ if (!empty($admin_pre_data)) {
 /*
  * Chọn phương thức xác thực
  * - Có thể chưa kích hoạt: Điều kiện là chưa có phương thức xác thực nào
- * - Có thể đã kích hoạt rồi
+ * - Có thể đã kích hoạt rồi (chỉ với OAuth, riêng code đã kích hoạt thì xác thực qua form submit2scode)
  */
-if (!empty($admin_pre_data) and in_array(($opt = $nv_Request->get_title('auth', 'get', '')), $cfg_2step['opts'], true) and ((!$cfg_2step['active_' . $opt] and $cfg_2step['count_active'] < 1) or $cfg_2step['active_' . $opt])) {
+if (!empty($admin_pre_data) and in_array(($opt = $nv_Request->get_title('auth', 'get', '')), $cfg_2step['opts'], true) and ((!$cfg_2step['active_' . $opt] and $cfg_2step['count_active'] < 1) or ($opt != 'code' and $cfg_2step['active_' . $opt]))) {
     if ($opt == 'code') {
         // Login bằng tài khoản user 1 step để chuyển sang trang kích hoạt
         $checknum = md5(nv_genpass(10));
