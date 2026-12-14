@@ -247,6 +247,12 @@ if ($nv_Request->isset_request('confirm', 'post')) {
         }
     }
 
+    // Nhóm đang chờ duyệt không được tính vào in_groups
+    $in_groups_pending = $db->query('SELECT group_id FROM ' . NV_MOD_TABLE . '_groups_users WHERE userid=' . $userid . ' AND approved=0')->fetchAll(PDO::FETCH_COLUMN);
+    if (!empty($in_groups_pending)) {
+        $in_groups = array_values(array_diff(array_map('intval', $in_groups), array_map('intval', $in_groups_pending)));
+    }
+
     // Kiểm tra nhóm thành viên mặc định phải thuộc các nhóm đã chọn
     if (!empty($_user['in_groups_default']) and !in_array((int) $_user['in_groups_default'], array_map('intval', $in_groups), true)) {
         $_user['in_groups_default'] = 0;

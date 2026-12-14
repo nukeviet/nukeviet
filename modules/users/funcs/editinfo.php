@@ -1027,7 +1027,9 @@ if ($checkss == $array_data['checkss'] and $array_data['type'] == 'basic') {
         }
     }
 
-    $db->query('UPDATE ' . NV_MOD_TABLE . " SET in_groups='" . implode(',', $in_groups) . "', last_update=" . NV_CURRENTTIME . ' WHERE userid=' . $edit_userid);
+    // Chỉ tính các nhóm đã được duyệt, nhóm đang chờ duyệt không được cấp quyền
+    nv_groups_rebuild_user_in_groups($edit_userid, $module_data);
+    $db->query('UPDATE ' . NV_MOD_TABLE . ' SET last_update=' . NV_CURRENTTIME . ' WHERE userid=' . $edit_userid);
     nv_jsonOutput([
         'status' => 'ok',
         'input' => nv_url_rewrite($page_url . '/group', true),
