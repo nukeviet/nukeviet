@@ -190,6 +190,15 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
     $dbkey = $db_slave->dblikeescape($key);
     $internal_authors = [];
 
+    // Chỉ tìm và hiển thị nội dung chi tiết của bài viết thuộc chuyên mục người xem được xem chi tiết
+    $body_allow_catids = [];
+    foreach ($global_array_cat as $_cat) {
+        if (nv_user_in_groups($_cat['groups_view'])) {
+            $body_allow_catids[(int) $_cat['catid']] = true;
+        }
+    }
+    $sql_body_allow = 'tb1.catid IN (' . (empty($body_allow_catids) ? '0' : implode(',', array_keys($body_allow_catids))) . ') AND ';
+
     if ($module_config[$module_name]['elas_use'] == 1) {
         // Kết nối đến CSDL elastic
         $nukeVietElasticSearh = new NukeViet\ElasticSearch\Functions($module_config[$module_name]['elas_host'], $module_config[$module_name]['elas_port'], $module_config[$module_name]['elas_index']);
@@ -395,7 +404,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
                 'title' => $value['_source']['title'],
                 'alias' => $value['_source']['alias'],
                 'catid' => $value['_source']['catid'],
-                'hometext' => $value['_source']['hometext'] . strip_tags($value['_source']['bodyhtml']),
+                'hometext' => $value['_source']['hometext'] . (isset($body_allow_catids[(int) $value['_source']['catid']]) ? strip_tags($value['_source']['bodyhtml']) : ''),
                 'author' => $value['_source']['author'],
                 'publtime' => $value['_source']['publtime'],
                 'homeimgfile' => $img_src,
@@ -411,10 +420,10 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
             if ($choose == 1) {
                 if ($db->dbtype == 'mysql' and function_exists('searchKeywordforSQL')) {
                     $_dbkey = searchKeywordforSQL($dbkey);
-                    $where .= " AND ( tb1.title REGEXP '" . $_dbkey . "' OR tb1.hometext REGEXP '" . $_dbkey . "' OR tb2.bodyhtml REGEXP '" . $_dbkey . "' ) ";
+                    $where .= " AND ( tb1.title REGEXP '" . $_dbkey . "' OR tb1.hometext REGEXP '" . $_dbkey . "' OR (" . $sql_body_allow . "tb2.bodyhtml REGEXP '" . $_dbkey . "') ) ";
                 } else {
                     $_dbkey = '%' . $dbkey . '%';
-                    $where .= " AND ( tb1.title LIKE '" . $_dbkey . "' OR tb1.hometext LIKE '" . $_dbkey . "' OR tb2.bodyhtml LIKE '" . $_dbkey . "' ) ";
+                    $where .= " AND ( tb1.title LIKE '" . $_dbkey . "' OR tb1.hometext LIKE '" . $_dbkey . "' OR (" . $sql_body_allow . "tb2.bodyhtml LIKE '" . $_dbkey . "') ) ";
                 }
             } elseif ($choose == 2) {
                 if ($db->dbtype == 'mysql' and function_exists('searchKeywordforSQL')) {
@@ -447,7 +456,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
                     $where .= " AND (( tb1.title REGEXP '" . $_dbkey . "'
                         OR tb1.hometext REGEXP '" . $_dbkey . "'
                         OR tb1.author REGEXP '" . $_dbkey . "'
-                        OR tb2.bodyhtml REGEXP '" . $_dbkey . "'
+                        OR (" . $sql_body_allow . "tb2.bodyhtml REGEXP '" . $_dbkey . "')
                         OR a.alias REGEXP '" . $_dbkey . "'
                         OR a.pseudonym REGEXP '" . $_dbkey . "')
                         OR (tb1.sourceid IN (SELECT sourceid FROM " . NV_PREFIXLANG . '_' . $module_data . "_sources WHERE title LIKE '%" . $db_slave->dblikeescape($dbkey) . "%' OR link LIKE '%" . $db_slave->dblikeescape($qurl) . "%')))";
@@ -456,7 +465,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
                     $where .= " AND (( tb1.title LIKE '" . $_dbkey . "'
                         OR tb1.hometext LIKE '" . $_dbkey . "'
                         OR tb1.author LIKE '" . $_dbkey . "'
-                        OR tb2.bodyhtml LIKE '" . $_dbkey . "'
+                        OR (" . $sql_body_allow . "tb2.bodyhtml LIKE '" . $_dbkey . "')
                         OR a.alias LIKE '" . $_dbkey . "'
                         OR a.pseudonym LIKE '" . $_dbkey . "')
                         OR (tb1.sourceid IN (SELECT sourceid FROM " . NV_PREFIXLANG . '_' . $module_data . "_sources WHERE title LIKE '%" . $db_slave->dblikeescape($dbkey) . "%' OR link LIKE '%" . $db_slave->dblikeescape($qurl) . "%')))";
@@ -521,7 +530,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
                 'title' => $title,
                 'alias' => $alias,
                 'catid' => $catid,
-                'hometext' => $hometext . strip_tags($bodyhtml),
+                'hometext' => $hometext . (isset($body_allow_catids[(int) $catid]) ? strip_tags($bodyhtml) : ''),
                 'author' => $author,
                 'publtime' => $publtime,
                 'homeimgfile' => $img_src,

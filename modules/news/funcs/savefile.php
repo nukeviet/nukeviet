@@ -50,7 +50,20 @@ if ($id > 0 and $catid > 0) {
     $result = $db_slave->query($sql);
     $content = $result->fetch();
     unset($sql, $result);
-    if ($content['id'] > 0) {
+    if (!empty($content['id'])) {
+        // Kiểm tra quyền xem chi tiết bài viết theo chuyên mục chính thức của bài viết tương tự phần xem chi tiết
+        if (!isset($global_array_cat[$content['catid']])) {
+            nv_info_die($lang_global['error_404_title'], $lang_global['error_404_title'], $lang_global['error_404_content'], 404);
+        }
+        if (!nv_user_in_groups($global_array_cat[$content['catid']]['groups_view'])) {
+            $nv_BotManager->setPrivate();
+            $contents = no_permission();
+
+            include NV_ROOTDIR . '/includes/header.php';
+            echo nv_site_theme($contents);
+            include NV_ROOTDIR . '/includes/footer.php';
+        }
+
         $body_contents = $db_slave->query('SELECT bodyhtml as bodytext, sourcetext, imgposition, copyright, allowed_save FROM ' . NV_PREFIXLANG . '_' . $module_data . '_detail where id=' . $content['id'])->fetch();
         $content = array_merge($content, $body_contents);
         unset($body_contents);

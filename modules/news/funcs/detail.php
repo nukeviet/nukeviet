@@ -34,6 +34,23 @@ $body_contents = $db_slave->query('SELECT titlesite, description, bodyhtml, voic
 $news_contents = array_merge($news_contents, $body_contents);
 unset($body_contents);
 
+/*
+ * Bài viết chưa đăng/hết hạn hoặc không có quyền xem thì dừng.
+ * Kiểm tra trước cả phần tải/xem đính kèm và theo chuyên mục chính thức của bài viết.
+ */
+if (!(defined('NV_IS_MODADMIN') or ($news_contents['status'] == 1 and $news_contents['publtime'] < NV_CURRENTTIME and ($news_contents['exptime'] == 0 or $news_contents['exptime'] > NV_CURRENTTIME))) or !isset($global_array_cat[$news_contents['catid']])) {
+    $nv_BotManager->setPrivate();
+    nv_info_die($lang_global['error_404_title'], $lang_global['error_404_title'], $lang_global['error_404_content'], 404);
+}
+if (!nv_user_in_groups($global_array_cat[$news_contents['catid']]['groups_view'])) {
+    $nv_BotManager->setPrivate();
+    $contents = no_permission();
+
+    include NV_ROOTDIR . '/includes/header.php';
+    echo nv_site_theme($contents);
+    include NV_ROOTDIR . '/includes/footer.php';
+}
+
 $news_contents['files'] = empty($news_contents['files']) ? [] : explode(',', $news_contents['files']);
 
 // Tải về đính kèm
@@ -74,27 +91,8 @@ if ($nv_Request->isset_request('pdf', 'get')) {
 $page_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $global_array_cat[$news_contents['catid']]['alias'] . '/' . $news_contents['alias'] . '-' . $news_contents['id'] . $global_config['rewrite_exturl'];
 $news_contents['link'] = $canonicalUrl = getCanonicalUrl($page_url);
 
-/*
- * Không có quyền xem bài viết thì dừng
- * Lưu ý tới đây thì $catid này đã là $catid chính thức vì không chính thức thì
- * bên trên đã được chuyển hướng
- */
-if (!nv_user_in_groups($global_array_cat[$catid]['groups_view'])) {
-    $nv_BotManager->setPrivate();
-    $contents = no_permission($global_array_cat[$catid]['groups_view']);
-
-    include NV_ROOTDIR . '/includes/header.php';
-    echo nv_site_theme($contents);
-    include NV_ROOTDIR . '/includes/footer.php';
-}
-
 $page_title = empty($news_contents['titlesite']) ? $news_contents['title'] : $news_contents['titlesite'];
 $show_no_image = $module_config[$module_name]['show_no_image'];
-
-if (!(defined('NV_IS_MODADMIN') or ($news_contents['status'] == 1 and $news_contents['publtime'] < NV_CURRENTTIME and ($news_contents['exptime'] == 0 or $news_contents['exptime'] > NV_CURRENTTIME)))) {
-    $nv_BotManager->setPrivate();
-    nv_info_die($lang_global['error_404_title'], $lang_global['error_404_title'], $lang_global['error_404_content'], 404);
-}
 
 // Cập nhật lượt xem
 $time_set = $nv_Request->get_int($module_data . '_' . $op . '_' . $id, 'session');
