@@ -33,6 +33,19 @@ if ($id > 0 and $catid > 0) {
 
     $content = $result->fetch();
 
+    // Kiểm tra quyền xem chi tiết bài viết theo chuyên mục chính thức của bài viết tương tự phần xem chi tiết bài viết
+    if (!isset($global_array_cat[$content['catid']])) {
+        nv_info_die($lang_global['error_404_title'], $lang_global['error_404_title'], $lang_global['error_404_content'], 404);
+    }
+    if (!nv_user_in_groups($global_array_cat[$content['catid']]['groups_view'])) {
+        $nv_BotManager->setPrivate();
+        $contents = no_permission();
+
+        include NV_ROOTDIR . '/includes/header.php';
+        echo nv_site_theme($contents);
+        include NV_ROOTDIR . '/includes/footer.php';
+    }
+
     $body_contents = $db_slave->query('SELECT bodyhtml as bodytext, sourcetext, imgposition, copyright, allowed_print FROM ' . NV_PREFIXLANG . '_' . $module_data . '_detail where id=' . $content['id'])->fetch();
     $content = array_merge($content, $body_contents);
     unset($sql, $result, $body_contents);

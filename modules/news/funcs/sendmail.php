@@ -25,10 +25,12 @@ foreach ($global_array_cat as $catid_i => $array_cat_i) {
 }
 
 if ($id > 0 and $catid > 0) {
-    $sql = 'SELECT id, title, alias, hometext FROM ' . NV_PREFIXLANG . '_' . $module_data . '_' . $catid . ' WHERE id =' . $id . ' AND status=1';
+    $sql = 'SELECT id, catid, title, alias, hometext FROM ' . NV_PREFIXLANG . '_' . $module_data . '_' . $catid . ' WHERE id =' . $id . ' AND status=1';
     $result = $db_slave->query($sql);
-    list($id, $title, $alias, $hometext) = $result->fetch(3);
-    if ($id > 0) {
+    list($id, $main_catid, $title, $alias, $hometext) = $result->fetch(3);
+
+    // Kiểm tra quyền xem chi tiết bài viết theo chuyên mục chính thức của bài viết tương tự phần xem chi tiết
+    if ($id > 0 and isset($global_array_cat[$main_catid]) and nv_user_in_groups($global_array_cat[$main_catid]['groups_view'])) {
         $checkss = $nv_Request->get_string('checkss', 'post', '');
         if ($checkss == md5($id . NV_CHECK_SESSION)) {
             $allowed_send = $db_slave->query('SELECT allowed_send FROM ' . NV_PREFIXLANG . '_' . $module_data . '_detail WHERE id=' . $id)->fetchColumn();
