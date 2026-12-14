@@ -692,6 +692,9 @@ if ($nv_Request->isset_request('gid,approved', 'post')) {
     $stmt->bindValue(':gid', $gid, PDO::PARAM_INT);
     $stmt->execute();
 
+    // Cấp quyền của nhóm cho thành viên sau khi được duyệt
+    nv_groups_rebuild_user_in_groups($uid, $module_data);
+
     $nv_Cache->delMod($module_name);
     nv_insert_logs(NV_LANG_DATA, $module_name, $nv_Lang->getModule('approved'), 'Member Id: ' . $uid . ' group ID: ' . $gid, $user_info['userid']);
     nv_jsonOutput([
@@ -752,10 +755,8 @@ if ($nv_Request->isset_request('gid,denied', 'post')) {
         ]);
     }
 
-    $stmt = $db->prepare('DELETE FROM ' . NV_MOD_TABLE . '_groups_users WHERE group_id = :gid AND userid = :userid AND approved = 0 AND is_leader = 0');
-    $stmt->bindValue(':gid', $gid, PDO::PARAM_INT);
-    $stmt->bindValue(':userid', $uid, PDO::PARAM_INT);
-    $stmt->execute();
+    // Xóa yêu cầu và dựng lại danh sách nhóm của thành viên
+    nv_groups_del_user($gid, $uid, $module_data);
 
     $nv_Cache->delMod($module_name);
     nv_insert_logs(NV_LANG_DATA, $module_name, $nv_Lang->getModule('denied'), 'Member Id: ' . $uid . ' group ID: ' . $gid, $user_info['userid']);
