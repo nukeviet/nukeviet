@@ -919,6 +919,38 @@ function nv_groups_del_user($group_id, $userid, $mod_data = 'users')
 }
 
 /**
+ * Dựng lại users.in_groups của thành viên từ các nhóm đã được duyệt (approved=1)
+ * Nhóm đang chờ duyệt không được tính
+ *
+ * @param int    $userid
+ * @param string $mod_data
+ * @return string
+ */
+function nv_groups_rebuild_user_in_groups($userid, $mod_data = 'users')
+{
+    global $db, $db_config;
+
+    $userid = (int) $userid;
+    $_mod_table = ($mod_data == 'users') ? NV_USERS_GLOBALTABLE : $db_config['prefix'] . '_' . $mod_data;
+
+    $sql = 'SELECT group_id FROM ' . $_mod_table . '_groups_users WHERE userid=' . $userid . ' AND approved=1';
+    $in_groups = $db->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+    $in_groups = array_map('intval', $in_groups);
+
+    // Luôn luôn bổ sung nhóm thành viên chính thức nếu không phải thành viên mới
+    if (!in_array(7, $in_groups, true)) {
+        $in_groups[] = 4;
+    }
+
+    $in_groups = array_unique($in_groups);
+    $in_groups = implode(',', $in_groups);
+
+    $db->query('UPDATE ' . $_mod_table . ' SET in_groups = ' . $db->quote($in_groups) . ' WHERE userid=' . $userid);
+
+    return $in_groups;
+}
+
+/**
  * nv_show_name_user()
  *
  * @param string $first_name
