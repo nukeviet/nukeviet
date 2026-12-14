@@ -105,10 +105,7 @@ class Posts
      */
     public static function checkView(array $row, string $catGroupsView, bool $isModadmin): int
     {
-        if (!nv_user_in_groups($catGroupsView)) {
-            return self::VIEW_NO_PERMISSION;
-        }
-        if (!empty($row['group_view']) and !nv_user_in_groups($row['group_view'])) {
+        if (!self::checkPermission($catGroupsView, $row['group_view'] ?? '')) {
             return self::VIEW_NO_PERMISSION;
         }
         if ($isModadmin) {
@@ -119,5 +116,66 @@ class Posts
         }
 
         return self::VIEW_NOT_FOUND;
+    }
+
+    /**
+     * Kiểm tra người dùng hiện tại có quyền xem chi tiết bài viết hay không (không xét trạng thái đăng).
+     * Bài viết có chọn nhóm xem (group_view) thì chỉ xét nhóm của bài viết,
+     * không chọn thì xét nhóm xem của chuyên mục chính.
+     *
+     * @param string      $catGroupsView groups_view của chuyên mục chính
+     * @param string|null $groupView     group_view của bài viết
+     * @return bool
+     */
+    public static function checkPermission(string $catGroupsView, ?string $groupView): bool
+    {
+        if ($groupView !== null and $groupView !== '') {
+            return nv_user_in_groups($groupView);
+        }
+
+        return nv_user_in_groups($catGroupsView);
+    }
+
+    /**
+     * Lấy ID các chuyên mục người dùng hiện tại được xem chi tiết bài viết (theo groups_view của chuyên mục)
+     *
+     * @param array $cats Danh sách chuyên mục, mỗi phần tử cần các khóa catid, groups_view
+     * @return int[]
+     */
+    public static function getViewCatids(array $cats): array
+    {
+        $catids = [];
+        foreach ($cats as $cat) {
+            if (nv_user_in_groups((string) $cat['groups_view'])) {
+                $catids[] = (int) $cat['catid'];
+            }
+        }
+
+        return $catids;
+    }
+
+    /**
+     * Lấy group_view của các bài viết, dùng khi dữ liệu bài viết không lấy từ CSDL (VD Elasticsearch)
+     *
+     * @param string $moduleData
+     * @param array  $ids
+     * @return array Dạng [id => group_view]
+     */
+    public static function getGroupViews(string $moduleData, array $ids): array
+    {
+        global $db;
+
+        $ids = array_filter(array_map('intval', $ids));
+        if (empty($ids)) {
+            return [];
+        }
+
+        $groupViews = [];
+        $result = $db->query('SELECT id, group_view FROM ' . NV_PREFIXLANG . '_' . $moduleData . '_detail WHERE id IN (' . implode(',', array_unique($ids)) . ')');
+        while ($row = $result->fetch()) {
+            $groupViews[(int) $row['id']] = (string) $row['group_view'];
+        }
+
+        return $groupViews;
     }
 }

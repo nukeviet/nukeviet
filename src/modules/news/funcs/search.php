@@ -199,6 +199,14 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
     $array_content = [];
     $show_no_image = $module_config[$module_name]['show_no_image'];
 
+    /**
+     * Chỉ tìm và hiển thị nội dung chi tiết của bài viết người xem được xem chi tiết
+     * Bài viết có đặt nhóm xem riêng (group_view) thì không tìm theo nội dung chi tiết
+     * Đây là đánh đổi tốc độ thay cho sự phức tạp
+     */
+    $view_catids = NukeViet\Module\news\Shared\Posts::getViewCatids($global_array_cat);
+    $sql_body_allow = "tb2.group_view = '' AND tb1.catid IN (" . (empty($view_catids) ? '0' : implode(',', $view_catids)) . ') AND ';
+
     if ($module_config[$module_name]['elas_use'] == 1) {
         // Kết nối đến CSDL elastic
         $nukeVietElasticSearh = new NukeViet\ElasticSearch\Functions($module_config[$module_name]['elas_host'], $module_config[$module_name]['elas_port'], $module_config[$module_name]['elas_index']);
@@ -381,7 +389,10 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
         // Không cho tùy ý đánh số page + xác định trang trước, trang sau
         betweenURLs($page, ceil($numRecord / $per_page), $base_url, '&amp;page=', $prevPage, $nextPage);
 
+        $group_views = NukeViet\Module\news\Shared\Posts::getGroupViews($module_data, array_map(fn($hit) => $hit['_source']['id'], $response['hits']['hits']));
+
         foreach ($response['hits']['hits'] as $value) {
+            $body_allow = (isset($group_views[(int) $value['_source']['id']], $global_array_cat[$value['_source']['catid']]) and NukeViet\Module\news\Shared\Posts::checkPermission((string) $global_array_cat[$value['_source']['catid']]['groups_view'], $group_views[(int) $value['_source']['id']]));
             $homeimgthumb = $value['_source']['homeimgthumb'];
             if ($homeimgthumb == 1) {
                 // image thumb
@@ -403,7 +414,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
                 'title' => $value['_source']['title'],
                 'alias' => $value['_source']['alias'],
                 'catid' => $value['_source']['catid'],
-                'hometext' => $value['_source']['hometext'] . strip_tags($value['_source']['bodyhtml']),
+                'hometext' => $value['_source']['hometext'] . ($body_allow ? strip_tags($value['_source']['bodyhtml']) : ''),
                 'author' => $value['_source']['author'],
                 'publtime' => $value['_source']['publtime'],
                 'homeimgfile' => $img_src,
@@ -419,10 +430,10 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
             if ($choose == 1) {
                 if ($db->dbtype == 'mysql' and function_exists('searchKeywordforSQL')) {
                     $_dbkey = searchKeywordforSQL($dbkey);
-                    $where .= " AND ( tb1.title REGEXP '" . $_dbkey . "' OR tb1.hometext REGEXP '" . $_dbkey . "' OR tb2.bodyhtml REGEXP '" . $_dbkey . "' ) ";
+                    $where .= " AND ( tb1.title REGEXP '" . $_dbkey . "' OR tb1.hometext REGEXP '" . $_dbkey . "' OR (" . $sql_body_allow . "tb2.bodyhtml REGEXP '" . $_dbkey . "') ) ";
                 } else {
                     $_dbkey = '%' . $dbkey . '%';
-                    $where .= " AND ( tb1.title LIKE '" . $_dbkey . "' OR tb1.hometext LIKE '" . $_dbkey . "' OR tb2.bodyhtml LIKE '" . $_dbkey . "' ) ";
+                    $where .= " AND ( tb1.title LIKE '" . $_dbkey . "' OR tb1.hometext LIKE '" . $_dbkey . "' OR (" . $sql_body_allow . "tb2.bodyhtml LIKE '" . $_dbkey . "') ) ";
                 }
             } elseif ($choose == 2) {
                 if ($db->dbtype == 'mysql' and function_exists('searchKeywordforSQL')) {
@@ -455,7 +466,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
                     $where .= " AND (( tb1.title REGEXP '" . $_dbkey . "'
                         OR tb1.hometext REGEXP '" . $_dbkey . "'
                         OR tb1.author REGEXP '" . $_dbkey . "'
-                        OR tb2.bodyhtml REGEXP '" . $_dbkey . "'
+                        OR (" . $sql_body_allow . "tb2.bodyhtml REGEXP '" . $_dbkey . "')
                         OR a.alias REGEXP '" . $_dbkey . "'
                         OR a.pseudonym REGEXP '" . $_dbkey . "')
                         OR (tb1.sourceid IN (SELECT sourceid FROM " . NV_PREFIXLANG . '_' . $module_data . "_sources WHERE title LIKE '%" . $db->dblikeescape($dbkey) . "%' OR link LIKE '%" . $db->dblikeescape($qurl) . "%')))";
@@ -464,7 +475,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
                     $where .= " AND (( tb1.title LIKE '" . $_dbkey . "'
                         OR tb1.hometext LIKE '" . $_dbkey . "'
                         OR tb1.author LIKE '" . $_dbkey . "'
-                        OR tb2.bodyhtml LIKE '" . $_dbkey . "'
+                        OR (" . $sql_body_allow . "tb2.bodyhtml LIKE '" . $_dbkey . "')
                         OR a.alias LIKE '" . $_dbkey . "'
                         OR a.pseudonym LIKE '" . $_dbkey . "')
                         OR (tb1.sourceid IN (SELECT sourceid FROM " . NV_PREFIXLANG . '_' . $module_data . "_sources WHERE title LIKE '%" . $db->dblikeescape($dbkey) . "%' OR link LIKE '%" . $db->dblikeescape($qurl) . "%')))";
@@ -495,7 +506,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
         // Không cho tùy ý đánh số page + xác định trang trước, trang sau
         betweenURLs($page, ceil($numRecord / $per_page), $base_url, '&amp;page=', $prevPage, $nextPage);
 
-        $db->select('tb1.id,tb1.title,tb1.alias,tb1.catid,tb1.hometext,tb2.bodyhtml,tb1.author,tb1.publtime,tb1.homeimgfile, tb1.homeimgthumb,tb1.sourceid,tb1.external_link')
+        $db->select('tb1.id,tb1.title,tb1.alias,tb1.catid,tb1.hometext,tb2.bodyhtml,tb2.group_view,tb1.author,tb1.publtime,tb1.homeimgfile, tb1.homeimgthumb,tb1.sourceid,tb1.external_link')
             ->order('tb1.' . $order_articles_by . ' DESC')
             ->limit($per_page)
             ->offset(($page - 1) * $per_page);
@@ -523,7 +534,7 @@ if (empty($key) and ($catid == 0) and empty($from_date) and empty($to_date)) {
                 'title' => $row['title'],
                 'alias' => $row['alias'],
                 'catid' => $row['catid'],
-                'hometext' => $row['hometext'] . strip_tags($row['bodyhtml']),
+                'hometext' => $row['hometext'] . ((isset($global_array_cat[$row['catid']]) and NukeViet\Module\news\Shared\Posts::checkPermission((string) $global_array_cat[$row['catid']]['groups_view'], $row['group_view'])) ? strip_tags($row['bodyhtml']) : ''),
                 'author' => $row['author'],
                 'publtime' => $row['publtime'],
                 'homeimgfile' => $img_src,

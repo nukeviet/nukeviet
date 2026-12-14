@@ -27,10 +27,23 @@ foreach ($global_array_cat as $catid_i => $array_cat_i) {
 }
 
 if ($id > 0 and $catid > 0) {
-    $sql = 'SELECT id, title, alias, hometext FROM ' . NV_PREFIXLANG . '_' . $module_data . '_' . $catid . ' WHERE id =' . $id . ' AND status=1';
-    $result = $db->query($sql);
-    [$id, $title, $alias, $hometext] = $result->fetch(3);
+    $sql = 'SELECT r.id, r.catid, r.status, r.publtime, r.exptime, r.title, r.alias, r.hometext, d.group_view
+    FROM ' . NV_PREFIXLANG . '_' . $module_data . '_' . $catid . ' r
+    INNER JOIN ' . NV_PREFIXLANG . '_' . $module_data . '_detail d ON r.id=d.id
+    WHERE r.id =' . $id . ' AND r.status=1';
+    $row = $db->query($sql)->fetch();
+    $id = empty($row) ? 0 : (int) $row['id'];
+
+    // Kiểm tra quyền xem chi tiết bài viết theo chuyên mục chính thức của bài viết (giống detail.php)
+    if ($id > 0 and (!isset($global_array_cat[$row['catid']]) or NukeViet\Module\news\Shared\Posts::checkView($row, (string) $global_array_cat[$row['catid']]['groups_view'], defined('NV_IS_MODADMIN')) != NukeViet\Module\news\Shared\Posts::VIEW_OK)) {
+        $id = 0;
+    }
     if ($id > 0) {
+        $title = $row['title'];
+        $alias = $row['alias'];
+        $hometext = $row['hometext'];
+        unset($row);
+
         $checkss = $nv_Request->get_string('checkss', 'post', '');
         if (!empty($checkss) and !csrf_check($checkss, $module_name . '_' . $id)) {
             nv_jsonOutput([

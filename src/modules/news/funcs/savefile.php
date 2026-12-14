@@ -121,9 +121,22 @@ if (empty($content)) {
     nv_error404();
 }
 
-$body_contents = $db->query('SELECT bodyhtml as bodytext, sourcetext, imgposition, copyright, allowed_save FROM ' . NV_PREFIXLANG . '_' . $module_data . '_detail where id=' . $content['id'])->fetch();
+$body_contents = $db->query('SELECT bodyhtml as bodytext, sourcetext, imgposition, copyright, allowed_save, group_view FROM ' . NV_PREFIXLANG . '_' . $module_data . '_detail where id=' . $content['id'])->fetch();
 $content = array_merge($content, $body_contents);
 unset($body_contents);
+
+// Kiểm tra quyền xem chi tiết bài viết theo chuyên mục chính thức của bài viết (giống detail.php)
+if (!isset($global_array_cat[$content['catid']])) {
+    nv_error404();
+}
+$view_status = NukeViet\Module\news\Shared\Posts::checkView($content, (string) $global_array_cat[$content['catid']]['groups_view'], defined('NV_IS_MODADMIN'));
+if ($view_status == NukeViet\Module\news\Shared\Posts::VIEW_NO_PERMISSION) {
+    $contents = nv_theme_alert('', $nv_Lang->getModule('no_permission'));
+
+    include NV_ROOTDIR . '/includes/header.php';
+    echo nv_site_theme($contents);
+    include NV_ROOTDIR . '/includes/footer.php';
+}
 
 if (!($content['allowed_save'] == 1 and (defined('NV_IS_MODADMIN') or ($content['status'] == 1 and $content['publtime'] < NV_CURRENTTIME and ($content['exptime'] == 0 or $content['exptime'] > NV_CURRENTTIME))))) {
     nv_error404();

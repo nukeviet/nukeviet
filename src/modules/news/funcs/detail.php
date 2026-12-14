@@ -40,6 +40,29 @@ unset($body_contents);
 
 $localversions = !empty($news_contents['localization']) ? json_decode($news_contents['localization'], true) : [];
 
+/*
+ * Không có quyền xem hoặc bài viết chưa đăng/hết hạn thì dừng.
+ * Kiểm tra trước cả phần tải/xem đính kèm và theo chuyên mục chính thức của bài viết.
+ */
+if (!isset($global_array_cat[$news_contents['catid']])) {
+    $nv_BotManager->setPrivate();
+    nv_error404();
+}
+$view_status = NukeViet\Module\news\Shared\Posts::checkView($news_contents, (string) $global_array_cat[$news_contents['catid']]['groups_view'], defined('NV_IS_MODADMIN'));
+if ($view_status == NukeViet\Module\news\Shared\Posts::VIEW_NO_PERMISSION) {
+    $nv_BotManager->setPrivate();
+    $contents = nv_theme_alert('', $nv_Lang->getModule('no_permission'));
+
+    include NV_ROOTDIR . '/includes/header.php';
+    echo nv_site_theme($contents);
+    include NV_ROOTDIR . '/includes/footer.php';
+}
+
+if ($view_status == NukeViet\Module\news\Shared\Posts::VIEW_NOT_FOUND) {
+    $nv_BotManager->setPrivate();
+    nv_error404();
+}
+
 $news_contents['files'] = empty($news_contents['files']) ? [] : explode(',', $news_contents['files']);
 
 // Tải về đính kèm
@@ -88,26 +111,6 @@ if (!empty($localversions)) {
             'hreflang' => $l
         ];
     }
-}
-
-/*
- * Không có quyền xem bài viết thì dừng
- * Lưu ý tới đây thì $catid này đã là $catid chính thức vì không chính thức thì
- * bên trên đã được chuyển hướng
- */
-$view_status = NukeViet\Module\news\Shared\Posts::checkView($news_contents, (string) $global_array_cat[$catid]['groups_view'], defined('NV_IS_MODADMIN'));
-if ($view_status == NukeViet\Module\news\Shared\Posts::VIEW_NO_PERMISSION) {
-    $nv_BotManager->setPrivate();
-    $contents = nv_theme_alert('', $nv_Lang->getModule('no_permission'));
-
-    include NV_ROOTDIR . '/includes/header.php';
-    echo nv_site_theme($contents);
-    include NV_ROOTDIR . '/includes/footer.php';
-}
-
-if ($view_status == NukeViet\Module\news\Shared\Posts::VIEW_NOT_FOUND) {
-    $nv_BotManager->setPrivate();
-    nv_error404();
 }
 
 // Cập nhật lượt xem
