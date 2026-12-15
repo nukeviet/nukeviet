@@ -30,6 +30,7 @@ $sql_create_table[] = 'CREATE TABLE ' . $db_config['prefix'] . "_api_role (
   role_data TEXT NOT NULL,
   log_period INT(11) NOT NULL DEFAULT 0,
   flood_rules TEXT NOT NULL,
+  stat_access TINYINT(1) NOT NULL DEFAULT '1',
   addtime INT(11) NOT NULL DEFAULT '0',
   edittime INT(11) NOT NULL DEFAULT '0',
   status TINYINT(1) NOT NULL DEFAULT '1',

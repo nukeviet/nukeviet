@@ -50,6 +50,15 @@
                     </div>
                 </div>
                 <div class="row mb-3">
+                    <div class="col-sm-8 col-lg-6 col-xxl-5 offset-sm-3">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" id="stat_access" name="stat_access" value="1" {if !empty($DATA.stat_access)}checked="checked"{/if} class="form-check-input">
+                            <label for="stat_access" class="form-check-label">{$LANG->getModule('stat_access')}</label>
+                        </div>
+                        <div class="form-text">{$LANG->getModule('stat_access_note')}</div>
+                    </div>
+                </div>
+                <div class="row mb-3">
                     <div class="col-sm-3 col-form-label text-sm-end">{$LANG->getModule('log_period')}</div>
                     <div class="col-sm-8 col-lg-6 col-xxl-5">
                         <div class="row">

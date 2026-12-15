@@ -125,13 +125,16 @@ $flood_rules = [];
 $log_period_list = [];
 $time_wrong = [];
 $quota_exhausted = [];
+$count_list = [];
 
-$sql = 'SELECT tb1.addtime, tb1.endtime, tb1.access_count, tb1.quota, tb2.role_id, tb2.role_object, tb2.role_data, tb2.log_period, tb2.flood_rules FROM ' . $db_config['prefix'] . '_api_role_credential tb1 INNER JOIN ' . $db_config['prefix'] . '_api_role tb2 ON (tb1.role_id=tb2.role_id  AND tb2.status = 1) WHERE (tb1.userid = ' . $credential_data['userid'] . ' AND tb1.status = 1)';
+$sql = 'SELECT tb1.addtime, tb1.endtime, tb1.access_count, tb1.quota, tb2.role_id, tb2.role_object, tb2.role_data, tb2.log_period, tb2.flood_rules, tb2.stat_access FROM ' . $db_config['prefix'] . '_api_role_credential tb1 INNER JOIN ' . $db_config['prefix'] . '_api_role tb2 ON (tb1.role_id=tb2.role_id  AND tb2.status = 1) WHERE (tb1.userid = ' . $credential_data['userid'] . ' AND tb1.status = 1)';
 $result = $db->query($sql);
 while ($row = $result->fetch()) {
     !empty($row['log_period']) && $log_period_list[] = $row['role_id'];
     ((int) $row['addtime'] > NV_CURRENTTIME or (!empty($row['endtime']) and (int) $row['endtime'] < NV_CURRENTTIME)) && $time_wrong[] = $row['role_id'];
     (!empty($row['quota']) and (int) $row['access_count'] >= (int) $row['quota']) && $quota_exhausted[] = $row['role_id'];
+    // Role tắt thống kê vẫn phải đếm với người dùng có hạn ngạch
+    (!empty($row['stat_access']) or !empty($row['quota'])) && $count_list[] = $row['role_id'];
     $row['role_data'] = json_decode($row['role_data'], true);
     if (!empty($row['role_data'])) {
         foreach ($row['role_data'] as $sysormod => $sdata) {
@@ -364,11 +367,14 @@ if (!empty($values)) {
     $db->query('INSERT IGNORE INTO ' . $db_config['prefix'] . '_api_role_logs (role_id, userid, command, log_time, log_ip) VALUES ' . $values);
 }
 
-$role_id = implode(',', $role_id);
-$db->query('UPDATE ' . $db_config['prefix'] . '_api_role_credential SET access_count = access_count + 1, last_access = ' . NV_CURRENTTIME . ' WHERE userid = ' . $credential_data['userid'] . ' AND role_id IN (' . $role_id . ')');
-$db->query('UPDATE ' . $db_config['prefix'] . '_api_user SET last_access = ' . NV_CURRENTTIME . ' WHERE userid = ' . $credential_data['userid']);
+// Chỉ cập nhật số lần gọi, thời điểm gọi với các role cần thống kê
+$count_list = array_intersect($role_id, $count_list);
+if (!empty($count_list)) {
+    $db->query('UPDATE ' . $db_config['prefix'] . '_api_role_credential SET access_count = access_count + 1, last_access = ' . NV_CURRENTTIME . ' WHERE userid = ' . $credential_data['userid'] . ' AND role_id IN (' . implode(',', $count_list) . ')');
+    $db->query('UPDATE ' . $db_config['prefix'] . '_api_user SET last_access = ' . NV_CURRENTTIME . ' WHERE userid = ' . $credential_data['userid']);
+}
 
-unset($credential_data, $api_request, $role_id, $forAdmin, $roles);
+unset($credential_data, $api_request, $role_id, $forAdmin, $roles, $count_list);
 
 $adminLev && require NV_ROOTDIR . '/includes/core/admin_functions.php';
 require NV_ROOTDIR . '/includes/core/user_functions.php';

@@ -257,7 +257,8 @@ if ($action == 'role') {
             'role_title' => '',
             'role_description' => '',
             'log_period' => 0,
-            'flood_rules' => []
+            'flood_rules' => [],
+            'stat_access' => 1
         ];
         $array_post['role_data'] = [
             'sys' => [],
@@ -289,6 +290,7 @@ if ($action == 'role') {
             'role_type' => $nv_Request->get_title('role_type', 'post', ''),
             'role_object' => $nv_Request->get_title('role_object', 'post', ''),
             'log_period' => $nv_Request->get_absint('log_period', 'post', 0),
+            'stat_access' => $nv_Request->get_int('stat_access', 'post', 0) == 1 ? 1 : 0,
             'flood_rules_interval' => $nv_Request->get_typed_array('flood_rules_interval', 'post', 'int', 0),
             'flood_rules_limit' => $nv_Request->get_typed_array('flood_rules_limit', 'post', 'int', 0),
             'role_data' => $array_post['role_data']
@@ -378,9 +380,9 @@ if ($action == 'role') {
 
         if ($isAdd) {
             $sth = $db->prepare('INSERT INTO ' . $db_config['prefix'] . '_api_role (
-                role_md5title, role_type, role_object, role_title, role_description, role_data, log_period, flood_rules, addtime
+                role_md5title, role_type, role_object, role_title, role_description, role_data, log_period, flood_rules, stat_access, addtime
             ) VALUES (
-                :role_md5title, :role_type, :role_object, :role_title, :role_description, :role_data, :log_period, :flood_rules, :addtime
+                :role_md5title, :role_type, :role_object, :role_title, :role_description, :role_data, :log_period, :flood_rules, :stat_access, :addtime
             )');
             $sth->bindValue(':role_md5title', $md5title, PDO::PARAM_STR);
             $sth->bindValue(':role_type', $data['role_type'], PDO::PARAM_STR);
@@ -390,6 +392,7 @@ if ($action == 'role') {
             $sth->bindValue(':role_data', $data['role_data'], PDO::PARAM_STR);
             $sth->bindValue(':log_period', $data['log_period'], PDO::PARAM_INT);
             $sth->bindValue(':flood_rules', $data['flood_rules'], PDO::PARAM_STR);
+            $sth->bindValue(':stat_access', $data['stat_access'], PDO::PARAM_INT);
             $sth->bindValue(':addtime', NV_CURRENTTIME, PDO::PARAM_INT);
             $sth->execute();
             $id = $db->lastInsertId();
@@ -404,6 +407,7 @@ if ($action == 'role') {
                 role_data = :role_data,
                 log_period = :log_period,
                 flood_rules = :flood_rules,
+                stat_access = :stat_access,
                 edittime = :edittime
                 WHERE role_id = :role_id');
             $sth->bindValue(':role_md5title', $md5title, PDO::PARAM_STR);
@@ -414,6 +418,7 @@ if ($action == 'role') {
             $sth->bindValue(':role_data', $data['role_data'], PDO::PARAM_STR);
             $sth->bindValue(':log_period', $data['log_period'], PDO::PARAM_INT);
             $sth->bindValue(':flood_rules', $data['flood_rules'], PDO::PARAM_STR);
+            $sth->bindValue(':stat_access', $data['stat_access'], PDO::PARAM_INT);
             $sth->bindValue(':edittime', NV_CURRENTTIME, PDO::PARAM_INT);
             $sth->bindValue(':role_id', $id, PDO::PARAM_INT);
             $sth->execute();
