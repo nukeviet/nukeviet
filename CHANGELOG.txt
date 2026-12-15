@@ -1,7 +1,8 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.6.04
-- Fix admin two-step verification bypass: the ?auth=code first-time activation branch (which logs the user in on the site and grants the confirm-password token) now runs only when the admin has no 2FA method enabled, so an admin with TOTP enabled must enter a valid code or backup code. Thanks Sáng Nguyễn Quang from WhiteHub @sangnq290
+- News module: improve the handling and display of the article source. Thanks Nguyễn Quang Sáng from WhiteHub @sangnq290
+- Fix admin two-step verification bypass: the ?auth=code first-time activation branch (which logs the user in on the site and grants the confirm-password token) now runs only when the admin has no 2FA method enabled, so an admin with TOTP enabled must enter a valid code or backup code. Thanks Nguyễn Quang Sáng from WhiteHub @sangnq290
 - Users module: a pending join request to an approval-required group no longer grants the group's permissions; users.in_groups is rebuilt from approved memberships when joining from the account page, on approval and on rejection (admin and group leader), and when an admin saves the user; approve/reject now apply only to pending requests. Thanks F1Security Team HLML from GitHub @HLMLSAMDO
 - News module: enforce the category view-detail groups (groups_view) on the print, save-as-file and send-to-friend pages, on attachment download/PDF view, and on article body matching and snippets in search; check against the article's main category. Thanks F1Security Team HLML from GitHub @HLMLSAMDO
 - Fix stored XSS in banners click statistics via a crafted Referer stored as click_ref; escape the click_ref link output, reject URL fragments in nv_is_url(), and escape the admin logout cancel link. Thanks Lucidsec from GitHub @Lucidsec

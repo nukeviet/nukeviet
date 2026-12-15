@@ -753,7 +753,8 @@ if ($is_submit_form) {
         $rowcontent['sourceid'] = 0;
         if (!empty($rowcontent['sourcetext'])) {
             $url_info = parse_url($rowcontent['sourcetext']);
-            if (isset($url_info['scheme']) and isset($url_info['host'])) {
+            // Chỉ coi là link khi là URL http(s) có host, ngược lại xem như nguồn tin dạng văn bản
+            if (isset($url_info['scheme']) and isset($url_info['host']) and in_array(strtolower($url_info['scheme']), ['http', 'https'], true)) {
                 $sourceid_link = $url_info['scheme'] . '://' . $url_info['host'];
                 $stmt = $db->prepare('SELECT sourceid FROM ' . NV_PREFIXLANG . '_' . $module_data . '_sources WHERE link= :link');
                 $stmt->bindParam(':link', $sourceid_link, PDO::PARAM_STR);

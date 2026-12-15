@@ -237,10 +237,21 @@ if ($news_contents['sourceid']) {
     unset($sql, $result);
     if ($module_config[$module_name]['config_source'] == 0) {
         $news_contents['source'] = $sourcetext; // Hiển thị tiêu đề nguồn tin
-    } elseif ($module_config[$module_name]['config_source'] == 1) {
-        $news_contents['source'] = '<a title="' . $sourcetext . '" rel="nofollow" href="' . $news_contents['sourcetext'] . '">' . $source_link . '</a>'; // Hiển thị link của nguồn tin
-    } elseif ($module_config[$module_name]['config_source'] == 3) {
-        $news_contents['source'] = '<a title="' . $sourcetext . '" href="' . $news_contents['sourcetext'] . '">' . $source_link . '</a>'; // Hiển thị link của nguồn tin
+    } elseif ($module_config[$module_name]['config_source'] == 1 or $module_config[$module_name]['config_source'] == 3) {
+        /*
+         * Hiển thị link của nguồn tin: href trỏ tới URL gốc đầy đủ nhưng chỉ khi đó là URL http(s) có host.
+         * Giải mã entity về dạng thô rồi encode lại toàn bộ khi in vào thuộc tính để không thể
+         * dùng scheme khác (javascript:, data:...) hay chèn ký tự thoát khỏi thuộc tính.
+         * Nguồn tin không phải link thì chỉ hiển thị tiêu đề.
+         */
+        $source_url = trim(nv_unhtmlspecialchars((string) $news_contents['sourcetext']));
+        $source_title = nv_htmlspecialchars(nv_unhtmlspecialchars((string) $sourcetext), 'attribute');
+        if (!empty($source_link) and preg_match('/^https?:\/\//i', $source_url) and !empty(parse_url($source_url, PHP_URL_HOST))) {
+            $news_contents['source'] = '<a title="' . $source_title . '"' . ($module_config[$module_name]['config_source'] == 1 ? ' rel="nofollow"' : '') . ' href="' . nv_htmlspecialchars($source_url, 'attribute') . '">' . nv_htmlspecialchars(nv_unhtmlspecialchars((string) $source_link), 'attribute') . '</a>';
+        } else {
+            $news_contents['source'] = $source_title;
+        }
+        unset($source_url, $source_title);
     } elseif ($module_config[$module_name]['config_source'] == 2 and !empty($source_logo)) {
         $news_contents['source'] = '<img width="100px" src="' . NV_BASE_SITEURL . NV_UPLOADS_DIR . '/' . $module_upload . '/source/' . $source_logo . '">';
     }
