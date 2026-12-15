@@ -418,7 +418,8 @@ if ($nv_Request->isset_request('contentid', 'get,post') and $fcheckss == $checks
             if (!empty($rowcontent['sourcetext'])) {
                 $url_info = parse_url($rowcontent['sourcetext']);
 
-                if (isset($url_info['scheme']) and isset($url_info['host'])) {
+                // Chỉ coi là link khi là URL http(s) có host
+                if (isset($url_info['scheme']) and isset($url_info['host']) and in_array(strtolower($url_info['scheme']), ['http', 'https'], true)) {
                     $sourceid_link = $url_info['scheme'] . '://' . $url_info['host'];
                     $rowcontent['sourceid'] = $db->query('SELECT sourceid FROM ' . NV_PREFIXLANG . '_' . $module_data . '_sources WHERE link=' . $db->quote($sourceid_link))
                         ->fetchColumn();
