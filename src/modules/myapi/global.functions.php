@@ -38,8 +38,8 @@ function nv_get_api_actions($object)
             $class_namespaces = 'NukeViet\\' . $class_dir . '\\' . $class_name;
             if (nv_class_exists($class_namespaces)) {
                 $class_cat = $class_namespaces::getCat();
-                $cat_title = !empty($nv_Lang->getModule('api_' . $class_cat)) ? $nv_Lang->getModule('api_' . $class_cat) : $class_cat;
-                $api_title = !empty($nv_Lang->getModule('api_' . $class_cat . '_' . $class_name)) ? $nv_Lang->getModule('api_' . $class_cat . '_' . $class_name) : $class_cat . '_' . $class_name;
+                $cat_title = $nv_Lang->existsModule('api_' . $class_cat) ? $nv_Lang->getModule('api_' . $class_cat) : $class_cat;
+                $api_title = $nv_Lang->existsModule('api_' . $class_cat . '_' . $class_name) ? $nv_Lang->getModule('api_' . $class_cat . '_' . $class_name) : $class_name;
                 !isset($array_apis[''][$class_cat]) && $array_apis[''][$class_cat] = [
                     'title' => $cat_title,
                     'apis' => []
@@ -79,8 +79,8 @@ function nv_get_api_actions($object)
                     $class_namespaces = 'NukeViet\\Module\\' . $module_file . '\\' . $module_api_dir . '\\' . $class_name;
                     if (nv_class_exists($class_namespaces)) {
                         $class_cat = $class_namespaces::getCat();
-                        $cat_title = (!empty($class_cat) and !empty($nv_Lang->getModule('api_' . $class_cat))) ? $nv_Lang->getModule('api_' . $class_cat) : $class_cat;
-                        $api_title = (!empty($class_cat) and !empty($nv_Lang->getModule('api_' . $class_cat . '_' . $class_name))) ? $nv_Lang->getModule('api_' . $class_cat . '_' . $class_name) : (!empty($nv_Lang->getModule('api_' . $class_name)) ? $nv_Lang->getModule('api_' . $class_name) : $class_name);
+                        $cat_title = (!empty($class_cat) and $nv_Lang->existsTmpModule('api_' . $class_cat)) ? $nv_Lang->getModule('api_' . $class_cat) : $class_cat;
+                        $api_title = (!empty($class_cat) and $nv_Lang->existsTmpModule('api_' . $class_cat . '_' . $class_name)) ? $nv_Lang->getModule('api_' . $class_cat . '_' . $class_name) : ($nv_Lang->existsTmpModule('api_' . $class_name) ? $nv_Lang->getModule('api_' . $class_name) : $class_name);
 
                         // Xác định cây thư mục
                         !isset($array_apis[$module_name]) && $array_apis[$module_name] = [];

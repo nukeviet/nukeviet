@@ -34,7 +34,7 @@
                     {foreach $API_CONTENT.apis as $API}
                     <tr class="item">
                         <td style="width: 1%;"><input type="checkbox" class="form-check-input checkitem" name="api_{$API_CONTENT.input_key}[]" id="api_{$API.cmd}" value="{$API.cmd}" aria-label="{$LANG->getGlobal('toggle_checksingle')}" {if !empty($API.checked)}checked="checked"{/if}></td>
-                        <td><label for="api_{$API.cmd}" class="mb-0" role="button">{$API.cmd} - {$API.name}</label></td>
+                        <td><label for="api_{$API.cmd}" class="mb-0" role="button">{$API.cmd}{if !empty($API.name)} - {$API.name}{/if}</label></td>
                     </tr>
                     {/foreach}
                 </tbody>

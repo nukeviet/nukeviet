@@ -68,7 +68,7 @@ function apiTrees($role_object, $array_post, $lang)
 
                     $array_api_contents[$cat2_key]['apis'][] = [
                         'cmd' => $api['cmd'],
-                        'name' => $api['title'],
+                        'name' => $api['title'] != $api['cmd'] ? $api['title'] : '',
                         'checked' => $api_checked
                     ];
                 }
@@ -91,7 +91,7 @@ function apiTrees($role_object, $array_post, $lang)
 
                     $array_api_contents[$keysysmodule]['apis'][] = [
                         'cmd' => $api['cmd'],
-                        'name' => $api['title'],
+                        'name' => $api['title'] != $api['cmd'] ? $api['title'] : '',
                         'checked' => $api_checked
                     ];
                 }
