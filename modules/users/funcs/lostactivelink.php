@@ -113,6 +113,22 @@ if ($checkss == $data['checkss']) {
                         if ($data['answer'] == $row['answer'] or !$is_question_require) {
                             $nv_Request->unset_request('lostactivelink_seccode', 'session');
 
+                            /*
+                             * Giới hạn gửi lại link kích hoạt: mỗi tài khoản chờ kích hoạt
+                             * chỉ được gửi lại 1 lần trong 5 phút
+                             */
+                            $resend_interval = 300;
+                            $resend_cache = 'lostactivelink_' . md5($row['userid'] . '_' . $row['username'] . '_' . $global_config['sitekey']) . '.cache';
+                            $last_send = (int) $nv_Cache->getItem($module_name, $resend_cache, $resend_interval);
+                            if ($last_send > 0 and ($wait = $last_send + $resend_interval - NV_CURRENTTIME) > 0) {
+                                $contents = user_info_exit(sprintf($lang_module['lostactivelink_issend'], ceil($wait / 60)));
+                                $contents .= '<meta http-equiv="refresh" content="5;url=' . nv_url_rewrite(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name, true) . '" />';
+
+                                include NV_ROOTDIR . '/includes/header.php';
+                                echo nv_site_theme($contents);
+                                include NV_ROOTDIR . '/includes/footer.php';
+                            }
+
                             $rand = rand($global_config['nv_upassmin'], $global_config['nv_upassmax']);
                             $password_new = nv_genpass($rand);
                             $checknum = nv_genpass(10);
@@ -132,6 +148,7 @@ if ($checkss == $data['checkss']) {
                                 $stmt->bindParam(':password', $password, PDO::PARAM_STR);
                                 $stmt->bindParam(':checknum', $checknum, PDO::PARAM_STR);
                                 $stmt->execute();
+                                $nv_Cache->setItem($module_name, $resend_cache, (string) NV_CURRENTTIME, $resend_interval);
                                 $info = sprintf($lang_module['lostactivelink_send'], $row['email']);
                             } else {
                                 $info = $lang_global['error_sendmail'];
