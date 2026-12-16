@@ -194,6 +194,7 @@ $lang_module['lostactivelink_question_empty'] = 'You doesn\'t specify secret que
 $lang_module['lostactivelink_no_info1'] = 'Empty user name or email';
 $lang_module['lostactivelink_no_info2'] = 'Can\'t find account match your provided information';
 $lang_module['lostactivelink_send'] = 'Activate link sent to email %s';
+$lang_module['lostactivelink_issend'] = 'An activation link was sent a moment ago. You can request a new activation link after %1$d minutes.';
 $lang_module['lostactivelink_submit'] = 'Submit';
 $lang_module['resend_activelink'] = 'Not receive activate link after registered';
 $lang_module['change_question_ok'] = 'Reserve question was changed';

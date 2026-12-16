@@ -251,7 +251,7 @@ if ($checkss == $data['checkss']) {
         ]);
     }
 
-    if (empty($data['verifykey']) or $passlostkey[1] != md5($row['userid'] . $data['verifykey'] . $global_config['sitekey'])) {
+    if (empty($data['verifykey']) or !hash_equals(strtolower($passlostkey[1]), md5($row['userid'] . $data['verifykey'] . $global_config['sitekey']))) {
         $nv_Request->set_Session('lostpass_seccode', '');
         nv_jsonOutput([
             'status' => 'error',

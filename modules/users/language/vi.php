@@ -194,6 +194,7 @@ $lang_module['lostactivelink_question_empty'] = 'Câu hỏi bảo mật hoặc c
 $lang_module['lostactivelink_no_info1'] = 'Bạn chưa khai báo tên tài khoản hoặc e-mail';
 $lang_module['lostactivelink_no_info2'] = 'Không tìm thấy tài khoản phù hợp với thông tin mà bạn vừa khai báo';
 $lang_module['lostactivelink_send'] = 'Link kích hoạt tài khoản đã được gửi đến email %s, nếu không thấy trong hộp thư đến, vui lòng kiểm tra thư mục spam';
+$lang_module['lostactivelink_issend'] = 'Link kích hoạt đã được gửi cách đây không lâu. Sau %1$d phút nữa bạn mới có thể đề nghị gửi lại link kích hoạt.';
 $lang_module['lostactivelink_submit'] = 'Gửi yêu cầu';
 $lang_module['resend_activelink'] = 'Đã đăng ký nhưng không nhận được link kích hoạt?';
 $lang_module['change_question_ok'] = 'câu hỏi bảo mật và câu trả lời đã được thay đổi';

@@ -194,6 +194,7 @@ $lang_module['lostactivelink_question_empty'] = 'La question secrète ou la rép
 $lang_module['lostactivelink_no_info1'] = 'Erreur: manque d\'identifiant ou de mail';
 $lang_module['lostactivelink_no_info2'] = 'Impossible de trouver le compte correspondant à votre demande';
 $lang_module['lostactivelink_send'] = 'Lien d\'activation du compte est envoyé à votre mail %s,  si vous ne le trouvez pas dans la boite de mail arrivé, le cherchez dans le dossier Spam';
+$lang_module['lostactivelink_issend'] = 'Un lien d\'activation a été envoyé il y a peu. Vous pourrez demander un nouveau lien d\'activation dans %1$d minutes.';
 $lang_module['lostactivelink_submit'] = 'Soumettre';
 $lang_module['resend_activelink'] = 'Ré-envoyer le lien d\'activation.';
 $lang_module['change_question_ok'] = 'Changement réussi de question/ réponse secrète';

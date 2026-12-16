@@ -353,6 +353,7 @@ if ($nv_Request->isset_request('confirm', 'post')) {
         view_mail=' . $_user['view_mail'] . ",
         in_groups='" . implode(',', $in_groups) . "',
         email_verification_time=" . $email_verification_time . ',
+        ' . (($row['email'] != $_user['email'] or $password != $row['password']) ? "passlostkey='', " : '') . '
         last_update=' . NV_CURRENTTIME . (!empty($_user['force_logout']) ? ", checknum=''" : '') . '
     WHERE userid=' . $userid);
 
