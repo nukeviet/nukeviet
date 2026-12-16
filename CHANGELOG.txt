@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.6.04
+- Comment module: a reply is now accepted only when its parent comment exists, is approved and belongs to the same module, area and item. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - Users module: the registration form no longer accepts values for custom fields that are not shown at registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - Users module: improve the verification code handling for email change, password recovery, account activation and OAuth registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - News module: improve the handling and display of the article source. Thanks Nguyễn Quang Sáng from WhiteHub @sangnq290
