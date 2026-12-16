@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.5.15
+- Users module: the registration form no longer accepts values for custom fields that are not shown at registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - Users module: improve the verification code handling for email change, password recovery, account activation and OAuth registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - News module: improve the handling and display of the article source. Thanks Nguyễn Quang Sáng from WhiteHub @sangnq290
 - Fix admin two-step verification bypass: the ?auth=code first-time activation branch (which logs the user in on the site and grants the confirm-password token) now runs only when the admin has no 2FA method enabled, so an admin with TOTP enabled must enter a valid code or backup code. Thanks Nguyễn Quang Sáng from WhiteHub @sangnq290
