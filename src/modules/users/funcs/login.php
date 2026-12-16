@@ -921,14 +921,13 @@ if (defined('NV_OPENID_ALLOWED') and $nv_Request->isset_request('server', 'get')
                 $sess_verify = ['code' => '', 'time' => 0];
             }
 
-            if (empty($verify_code) or md5($verify_code) != $sess_verify['code']) {
+            // Mã xác minh có hiệu lực 24 giờ kể từ khi gửi
+            if (empty($verify_code) or empty($sess_verify['code']) or !is_string($sess_verify['code']) or !hash_equals($sess_verify['code'], md5($verify_code)) or empty($sess_verify['time']) or (int) $sess_verify['time'] < NV_CURRENTTIME - 86400) {
                 opidr_login([
                     'status' => 'error',
                     'mess' => $nv_Lang->getModule('verify_mail_error')
                 ]);
             }
-
-            $nv_Request->unset_request('sess_verify_code', 'session');
         } else {
             $reg_email = $email;
         }
@@ -951,6 +950,11 @@ if (defined('NV_OPENID_ALLOWED') and $nv_Request->isset_request('server', 'get')
         }
 
         $reg_password = $crypt->hash_password($reg_password, $global_config['hashprefix']);
+
+        // Huỷ mã xác minh email sau khi sử dụng
+        if (empty($email)) {
+            $nv_Request->set_Session(md5($reg_email), '');
+        }
 
         new_openid_user_save($reg_username, $reg_email, $reg_password, $attribs);
     }

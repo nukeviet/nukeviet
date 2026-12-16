@@ -900,10 +900,16 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
                     'input' => 'verifykey',
                     'mess' => $nv_Lang->getModule('verifykey_issend', ceil(((int) $ss_verifykey[0] - NV_CURRENTTIME) / 60))
                 ]);
-            } else {
+            }
+
+            /*
+             * Chỉ dùng lại mã cũ khi mã còn hạn và gửi lại đúng email đã nhận mã.
+             * Đổi sang email khác thì phải sinh mã mới, nếu không người đã biết mã cũ
+             * có thể dùng nó để xác minh email mới.
+             */
+            if (isset($ss_verifykey[1], $ss_verifykey[2], $ss_verifykey[3]) and (int) $ss_verifykey[1] > NV_CURRENTTIME and hash_equals((string) $ss_verifykey[3], md5($nv_email))) {
                 $p = (int) $ss_verifykey[1];
                 $verikey = $ss_verifykey[2];
-                $nv_Request->set_Session('verikey', (NV_CURRENTTIME + 300) . '|' . $p . '|' . $verikey);
             }
         }
 
@@ -914,8 +920,9 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
             }
             $p = NV_CURRENTTIME + 86400;
             $verikey = md5($row['userid'] . $nv_email . nv_genpass($rand) . $global_config['sitekey']);
-            $nv_Request->set_Session('verikey', (NV_CURRENTTIME + 300) . '|' . $p . '|' . $verikey);
         }
+        // Mã xác minh gắn với email nhận mã
+        $nv_Request->set_Session('verikey', (NV_CURRENTTIME + 300) . '|' . $p . '|' . $verikey . '|' . md5($nv_email));
 
         $send_data = [[
             'to' => $nv_email,
@@ -951,8 +958,8 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
         $ss_verifykey = $nv_Request->get_title('verikey', 'session', '');
         $ss_verifykey = explode('|', $ss_verifykey);
 
-        if ((int) $ss_verifykey[1] < NV_CURRENTTIME) {
-            $nv_Request->unset_request('verifykey', 'session');
+        if (!isset($ss_verifykey[1]) or (int) $ss_verifykey[1] < NV_CURRENTTIME) {
+            $nv_Request->unset_request('verikey', 'session');
 
             nv_jsonOutput([
                 'status' => 'error',
@@ -961,7 +968,8 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
             ]);
         }
 
-        if ($nv_verifykey != $ss_verifykey[2]) {
+        // Mã phải đúng và email phải là email đã nhận mã
+        if (!isset($ss_verifykey[2], $ss_verifykey[3]) or !hash_equals((string) $ss_verifykey[2], $nv_verifykey) or !hash_equals((string) $ss_verifykey[3], md5($nv_email))) {
             nv_jsonOutput([
                 'status' => 'error',
                 'input' => 'verifykey',
@@ -969,7 +977,7 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
             ]);
         }
 
-        $nv_Request->unset_request('verifykey', 'session');
+        $nv_Request->unset_request('verikey', 'session');
 
         nv_insert_logs(NV_LANG_DATA, $module_name, 'Change email', $client_info['ip'] . ' | ' . $nv_email . ' | ' . $edit_userid, $user_info['userid']);
 
@@ -977,8 +985,9 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
             email=:email,
             email_creation_time=' . NV_CURRENTTIME . ',
             email_reset_request=0,
-            email_verification_time=' . NV_CURRENTTIME . ',
-            last_update=' . NV_CURRENTTIME . '
+            email_verification_time=' . NV_CURRENTTIME . ",
+            passlostkey='',
+            last_update=" . NV_CURRENTTIME . '
         WHERE userid=' . $edit_userid);
         $stmt->bindParam(':email', $nv_email, PDO::PARAM_STR);
         $stmt->execute();
@@ -1069,7 +1078,7 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
 
     $re_password = $crypt->hash_password($new_password, $global_config['hashprefix']);
 
-    $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . ' SET password= :password, pass_creation_time=' . NV_CURRENTTIME . ', pass_reset_request=0, last_update=' . NV_CURRENTTIME . ' WHERE userid=' . $edit_userid);
+    $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . ' SET password= :password, passlostkey=\'\', pass_creation_time=' . NV_CURRENTTIME . ', pass_reset_request=0, last_update=' . NV_CURRENTTIME . ' WHERE userid=' . $edit_userid);
     $stmt->bindParam(':password', $re_password, PDO::PARAM_STR);
     $stmt->execute();
 

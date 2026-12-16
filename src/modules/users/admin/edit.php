@@ -595,6 +595,7 @@ if ($nv_Request->isset_request('confirm', 'post')) {
         pass_reset_request = :pass_reset_request,
         email_reset_request = :email_reset_request,
         email_verification_time = :email_verification_time,
+        ' . (($row['email'] != $_user['email'] or $password != $row['password']) ? "passlostkey = '', " : '') . '
         last_update = :last_update
     WHERE userid = :userid');
 

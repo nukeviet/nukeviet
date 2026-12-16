@@ -39,7 +39,7 @@ $page_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DA
 $check_update_user = false;
 $is_change_email = false;
 
-if ($checknum == $row['checknum']) {
+if (!empty($row['checknum']) and hash_equals((string) $row['checknum'], $checknum)) {
     if (empty($row['password']) and substr($row['username'], 0, 20) == 'CHANGE_EMAIL_USERID_') {
         $is_change_email = true;
 
@@ -161,9 +161,9 @@ if ($check_update_user) {
     }
 } else {
     if ($is_change_email) {
-        $info = $nv_Lang->getModule('account_active_error') . "<br /><br />\n";
-    } else {
         $info = $nv_Lang->getModule('account_change_mail_error') . "<br /><br />\n";
+    } else {
+        $info = $nv_Lang->getModule('account_active_error') . "<br /><br />\n";
     }
 }
 
