@@ -161,7 +161,7 @@ $array_field_config = [];
 $result_field = $db->query('SELECT * FROM ' . NV_MOD_TABLE . '_field ORDER BY weight ASC');
 while ($row_field = $result_field->fetch()) {
     $language = unserialize($row_field['language'], NV_UNSERIALIZE_SAFE);
-    $row_field['title'] = (isset($language[NV_LANG_DATA])) ? $language[NV_LANG_DATA][0] : $row['field'];
+    $row_field['title'] = (isset($language[NV_LANG_DATA])) ? $language[NV_LANG_DATA][0] : $row_field['field'];
     $row_field['description'] = (isset($language[NV_LANG_DATA])) ? nv_htmlspecialchars($language[NV_LANG_DATA][1]) : '';
     if (!empty($row_field['field_choices'])) {
         $row_field['field_choices'] = unserialize($row_field['field_choices'], NV_UNSERIALIZE_SAFE);
@@ -201,6 +201,13 @@ if (!defined('NV_EDITOR')) {
 require_once NV_ROOTDIR . '/' . NV_EDITORSDIR . '/' . NV_EDITOR . '/nv.php';
 
 $custom_fields = $nv_Request->get_array('custom_fields', 'post');
+
+// Không nhận giá trị của các trường tùy biến không hiển thị khi đăng ký
+foreach ($array_field_config as $_field => $_row) {
+    if (empty($_row['system']) and empty($_row['show_register'])) {
+        unset($custom_fields[$_field]);
+    }
+}
 
 if ($checkss == $array_register['checkss']) {
     $array_register['first_name'] = nv_substr($nv_Request->get_title('first_name', 'post', '', 1), 0, 255);
