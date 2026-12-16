@@ -139,6 +139,19 @@ if (!($timeout == 0 or NV_CURRENTTIME - $timeout > $difftimeout)) {
 }
 
 $pid = $nv_Request->get_int('pid', 'post', 0);
+if ($pid < 0) {
+    $pid = 0;
+}
+
+// Bình luận cha phải tồn tại, đã duyệt và thuộc cùng đối tượng đang bình luận (module, area, id đã xác thực qua checkss)
+if ($pid > 0) {
+    $sth = $db->prepare('SELECT COUNT(*) FROM ' . NV_PREFIXLANG . '_' . $module_data . ' WHERE cid=' . $pid . ' AND module=:module AND area=' . $area . ' AND id=' . $id . ' AND status=1');
+    $sth->bindParam(':module', $module, PDO::PARAM_STR);
+    $sth->execute();
+    if (!$sth->fetchColumn()) {
+        _loadContents('ERR__' . $lang_module['comment_unsuccess']);
+    }
+}
 
 // Xử lý nếu có đính kèm file vào bình luận
 $fileupload = '';
