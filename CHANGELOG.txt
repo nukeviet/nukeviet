@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.5.15
+- Users module: changing the password now signs out the account's other sessions; logging out now ends the session on the server when only one session is allowed; when login from multiple browsers is allowed, sessions can now be revoked by a password change, password recovery or an admin forced logout (existing sessions will be signed out once after upgrading, except the most recent one). Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - Comment module: a reply is now accepted only when its parent comment exists, is approved and belongs to the same module, area and item. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - Users module: the registration form no longer accepts values for custom fields that are not shown at registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - Users module: improve the verification code handling for email change, password recovery, account activation and OAuth registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604

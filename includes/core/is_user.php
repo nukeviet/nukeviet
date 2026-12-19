@@ -56,7 +56,11 @@ if (defined('NV_IS_ADMIN')) {
                                 $checknum = false;
                             }
                         } else {
-                            $checknum = true;
+                            /*
+                             * Cho phép đăng nhập nhiều nơi: các thiết bị dùng chung checknum trong CSDL,
+                             * không so IP, trình duyệt, thời điểm đăng nhập. Đổi hoặc xóa checknum sẽ thu hồi mọi phiên
+                             */
+                            $checknum = (!empty($user_info['checknum']) and $user['checknum'] === $user_info['checknum'] and $user['loginhash'] === substr($user_info['checknum'], 5, 8));
                         }
 
                         if ($checknum) {

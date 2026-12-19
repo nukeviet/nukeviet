@@ -877,9 +877,17 @@ if ($checkss == $array_data['checkss'] and $array_data['type'] == 'basic') {
 
     $re_password = $crypt->hash_password($new_password, $global_config['hashprefix']);
 
-    $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . ' SET password= :password, passlostkey=\'\', last_update=' . NV_CURRENTTIME . ' WHERE userid=' . $edit_userid);
+    // Đổi checknum để thu hồi mọi phiên đăng nhập khác của tài khoản
+    $new_checknum = md5(nv_genpass(10));
+    $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . ' SET password= :password, passlostkey=\'\', checknum= :checknum, last_update=' . NV_CURRENTTIME . ' WHERE userid=' . $edit_userid);
     $stmt->bindParam(':password', $re_password, PDO::PARAM_STR);
+    $stmt->bindParam(':checknum', $new_checknum, PDO::PARAM_STR);
     $stmt->execute();
+
+    // Thành viên tự đổi mật khẩu thì giữ lại phiên hiện tại. Trưởng nhóm đổi cho thành viên thì không cấp cookie
+    if ($edit_userid == $user_info['userid']) {
+        NukeViet\Core\User::renew_userlogin_hash($edit_userid, $new_checknum, !empty($row['remember']));
+    }
 
     $name = $global_config['name_show'] ? [
         $row['first_name'],
