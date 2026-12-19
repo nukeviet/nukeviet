@@ -124,7 +124,7 @@ if (!empty($admin_pre_data)) {
 if (!empty($admin_pre_data) and in_array(($opt = $nv_Request->get_title('auth', 'get', '')), $cfg_2step['opts'], true) and ((!$cfg_2step['active_' . $opt] and $cfg_2step['count_active'] < 1) or ($opt != 'code' and $cfg_2step['active_' . $opt]))) {
     if ($opt == 'code') {
         // Login bằng tài khoản user 1 step để chuyển sang trang kích hoạt
-        $checknum = md5(nv_genpass(10));
+        $checknum = NukeViet\Core\User::get_login_checknum($admin_pre_data['userid']);
         $user = [
             'userid' => $admin_pre_data['userid'],
             'current_mode' => 0,

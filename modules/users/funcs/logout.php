@@ -58,6 +58,10 @@ if (defined('NV_IS_USER_FORUM') or defined('SSO_SERVER')) {
     require_once NV_ROOTDIR . '/' . $global_config['dir_forum'] . '/nukeviet/logout.php';
 } else {
     NukeViet\Core\User::unset_userlogin_hash();
+    // Chỉ cho phép một phiên: xóa checknum để cookie (kể cả bản bị sao chép) không dùng lại được
+    if (empty($global_config['allowuserloginmulti'])) {
+        $db->query('UPDATE ' . NV_MOD_TABLE . " SET checknum='' WHERE userid=" . (int) $user_info['userid']);
+    }
     if ($user_info['current_mode'] == 4 and preg_match('/^[a-z0-9_]+$/i', $user_info['openid_server']) and file_exists(NV_ROOTDIR . '/modules/users/login/cas-' . $user_info['openid_server'] . '.php')) {
         define('CAS_LOGOUT_URL_REDIRECT', $url_redirect);
         include NV_ROOTDIR . '/modules/users/login/cas-' . $user_info['openid_server'] . '.php';

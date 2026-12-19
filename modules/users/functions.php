@@ -35,7 +35,7 @@ function validUserLog($array_user, $remember, $oauth_data, $current_mode = 0)
     global $db, $global_config, $nv_Request, $lang_module, $global_users_config, $module_name, $client_info;
 
     $remember = (int) $remember;
-    $checknum = md5(nv_genpass(10));
+    $checknum = NukeViet\Core\User::get_login_checknum($array_user['userid'], NV_MOD_TABLE);
     $opid = empty($oauth_data) ? '' : $oauth_data['id'];
     $user = [
         'userid' => $array_user['userid'],

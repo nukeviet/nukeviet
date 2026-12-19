@@ -27,6 +27,61 @@ class User
     }
 
     /**
+     * Lấy checknum cho một lần đăng nhập mới.
+     * - Chỉ cho phép một phiên: luôn sinh checknum mới, phiên trước đó mất hiệu lực.
+     * - Cho phép nhiều phiên: các thiết bị dùng chung checknum đang có trong CSDL,
+     *   nhờ vậy khi checknum bị đổi hoặc xóa (đổi mật khẩu, lấy lại mật khẩu, admin buộc đăng xuất)
+     *   thì mọi phiên đều mất hiệu lực.
+     *
+     * @param int    $userid
+     * @param string $table Bảng thành viên, mặc định NV_USERS_GLOBALTABLE
+     * @return string
+     */
+    public static function get_login_checknum($userid, $table = '')
+    {
+        global $db, $global_config;
+
+        if (!empty($global_config['allowuserloginmulti'])) {
+            $table = empty($table) ? NV_USERS_GLOBALTABLE : $table;
+            $checknum = (string) $db->query('SELECT checknum FROM ' . $table . ' WHERE userid=' . (int) $userid)->fetchColumn();
+            if (preg_match('/^[a-z0-9]{32}$/', $checknum)) {
+                return $checknum;
+            }
+        }
+
+        return md5(nv_genpass(10));
+    }
+
+    /**
+     * Cấp lại cookie đăng nhập của phiên hiện tại theo checknum mới,
+     * giữ nguyên các thông tin khác của phiên (thời điểm đăng nhập, IP, trình duyệt...)
+     *
+     * @param int    $userid   Chỉ cấp lại khi cookie hiện tại thuộc đúng thành viên này
+     * @param string $checknum
+     * @param bool   $remember
+     * @return bool
+     */
+    public static function renew_userlogin_hash($userid, $checknum, $remember = false)
+    {
+        global $global_config, $client_info;
+
+        $user = self::get_userlogin_hash();
+        if (empty($user) or !isset($user['userid']) or (int) $user['userid'] !== (int) $userid) {
+            return false;
+        }
+
+        unset($user['loginhash'], $user['loghash_time']);
+        $user['userid'] = (int) $userid;
+        $user['checknum'] = $checknum;
+        $user['checkhash'] = md5($user['userid'] . $checknum . $global_config['sitekey'] . $client_info['browser']['key']);
+
+        self::unset_userlogin_hash();
+        self::set_userlogin_hash($user, $remember);
+
+        return true;
+    }
+
+    /**
      * set_userlogin_hash()
      *
      * @param array $data
@@ -65,8 +120,8 @@ class User
 
     /**
      * get_userlogin_hash()
-     * 
-     * @return array 
+     *
+     * @return array
      */
     public static function get_userlogin_hash()
     {
