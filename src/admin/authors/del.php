@@ -176,6 +176,10 @@ if ($nv_Request->isset_request('go_del', 'post')) {
         $stmt_del->bindValue(':userid', $admin_id, PDO::PARAM_INT);
         $stmt_del->execute();
 
+        $stmt_del = $db->prepare('DELETE FROM ' . NV_USERS_GLOBALTABLE . '_consent_log WHERE userid = :userid');
+        $stmt_del->bindValue(':userid', $admin_id, PDO::PARAM_INT);
+        $stmt_del->execute();
+
         $stmt_del = $db->prepare('DELETE FROM ' . NV_USERS_GLOBALTABLE . ' WHERE userid = :userid');
         $stmt_del->bindValue(':userid', $admin_id, PDO::PARAM_INT);
         $stmt_del->execute();

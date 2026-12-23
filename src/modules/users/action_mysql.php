@@ -258,7 +258,7 @@ $sql_create_module[] = 'CREATE TABLE IF NOT EXISTS ' . $db_config['prefix'] . '_
     checknum varchar(50) NOT NULL DEFAULT '',
     users_info text,
     openid_info text,
-    consent_info text COMMENT 'Các phiên bản đã đồng ý khi đăng ký, ghi vào nhật ký đồng ý khi kích hoạt',
+    consent_info text NULL DEFAULT NULL COMMENT 'Các phiên bản đã đồng ý khi đăng ký, ghi vào nhật ký đồng ý khi kích hoạt',
     idsite mediumint(8) unsigned NOT NULL DEFAULT '0',
     lostactivelink int(11) unsigned NOT NULL DEFAULT '0' COMMENT 'Thời điểm gửi email kích hoạt lại tài khoản lần trước',
     PRIMARY KEY (userid),

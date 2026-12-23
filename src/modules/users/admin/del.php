@@ -39,6 +39,7 @@ if (csrf_check($nv_Request->get_string('checkss', 'post'), $_csrf_key)) {
     $stmt_del_login = $db->prepare('DELETE FROM ' . NV_MOD_TABLE . '_login WHERE userid = :userid');
     $stmt_del_passkey = $db->prepare('DELETE FROM ' . NV_MOD_TABLE . '_passkey WHERE userid = :userid');
     $stmt_del_deleted = $db->prepare('DELETE FROM ' . NV_MOD_TABLE . '_deleted WHERE userid = :userid');
+    $stmt_del_consent_log = $db->prepare('DELETE FROM ' . NV_MOD_TABLE . '_consent_log WHERE userid = :userid');
 
     foreach ($userids as $userid) {
         $stmt_check_admin->bindValue(':userid', $userid, PDO::PARAM_INT);
@@ -137,6 +138,8 @@ if (csrf_check($nv_Request->get_string('checkss', 'post'), $_csrf_key)) {
             $stmt_del_passkey->execute();
             $stmt_del_deleted->bindValue(':userid', $userid, PDO::PARAM_INT);
             $stmt_del_deleted->execute();
+            $stmt_del_consent_log->bindValue(':userid', $userid, PDO::PARAM_INT);
+            $stmt_del_consent_log->execute();
 
             nv_insert_logs(NV_LANG_DATA, $module_name, 'log_del_user', 'userid ' . $userid, $admin_info['userid']);
 

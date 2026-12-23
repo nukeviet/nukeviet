@@ -95,6 +95,7 @@ function cron_user_datadeletion_handling()
     $stmt_del_edit = $db->prepare("DELETE FROM " . NV_USERS_GLOBALTABLE . "_edit WHERE userid = :userid");
     $stmt_del_login = $db->prepare("DELETE FROM " . NV_USERS_GLOBALTABLE . "_login WHERE userid = :userid");
     $stmt_del_passkey = $db->prepare("DELETE FROM " . NV_USERS_GLOBALTABLE . "_passkey WHERE userid = :userid");
+    $stmt_del_consent_log = $db->prepare("DELETE FROM " . NV_USERS_GLOBALTABLE . "_consent_log WHERE userid = :userid");
     $stmt_upd_user = $db->prepare("UPDATE " . NV_USERS_GLOBALTABLE . " SET
             username = :username,
             md5username = :md5username,
@@ -145,6 +146,9 @@ function cron_user_datadeletion_handling()
 
             $stmt_del_passkey->bindValue(':userid', $row['userid'], PDO::PARAM_INT);
             $stmt_del_passkey->execute();
+
+            $stmt_del_consent_log->bindValue(':userid', $row['userid'], PDO::PARAM_INT);
+            $stmt_del_consent_log->execute();
 
             // Hủy thông tin cá nhân
             $stmt_upd_user->bindValue(':username', $new_data['username'], PDO::PARAM_STR);
