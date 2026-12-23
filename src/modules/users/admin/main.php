@@ -22,6 +22,45 @@ if (empty($access_admin['access_viewlist'][$admin_info['level']])) {
     include NV_ROOTDIR . '/includes/footer.php';
 }
 
+// Nhật ký đồng ý của một tài khoản
+if ($nv_Request->isset_request('consentlog', 'post')) {
+    if (!csrf_check($nv_Request->get_string('checkss', 'post'), $csrf_key)) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
+    }
+
+    $stmt = $db->prepare('SELECT userid, username, idsite FROM ' . NV_MOD_TABLE . ' WHERE userid = :userid');
+    $stmt->bindValue(':userid', $nv_Request->get_absint('userid', 'post', 0), PDO::PARAM_INT);
+    $stmt->execute();
+    $row = $stmt->fetch();
+    if (empty($row) or !in_array('edit', $allow_func, true) or ($global_config['idsite'] > 0 and $row['idsite'] != $global_config['idsite'])) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'mess' => $nv_Lang->getGlobal('error_submit')
+        ]);
+    }
+
+    $logs = $db->query('SELECT l.version_id, l.action, l.source, l.ip, l.add_time, v.version, v.title, c.version_id current_id
+    FROM ' . NV_MOD_TABLE . '_consent_log l
+    LEFT JOIN ' . NV_MOD_TABLE . '_consent_version v ON v.id = l.version_id
+    LEFT JOIN ' . NV_MOD_TABLE . '_consent c ON c.id = v.consent_id
+    WHERE l.userid = ' . (int) $row['userid'] . ' ORDER BY l.add_time DESC, l.id DESC')->fetchAll();
+
+    $tpl = new \NukeViet\Template\NVSmarty();
+    $tpl->setTemplateDir(get_module_tpl_dir('consent_log.tpl'));
+    $tpl->registerPlugin('modifier', 'ddatetime', 'nv_datetime_format');
+    $tpl->assign('LANG', $nv_Lang);
+    $tpl->assign('LOGS', $logs);
+
+    nv_jsonOutput([
+        'status' => 'success',
+        'title' => $nv_Lang->getModule('consent_log') . ': ' . nv_htmlspecialchars($row['username']),
+        'html' => $tpl->fetch('consent_log.tpl')
+    ]);
+}
+
 $usactive = ($global_config['idsite']) ? 3 : -1;
 $usactive_old = $nv_Request->get_int('usactive', 'cookie', $usactive);
 $usactive = $nv_Request->get_int('usactive', 'post,get', $usactive_old);
@@ -148,6 +187,23 @@ if ($active2step == 'disabled') {
 } elseif ($active2step == 'request') {
     $_arr_where[] = 'tb1.active2step = 2';
     $base_url .= '&amp;active2step=request';
+}
+
+// Tình trạng đồng ý các phiên bản đang áp dụng của terms, privacy và mục đích bắt buộc ở ngôn ngữ hiện tại
+$consent = $nv_Request->get_title('consent', 'post,get', '');
+if ($consent == 'agreed' or $consent == 'notagreed') {
+    $required_versions = [];
+    foreach (nv_users_consent_published() as $code => $item) {
+        if ($code == 'terms' or $code == 'privacy' or !empty($item['is_required'])) {
+            $required_versions[] = (int) $item['version_id'];
+        }
+    }
+    if (!empty($required_versions)) {
+        $_arr_where[] = '(SELECT COUNT(DISTINCT l.version_id) FROM ' . NV_MOD_TABLE . '_consent_log l WHERE l.userid = tb1.userid AND l.action = 1 AND l.version_id IN (' . implode(',', $required_versions) . ')) ' . ($consent == 'agreed' ? '=' : '<') . ' ' . count($required_versions);
+    }
+    $base_url .= '&amp;consent=' . $consent;
+} else {
+    $consent = '';
 }
 
 $reg_from = $nv_Request->get_title('reg_from', 'post,get', '');
@@ -384,6 +440,12 @@ $active2steps_options = [
     ['val' => 'request', 'name' => $nv_Lang->getModule('active2step_status2'), 'selected' => ($active2step === 'request')],
 ];
 
+$consent_options = [
+    ['val' => '', 'name' => $nv_Lang->getModule('consent_filter'), 'selected' => ($consent === '')],
+    ['val' => 'agreed', 'name' => $nv_Lang->getModule('consent_filter_agreed'), 'selected' => ($consent === 'agreed')],
+    ['val' => 'notagreed', 'name' => $nv_Lang->getModule('consent_filter_notagreed'), 'selected' => ($consent === 'notagreed')],
+];
+
 // Xử lý dữ liệu hiển thị cho từng user
 $view_user_allowed = nv_user_in_groups($global_config['whoviewuser']);
 $has_choose = false;
@@ -460,7 +522,8 @@ $tpl->assign('METHODS', array_values($methods));
 $tpl->assign('USACTIVE_OPTIONS', $usactive_options);
 $tpl->assign('GROUPS_LIST', $groups_list);
 $tpl->assign('ACTIVE2STEPS_OPTIONS', $active2steps_options);
-$tpl->assign('ADV_EXPANDED', ($usactive != -1 || $selgroup != 6 || $active2step !== '' || $reg_from !== '' || $reg_to !== ''));
+$tpl->assign('CONSENT_OPTIONS', $consent_options);
+$tpl->assign('ADV_EXPANDED', ($usactive != -1 || $selgroup != 6 || $active2step !== '' || $consent !== '' || $reg_from !== '' || $reg_to !== ''));
 
 $tpl->assign('USERS_LIST', array_values($users_list));
 $tpl->assign('VIEW_USER_ALLOWED', $view_user_allowed);

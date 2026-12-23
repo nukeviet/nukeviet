@@ -2210,6 +2210,30 @@ $(function () {
             });
         });
 
+        // Xem nhật ký đồng ý
+        $(document).on('click', '[data-toggle="consent-log"]', function (e) {
+            e.preventDefault();
+            $.ajax({
+                type: 'POST',
+                url: script_name + '?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&nocache=' + new Date().getTime(),
+                data: { consentlog: 1, userid: $(this).data('userid'), checkss: checkss },
+                dataType: 'json',
+                success: function (res) {
+                    if (res.status !== 'success') {
+                        nvToast(res.mess, 'error');
+                        return;
+                    }
+                    const modal = $('#consent-log-modal');
+                    $('[data-toggle="title"]', modal).html(res.title);
+                    $('[data-toggle="body"]', modal).html(res.html);
+                    bootstrap.Modal.getOrCreateInstance(modal[0]).show();
+                },
+                error: function (xhr, text) {
+                    nvToast(text, 'error');
+                }
+            });
+        });
+
         // Hủy yêu cầu xóa tài khoản
         $(document).on('click', '[data-toggle="cancel-deletion"]', function (e) {
             e.preventDefault();

@@ -84,6 +84,14 @@
                             {/foreach}
                         </select>
                     </div>
+                    <div class="col-6 col-lg-4 col-xl-auto flex-xl-fill">
+                        <label for="f_consent" class="form-label text-truncate">{$LANG->getModule('consent_filter')}</label>
+                        <select class="form-select" name="consent" id="f_consent">
+                            {foreach from=$CONSENT_OPTIONS item=cs}
+                            <option value="{$cs.val}"{if $cs.selected} selected{/if}>{$cs.name}</option>
+                            {/foreach}
+                        </select>
+                    </div>
                     <div class="col-6 col-lg-6 col-xl-auto flex-xl-fill">
                         <label for="reg_time_from" class="form-label text-truncate">{$LANG->getModule('reg_time_from')}</label>
                         <div class="input-group flex-nowrap">
@@ -259,6 +267,13 @@
                                             {$LANG->getModule('forcedrelogin')}
                                         </a>
                                     </li>
+                                    <li>
+                                        <a class="dropdown-item" href="#"
+                                            data-toggle="consent-log"
+                                            data-userid="{$u.userid}">
+                                            {$LANG->getModule('consent_log')}
+                                        </a>
+                                    </li>
                                     {if $u.is_pending_deletion}
                                     <li>
                                         <a class="dropdown-item" href="#"
@@ -345,6 +360,19 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{$LANG->getGlobal('close')}</button>
             </div>
+        </div>
+    </div>
+</div>
+
+{* Modal nhật ký đồng ý *}
+<div id="consent-log-modal" class="modal fade" tabindex="-1" aria-labelledby="consentLogModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="consentLogModalLabel" data-toggle="title"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{$LANG->getGlobal('close')}"></button>
+            </div>
+            <div data-toggle="body"></div>
         </div>
     </div>
 </div>
