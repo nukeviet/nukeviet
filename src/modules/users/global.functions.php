@@ -758,6 +758,55 @@ function nv_users_field_choice($choice_config, $default)
     return $default;
 }
 
+/**
+ * Lấy bản đã phát hành của các mục đồng ý ở ngôn ngữ hiện tại
+ * Gồm hai văn bản terms, privacy và các mục đích đang hiển thị, sắp theo thứ tự
+ *
+ * @return array Mảng theo code, mỗi phần tử gồm version_id, version, title, content, is_required, publish_time
+ */
+function nv_users_consent_published()
+{
+    global $db, $nv_Cache, $module_name;
+
+    return $nv_Cache->db('SELECT c.code, c.weight, v.id version_id, v.version, v.title, v.content, v.is_required, v.publish_time
+        FROM ' . NV_MOD_TABLE . '_consent c
+        INNER JOIN ' . NV_MOD_TABLE . '_consent_version v ON v.id = c.version_id
+        WHERE c.lang = ' . $db->quote(NV_LANG_DATA) . ' AND c.status = 1
+        ORDER BY c.weight ASC', 'code', $module_name);
+}
+
+/**
+ * Ghi nhật ký đồng ý của tài khoản
+ *
+ * @param int          $userid
+ * @param array|string $consent Mảng gồm versions, time, ip hoặc chuỗi JSON lưu ở bảng _reg
+ * @param string       $source  Nơi ghi nhận
+ */
+function nv_users_consent_save($userid, $consent, $source = 'register')
+{
+    global $db;
+
+    if (is_string($consent)) {
+        $consent = json_decode($consent, true);
+    }
+    if (empty($userid) or empty($consent['versions']) or !is_array($consent['versions'])) {
+        return;
+    }
+
+    $sth = $db->prepare('INSERT INTO ' . NV_MOD_TABLE . '_consent_log (
+        userid, version_id, action, source, ip, add_time
+    ) VALUES (
+        ' . (int) $userid . ', :version_id, 1, :source, :ip, :add_time
+    )');
+    foreach ($consent['versions'] as $version_id) {
+        $sth->bindValue(':version_id', (int) $version_id, PDO::PARAM_INT);
+        $sth->bindValue(':source', $source, PDO::PARAM_STR);
+        $sth->bindValue(':ip', (string) ($consent['ip'] ?? ''), PDO::PARAM_STR);
+        $sth->bindValue(':add_time', (int) ($consent['time'] ?? NV_CURRENTTIME), PDO::PARAM_INT);
+        $sth->execute();
+    }
+}
+
 // Xác định cấu hình module
 $global_users_config = [];
 $cacheFile = 'config_' . NV_CACHE_PREFIX . '.cache';

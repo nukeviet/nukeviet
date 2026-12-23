@@ -80,10 +80,10 @@ if ($module_data == 'users' and isset($admin_mods['authors'])) {
 if (defined('NV_IS_SPADMIN')) {
     if (!defined('NV_IS_USER_FORUM') and empty($global_config['idsite']) or $global_config['users_special']) {
         $submenu['question'] = $nv_Lang->getModule('question');
-        $submenu['siteterms'] = $nv_Lang->getModule('siteterms');
+        $submenu['consent'] = $nv_Lang->getModule('consent');
         $submenu['fields'] = $nv_Lang->getModule('fields');
         $allow_func[] = 'question';
-        $allow_func[] = 'siteterms';
+        $allow_func[] = 'consent';
         $allow_func[] = 'fields';
     }
     $submenu['config'] = $nv_Lang->getModule('config');

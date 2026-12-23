@@ -192,6 +192,18 @@ $installMods['users'] = [
             'show_func' => 1,
             'in_submenu' => 0,
             'theme_default' => 'ssbar-content'
+        ],
+        'terms' => [
+            'func_custom_name' => $install_lang['modfuncs']['users']['terms'],
+            'show_func' => 1,
+            'in_submenu' => 0,
+            'theme_default' => 'ssbar-content'
+        ],
+        'privacy' => [
+            'func_custom_name' => $install_lang['modfuncs']['users']['privacy'],
+            'show_func' => 1,
+            'in_submenu' => 0,
+            'theme_default' => 'ssbar-content'
         ]
     ],
     'icon' => 'fa-solid fa-users'
@@ -433,30 +445,6 @@ $installMods['comment'] = [
         ]
     ],
     'icon' => 'fa-solid fa-comments'
-];
-
-$installMods['siteterms'] = [
-    'module_file' => 'page',
-    'module_theme' => 'page',
-    'custom_title' => $install_lang['modules']['siteterms'],
-    'admin_title' => $install_lang['modules']['siteterms_for_acp'],
-    'main_file' => 1,
-    'admin_file' => 1,
-    'groups_view' => '6',
-    'rss' => 1,
-    'sitemap' => 1,
-    'funcs' => [
-        'main' => [
-            'show_func' => 1,
-            'theme_default' => 'ssbar-content-esbar'
-        ],
-        'rss' => [
-            'show_func' => 1,
-            'theme_default' => 'ssbar-content-esbar'
-        ],
-        'sitemap' => []
-    ],
-    'icon' => 'fa-solid fa-gavel'
 ];
 
 $installMods['two-step-verification'] = [

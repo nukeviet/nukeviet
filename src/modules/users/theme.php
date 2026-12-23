@@ -22,9 +22,10 @@ if (!defined('NV_IS_MOD_USER')) {
  * @param array  $array_field_config
  * @param array  $custom_fields
  * @param int    $group_id
+ * @param array  $consent_items Các văn bản và mục đích xin đồng ý đã phát hành
  * @return string
  */
-function user_register($gfx_chk, $checkss, $data_questions, $array_field_config, $custom_fields, $group_id)
+function user_register($gfx_chk, $checkss, $data_questions, $array_field_config, $custom_fields, $group_id, $consent_items)
 {
     global $module_info, $global_config, $nv_Lang, $module_name, $module_captcha, $op, $nv_redirect, $global_array_genders, $global_users_config;
 
@@ -49,6 +50,26 @@ function user_register($gfx_chk, $checkss, $data_questions, $array_field_config,
     // Hiển thị điều khoản khi đăng ký thông thường, không phải trưởng nhóm tạo tài khoản
     $show_agreecheck = $group_id == 0 || (defined('NV_IS_USER') && !defined('ACCESS_ADDUS'));
     $tpl->assign('SHOW_AGREECHECK', $show_agreecheck);
+
+    // Ô đồng ý bắt buộc dẫn tới hai văn bản, mỗi mục đích không bắt buộc có ô riêng
+    $consent_docs = $consent_optional = [];
+    foreach ($consent_items as $code => $item) {
+        if ($code == 'terms' or $code == 'privacy') {
+            $consent_docs[] = [
+                'code' => $code,
+                'title' => $item['title'],
+                'link' => NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $module_info['alias'][$code]
+            ];
+        } elseif (empty($item['is_required'])) {
+            $consent_optional[] = [
+                'code' => $code,
+                'title' => $item['title'],
+                'link' => NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $module_info['alias']['privacy'] . '#purpose-' . $code
+            ];
+        }
+    }
+    $tpl->assign('CONSENT_DOCS', $consent_docs);
+    $tpl->assign('CONSENT_OPTIONAL', $consent_optional);
 
     // Captcha attributes
     $tpl->assign('CAPTCHA_ATTRS', $gfx_chk ? nv_captcha_form_attrs('nv_seccode') : '');
@@ -1724,4 +1745,33 @@ function user_groups_inform(array $group_data): string
     $tpl->assign('INFORM_MANAGER_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=inform&amp;manager=' . $group_data['group_id'] . '&amp;filter=active');
 
     return $tpl->fetch('groups_inform.tpl');
+}
+
+/**
+ * Giao diện trang công khai Điều khoản sử dụng hoặc Chính sách bảo mật
+ *
+ * @param array $item     Bản đã phát hành của văn bản
+ * @param array $purposes Các mục đích xử lý dữ liệu, chỉ có ở Chính sách bảo mật
+ * @param array $other    Tiêu đề và liên kết của văn bản còn lại
+ * @param bool  $popup    Hiển thị trong popup ở form đăng ký thì bỏ tiêu đề
+ * @return string
+ */
+function user_consent_page(array $item, array $purposes, array $other, bool $popup = false): string
+{
+    global $nv_Lang;
+
+    $tpl = new \NukeViet\Template\NVSmarty();
+    $tpl->setTemplateDir(get_module_tpl_dir('consent_page.tpl'));
+    $tpl->registerPlugin('modifier', 'ddate', fn ($time) => nv_date_format(1, (int) $time));
+
+    $tpl->assign('LANG', $nv_Lang);
+    $tpl->assign('ITEM', $item);
+    $tpl->assign('PURPOSES', $purposes);
+    $tpl->assign('OTHER', $other);
+    $tpl->assign('POPUP', $popup);
+
+    // Chỉ hiện một ngày cập nhật: ngày phát hành gần nhất trong văn bản và các mục đích đi kèm
+    $tpl->assign('UPDATED', max(array_merge([$item['publish_time']], array_column($purposes, 'publish_time'))));
+
+    return $tpl->fetch('consent_page.tpl');
 }

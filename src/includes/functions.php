@@ -3414,10 +3414,13 @@ function nv_site_mods($lang = '')
             if (defined('NV_OPENID_ALLOWED')) {
                 $user_ops[] = 'oauth';
             }
+            // Trang công khai, xem được dù đã đăng nhập hay chưa
             $user_ops[] = 'datadeletion';
+            $user_ops[] = 'terms';
+            $user_ops[] = 'privacy';
             $func_us = $site_mods['users']['funcs'];
             foreach ($func_us as $func => $row) {
-                if (!in_array($func, $user_ops, true)) {
+                if (!in_array($row['func_name'], $user_ops, true)) {
                     unset($site_mods['users']['funcs'][$func]);
                 }
             }

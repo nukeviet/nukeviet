@@ -115,6 +115,24 @@ while ($row = $sth->fetch()) {
 }
 $sth->closeCursor();
 
+// Các văn bản và mục đích xin đồng ý đã phát hành
+$consent_items = nv_users_consent_published();
+
+// Nội dung văn bản hoặc mục đích hiển thị trong popup
+if ($nv_Request->isset_request('get_consent', 'post')) {
+    $code = $nv_Request->get_title('code', 'post', '');
+    $contents = '';
+    if ($code == 'privacy' and isset($consent_items['privacy'])) {
+        // Chính sách bảo mật kèm danh sách mục đích như trang công khai
+        $contents = user_consent_page($consent_items['privacy'], array_diff_key($consent_items, ['terms' => 0, 'privacy' => 0]), [], true);
+    } elseif (isset($consent_items[$code])) {
+        $contents = $consent_items[$code]['content'];
+    }
+    include NV_ROOTDIR . '/includes/header.php';
+    echo $contents;
+    include NV_ROOTDIR . '/includes/footer.php';
+}
+
 // Captcha
 $array_gfx_chk = !empty($global_config['captcha_area']) ? explode(',', $global_config['captcha_area']) : [];
 $gfx_chk = (!empty($array_gfx_chk) and in_array('r', $array_gfx_chk, true)) ? 1 : 0;
@@ -234,6 +252,7 @@ if (!empty($checkss)) {
     $array_register['question'] = $nv_Request->get_title('question', 'post', '');
     $array_register['answer'] = $nv_Request->get_title('answer', 'post', '', 255);
     $array_register['agreecheck'] = $nv_Request->get_int('agreecheck', 'post', 0);
+    $array_register['consent'] = $nv_Request->get_typed_array('consent', 'post', 'title', []);
     $array_register['gender'] = $nv_Request->get_title('gender', 'post', '');
     $array_register['birthday'] = $nv_Request->get_title('birthday', 'post', '');
     $array_register['sig'] = $nv_Request->get_title('sig', 'post', '');
@@ -301,11 +320,11 @@ if (!empty($checkss)) {
         ]);
     }
 
-    if (empty($array_register['agreecheck']) and !defined('ACCESS_ADDUS')) {
+    if (empty($array_register['agreecheck']) and !defined('ACCESS_ADDUS') and (isset($consent_items['terms']) or isset($consent_items['privacy']))) {
         reg_result([
             'status' => 'error',
             'input' => 'agreecheck',
-            'mess' => $nv_Lang->getGlobal('agreecheck_empty')
+            'mess' => $nv_Lang->getModule('agreecheck_empty')
         ]);
     }
 
@@ -319,6 +338,22 @@ if (!empty($checkss)) {
         nv_jsonOutput($check);
     }
 
+    // Hai văn bản và các mục đích bắt buộc luôn được ghi nhận, mục đích không bắt buộc chỉ ghi khi người dùng chọn
+    // Trưởng nhóm tạo tài khoản thì không ghi nhận đồng ý thay người dùng
+    $consent_info = [];
+    if (!defined('ACCESS_ADDUS')) {
+        $consent_info = [
+            'versions' => [],
+            'time' => NV_CURRENTTIME,
+            'ip' => NV_CLIENT_IP
+        ];
+        foreach ($consent_items as $code => $item) {
+            if ($code == 'terms' or $code == 'privacy' or !empty($item['is_required']) or in_array($code, $array_register['consent'], true)) {
+                $consent_info['versions'][] = (int) $item['version_id'];
+            }
+        }
+    }
+
     $password = $crypt->hash_password($array_register['password'], $global_config['hashprefix']);
     $checknum = nv_genpass(10);
     $checknum = md5($checknum);
@@ -329,9 +364,9 @@ if (!empty($checkss)) {
     if (!defined('ACCESS_ADDUS') and ($global_config['allowuserreg'] == 2 or $global_config['allowuserreg'] == 3)) {
         // Kích hoạt qua email hoặc nguời quản trị kích hoạt
         $sth = $db->prepare("INSERT INTO " . NV_MOD_TABLE . "_reg (
-            username, md5username, password, email, first_name, last_name, gender, birthday, sig, regdate, question, answer, checknum, users_info, idsite
+            username, md5username, password, email, first_name, last_name, gender, birthday, sig, regdate, question, answer, checknum, users_info, consent_info, idsite
         ) VALUES (
-            :username, :md5username, :password, :email, :first_name, :last_name, :gender, :birthday, :sig, :regdate, :question, :answer, :checknum, :users_info, :idsite
+            :username, :md5username, :password, :email, :first_name, :last_name, :gender, :birthday, :sig, :regdate, :question, :answer, :checknum, :users_info, :consent_info, :idsite
         )");
 
         $sth->bindValue(':username', $array_register['username'], PDO::PARAM_STR);
@@ -348,6 +383,7 @@ if (!empty($checkss)) {
         $sth->bindValue(':answer', $array_register['answer'], PDO::PARAM_STR);
         $sth->bindValue(':checknum', $checknum, PDO::PARAM_STR);
         $sth->bindValue(':users_info', json_encode($query_field, NV_JSON_ENCODE), PDO::PARAM_STR);
+        $sth->bindValue(':consent_info', json_encode($consent_info, NV_JSON_ENCODE), PDO::PARAM_STR);
         $sth->bindValue(':idsite', $global_config['idsite'], PDO::PARAM_INT);
         $sth->execute();
         $userid = $db->lastInsertId();
@@ -458,6 +494,7 @@ if (!empty($checkss)) {
         } else {
             $query_field['userid'] = $userid;
             userInfoTabDb($query_field);
+            nv_users_consent_save($userid, $consent_info);
 
             if (defined('ACCESS_ADDUS')) {
                 $stmt = $db->prepare("INSERT INTO " . NV_MOD_TABLE . "_groups_users (
@@ -534,13 +571,7 @@ if (!empty($checkss)) {
     }
 }
 
-if ($nv_Request->isset_request('get_usage_terms', 'post')) {
-    include NV_ROOTDIR . '/includes/header.php';
-    echo $global_users_config['siteterms_' . NV_LANG_DATA];
-    include NV_ROOTDIR . '/includes/footer.php';
-}
-
-$contents = user_register($gfx_chk, $array_register['checkss'], $data_questions, $array_field_config, $custom_fields, $group_id);
+$contents = user_register($gfx_chk, $array_register['checkss'], $data_questions, $array_field_config, $custom_fields, $group_id, $consent_items);
 
 $canonicalUrl = getCanonicalUrl($page_url);
 

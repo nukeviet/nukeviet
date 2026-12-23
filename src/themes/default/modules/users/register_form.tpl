@@ -222,16 +222,30 @@
             {/if}
 
             {* Đồng ý điều khoản *}
-            {if $SHOW_AGREECHECK}
+            {if $SHOW_AGREECHECK and (not empty($CONSENT_DOCS) or not empty($CONSENT_OPTIONAL))}
             <div class="col-12">
                 <hr class="mt-2">
+                {if not empty($CONSENT_DOCS)}
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="agreecheck" value="1" id="reg_agreecheck" data-valid data-error-type="feedback" data-min="1" data-max="1" data-error-mess="{$LANG->getModule('agreecheck_empty')}">
                     <label class="form-check-label" for="reg_agreecheck">
-                        {$LANG->getModule('accept2')} <a href="#" data-toggle="usageTermsShow" data-title="{$LANG->getModule('usage_terms')}">{$LANG->getModule('usage_terms')}</a> <span class="text-danger">*</span>
+                        {$LANG->getModule('accept2')}
+                        {foreach from=$CONSENT_DOCS item=doc name=docs}
+                        <a href="{$doc.link}" data-toggle="usageTermsShow" data-code="{$doc.code}" data-title="{$doc.title}">{$doc.title}</a>{if not $smarty.foreach.docs.last} {$LANG->getModule('consent_and')}{/if}
+                        {/foreach}
+                        <span class="text-danger">*</span>
                     </label>
                     <div class="invalid-feedback"></div>
                 </div>
+                {/if}
+                {foreach from=$CONSENT_OPTIONAL item=purpose}
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="consent[]" value="{$purpose.code}" id="reg_consent_{$purpose.code}">
+                    <label class="form-check-label" for="reg_consent_{$purpose.code}">
+                        {$purpose.title}. <a href="{$purpose.link}" data-toggle="usageTermsShow" data-code="{$purpose.code}" data-title="{$purpose.title}">{$LANG->getModule('consent_detail')}</a>
+                    </label>
+                </div>
+                {/foreach}
             </div>
             {/if}
         </div>

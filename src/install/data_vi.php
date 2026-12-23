@@ -38,8 +38,6 @@ $install_lang['modules']['menu'] = 'Menu Site';
 $install_lang['modules']['menu_for_acp'] = '';
 $install_lang['modules']['comment'] = 'Bình luận';
 $install_lang['modules']['comment_for_acp'] = 'Quản lý bình luận';
-$install_lang['modules']['siteterms'] = 'Điều khoản sử dụng';
-$install_lang['modules']['siteterms_for_acp'] = '';
 $install_lang['modules']['feeds'] = 'RSS-feeds';
 $install_lang['modules']['Page'] = 'Page';
 $install_lang['modules']['Page_for_acp'] = '';
@@ -63,6 +61,8 @@ $install_lang['modfuncs']['users']['main'] = 'Trang chủ tài khoản';
 $install_lang['modfuncs']['users']['avatar'] = 'Đổi ảnh đại diện';
 $install_lang['modfuncs']['users']['security-privacy'] = 'Bảo mật và Quyền riêng tư';
 $install_lang['modfuncs']['users']['verify-password'] = 'Xác minh mật khẩu';
+$install_lang['modfuncs']['users']['terms'] = 'Điều khoản sử dụng';
+$install_lang['modfuncs']['users']['privacy'] = 'Chính sách bảo mật';
 
 $install_lang['modfuncs']['statistics'] = [];
 $install_lang['modfuncs']['statistics']['allreferers'] = 'Theo đường dẫn đến site';

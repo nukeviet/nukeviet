@@ -446,6 +446,7 @@ if ($nv_Request->isset_request('userid', 'get')) {
                 'mess' => 'DB-error2'
             ]);
         }
+        nv_users_consent_save($user_id, (string) $userdata['consent_info']);
 
         if (!empty($userdata['users_info'])) {
             foreach ($userdata['users_info'] as $key => $value) {

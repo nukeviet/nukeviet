@@ -770,22 +770,26 @@ $(function() {
             userRegDatepicker($(this).closest('.input-group').find('[data-provide="datepicker"]'));
         });
 
-        // Hiển thị điều khoản sử dụng trong modal
+        // Hiển thị nội dung văn bản hoặc mục đích xin đồng ý trong modal
         $(form).on('click', '[data-toggle="usageTermsShow"]', function(e) {
             e.preventDefault();
             const title = $(this).data('title');
+            const action = $(form).attr('action');
             $.ajax({
                 type: 'POST',
                 cache: true,
-                url: nv_base_siteurl + 'index.php?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=users&' + nv_fc_variable + '=register&nocache=' + new Date().getTime(),
-                data: 'get_usage_terms=1',
+                url: action + (action.indexOf('?') > -1 ? '&' : '?') + 'nocache=' + new Date().getTime(),
+                data: {
+                    get_consent: 1,
+                    code: $(this).data('code')
+                },
                 dataType: 'html',
                 success: function(html) {
                     let modalEl = document.getElementById('sitemodalTerm');
                     if (!modalEl) {
                         const wrap = document.createElement('div');
                         wrap.innerHTML = `<div id="sitemodalTerm" class="modal fade" tabindex="-1">
-                            <div class="modal-dialog modal-dialog-scrollable">
+                            <div class="modal-dialog modal-dialog-scrollable modal-lg">
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title"></h5>

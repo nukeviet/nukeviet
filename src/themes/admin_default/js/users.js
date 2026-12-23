@@ -346,6 +346,103 @@ $(function () {
         });
     }
 
+    // Trang Điều khoản và mục đích đồng ý
+    if (nv_func_name == 'consent') {
+        const consentUrl = script_name + '?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&' + nv_fc_variable + '=consent&nocache=' + new Date().getTime();
+        const consentPost = (data, onError) => {
+            $.ajax({
+                type: 'POST',
+                url: consentUrl,
+                data: data,
+                dataType: 'json',
+                success: function(res) {
+                    if (res.status === 'success') {
+                        if (res.refresh) {
+                            window.location.reload();
+                        }
+                    } else if (typeof onError === 'function') {
+                        onError();
+                    }
+                    if (res.mess) {
+                        nukeviet.toast(res.mess, res.status === 'success' ? 'success' : 'error');
+                    }
+                },
+                error: function(xhr, text, err) {
+                    if (typeof onError === 'function') {
+                        onError();
+                    }
+                    nukeviet.toast(text, 'error');
+                    console.log(xhr, text, err);
+                }
+            });
+        };
+
+        // Đổi thứ tự mục đích
+        $('[data-toggle="consentWeight"]').on('change', function() {
+            const select = $(this);
+            select.prop('disabled', true);
+            consentPost({
+                changeweight: 1,
+                id: select.data('id'),
+                new_weight: select.val(),
+                checkss: select.data('checkss')
+            }, () => select.prop('disabled', false));
+        });
+
+        // Xóa mục đích
+        $('[data-toggle="consentDelete"]').on('click', function() {
+            const btn = $(this);
+            const icon = $('i', btn);
+            nukeviet.confirm(nv_is_del_confirm[0], () => {
+                if (icon.is('.fa-spinner')) {
+                    return;
+                }
+                icon.removeClass(icon.data('icon')).addClass('fa-spinner fa-spin-pulse');
+                consentPost({
+                    delete: 1,
+                    id: btn.data('id'),
+                    checkss: btn.data('checkss')
+                }, () => icon.removeClass('fa-spinner fa-spin-pulse').addClass(icon.data('icon')));
+            });
+        });
+
+        // Xem lịch sử phiên bản
+        $('[data-toggle="consentHistory"]').on('click', function() {
+            const btn = $(this);
+            const icon = $('i', btn);
+            if (icon.is('.fa-spinner')) {
+                return;
+            }
+            icon.removeClass(icon.data('icon')).addClass('fa-spinner fa-spin-pulse');
+            $.ajax({
+                type: 'POST',
+                url: consentUrl,
+                data: {
+                    history: 1,
+                    id: btn.data('id'),
+                    checkss: btn.data('checkss')
+                },
+                dataType: 'json',
+                success: function(res) {
+                    icon.removeClass('fa-spinner fa-spin-pulse').addClass(icon.data('icon'));
+                    if (res.status !== 'success') {
+                        nukeviet.toast(res.mess, 'error');
+                        return;
+                    }
+                    const modal = $('#consent-history-modal');
+                    $('.modal-title', modal).html(res.title);
+                    $('.modal-body', modal).html(res.html);
+                    bootstrap.Modal.getOrCreateInstance(modal[0]).show();
+                },
+                error: function(xhr, text, err) {
+                    icon.removeClass('fa-spinner fa-spin-pulse').addClass(icon.data('icon'));
+                    nukeviet.toast(text, 'error');
+                    console.log(xhr, text, err);
+                }
+            });
+        });
+    }
+
     // Trang câu hỏi bảo mật
     if (nv_func_name == 'question') {
         // Thêm câu hỏi mới

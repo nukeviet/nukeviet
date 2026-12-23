@@ -38,8 +38,6 @@ $install_lang['modules']['menu'] = 'Navigation Bar';
 $install_lang['modules']['menu_for_acp'] = '';
 $install_lang['modules']['comment'] = 'Comment';
 $install_lang['modules']['comment_for_acp'] = '';
-$install_lang['modules']['siteterms'] = 'Terms & Conditions';
-$install_lang['modules']['siteterms_for_acp'] = '';
 $install_lang['modules']['feeds'] = 'RSS-feeds';
 $install_lang['modules']['Page'] = 'Page';
 $install_lang['modules']['Page_for_acp'] = '';
@@ -63,6 +61,8 @@ $install_lang['modfuncs']['users']['main'] = 'Account homepage';
 $install_lang['modfuncs']['users']['avatar'] = 'Change avatar';
 $install_lang['modfuncs']['users']['security-privacy'] = 'Security and Privacy';
 $install_lang['modfuncs']['users']['verify-password'] = 'Verify Password';
+$install_lang['modfuncs']['users']['terms'] = 'Terms of Use';
+$install_lang['modfuncs']['users']['privacy'] = 'Privacy Policy';
 
 $install_lang['modfuncs']['statistics'] = [];
 $install_lang['modfuncs']['statistics']['allreferers'] = 'By referrers';

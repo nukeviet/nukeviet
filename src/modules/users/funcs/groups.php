@@ -233,6 +233,7 @@ if ($nv_Request->isset_request('gid, getuserid', 'post, get')) {
             }
 
             if (userInfoTabDb($query_field)) {
+                nv_users_consent_save($userid, (string) $row['consent_info']);
                 $stmt = $db->prepare('DELETE FROM ' . NV_MOD_TABLE . '_reg WHERE userid = :userid');
                 $stmt->bindValue(':userid', $row['userid'], PDO::PARAM_INT);
                 $stmt->execute();

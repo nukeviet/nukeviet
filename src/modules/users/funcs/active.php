@@ -127,6 +127,7 @@ if (!empty($row['checknum']) and hash_equals((string) $row['checknum'], $checknu
                 }
 
                 if (userInfoTabDb($query_field)) {
+                    nv_users_consent_save($userid, (string) $row['consent_info']);
                     if (!empty($global_users_config['active_group_newusers'])) {
                         nv_groups_add_user(7, $row['userid'], 1, $module_data);
                     } else {
