@@ -85,8 +85,10 @@ if (in_array($lang, $array_lang_module_setup, true) and $num_module_exists > 1) 
         $sql_drop_module[] = 'DELETE FROM ' . $db_config['prefix'] . '_' . $module_data . "_question WHERE lang='" . $lang . "'";
         $sql_drop_module[] = 'DELETE FROM ' . $db_config['prefix'] . '_' . $module_data . "_groups_detail WHERE lang='" . $lang . "'";
 
-        // Chỉ xóa nội dung đang dùng, giữ lại các phiên bản đã phát hành và nhật ký đồng ý
-        $sql_drop_module[] = 'DELETE FROM ' . $db_config['prefix'] . '_' . $module_data . "_consent WHERE lang='" . $lang . "'";
+        // Chỉ xóa cột bản dịch đang soạn, giữ lại cột bản dịch đã phát hành và nhật ký đồng ý
+        if (isset($db->columns_array($db_config['prefix'] . '_' . $module_data . '_consent')[$lang . '_title'])) {
+            $sql_drop_module[] = 'ALTER TABLE ' . $db_config['prefix'] . '_' . $module_data . '_consent DROP ' . $lang . '_title, DROP ' . $lang . '_content';
+        }
     }
 } elseif ($op != 'setup' and $module_data != 'users') {
     // Xóa hết bảng dữ liệu nếu không phải module users
@@ -382,10 +384,7 @@ $sql_create_module[] = 'CREATE TABLE IF NOT EXISTS ' . $db_config['prefix'] . '_
 
 $sql_create_module[] = 'CREATE TABLE IF NOT EXISTS ' . $db_config['prefix'] . '_' . $module_data . "_consent (
     id smallint(5) unsigned NOT NULL AUTO_INCREMENT,
-    lang char(2) NOT NULL DEFAULT '',
     code varchar(50) NOT NULL DEFAULT '' COMMENT 'terms, privacy là hai văn bản; mã khác là mục đích xử lý dữ liệu',
-    title varchar(250) NOT NULL DEFAULT '',
-    content mediumtext NOT NULL COMMENT 'Nội dung đang soạn, chỉ áp dụng khi phát hành',
     is_required tinyint(1) unsigned NOT NULL DEFAULT '0' COMMENT 'Mục đích bắt buộc nằm trong ô đồng ý chung',
     weight smallint(5) unsigned NOT NULL DEFAULT '0',
     status tinyint(1) unsigned NOT NULL DEFAULT '1' COMMENT '0: ẩn, 1: hiển thị',
@@ -393,29 +392,29 @@ $sql_create_module[] = 'CREATE TABLE IF NOT EXISTS ' . $db_config['prefix'] . '_
     add_time int(11) unsigned NOT NULL DEFAULT '0',
     edit_time int(11) unsigned NOT NULL DEFAULT '0',
     PRIMARY KEY (id),
-    UNIQUE KEY code (lang, code)
-) ENGINE=InnoDB COMMENT 'Điều khoản sử dụng, Chính sách bảo mật và các mục đích xử lý dữ liệu'";
+    UNIQUE KEY code (code)
+) ENGINE=InnoDB COMMENT 'Các mục xin đồng ý'";
 
 $sql_create_module[] = 'CREATE TABLE IF NOT EXISTS ' . $db_config['prefix'] . '_' . $module_data . "_consent_version (
     id int(11) unsigned NOT NULL AUTO_INCREMENT,
     consent_id smallint(5) unsigned NOT NULL DEFAULT '0',
-    lang char(2) NOT NULL DEFAULT '',
     code varchar(50) NOT NULL DEFAULT '',
     version smallint(5) unsigned NOT NULL DEFAULT '0' COMMENT 'Số thứ tự phiên bản trong từng mục',
-    title varchar(250) NOT NULL DEFAULT '',
-    content mediumtext NOT NULL,
+    version_name varchar(30) NOT NULL DEFAULT '' COMMENT 'Tên phiên bản do admin nhập, ví dụ v1.0',
     is_required tinyint(1) unsigned NOT NULL DEFAULT '0',
     publish_time int(11) unsigned NOT NULL DEFAULT '0',
     admin_id mediumint(8) unsigned NOT NULL DEFAULT '0',
     PRIMARY KEY (id),
     UNIQUE KEY consent_version (consent_id, version),
-    KEY code (lang, code)
-) ENGINE=InnoDB COMMENT 'Ảnh chụp nội dung mỗi lần phát hành, không sửa không xóa'";
+    UNIQUE KEY version_name (consent_id, version_name),
+    KEY code (code)
+) ENGINE=InnoDB COMMENT 'Phiên bản đã phát hành của các mục xin đồng ý'";
 
 $sql_create_module[] = 'CREATE TABLE IF NOT EXISTS ' . $db_config['prefix'] . '_' . $module_data . "_consent_log (
     id int(11) unsigned NOT NULL AUTO_INCREMENT,
     userid mediumint(8) unsigned NOT NULL DEFAULT '0',
     version_id int(11) unsigned NOT NULL DEFAULT '0',
+    lang char(2) NOT NULL DEFAULT '' COMMENT 'Ngôn ngữ của bản dịch người dùng đã đọc',
     action tinyint(1) unsigned NOT NULL DEFAULT '1' COMMENT '1: đồng ý, 0: rút lại',
     source varchar(50) NOT NULL DEFAULT '' COMMENT 'Nơi ghi nhận, ví dụ register',
     ip varchar(45) NOT NULL DEFAULT '',
@@ -424,6 +423,35 @@ $sql_create_module[] = 'CREATE TABLE IF NOT EXISTS ' . $db_config['prefix'] . '_
     KEY userid (userid),
     KEY version_id (version_id)
 ) ENGINE=InnoDB COMMENT 'Nhật ký đồng ý của người dùng'";
+
+/*
+ * Cặp cột tiêu đề, nội dung theo ngôn ngữ $lang của các mục đồng ý và các phiên bản đã phát hành
+ * Ngôn ngữ mới chép nội dung từ cột tiếng Anh nếu có, không thì từ ngôn ngữ hiện tại. Cài lại module ở ngôn ngữ đã có cột thì giữ nguyên
+ * Bảng phiên bản giữ cột khi gỡ ngôn ngữ, cài lại ngôn ngữ đó chỉ chép vào các phiên bản còn trống bản dịch
+ */
+try {
+    $_consent_columns = $db->columns_array($db_config['prefix'] . '_' . $module_data . '_consent');
+} catch (Throwable $e) {
+    $_consent_columns = [];
+}
+try {
+    $_version_columns = $db->columns_array($db_config['prefix'] . '_' . $module_data . '_consent_version');
+} catch (Throwable $e) {
+    $_version_columns = [];
+}
+$_source_lang = isset($_consent_columns['en_title']) ? 'en' : (isset($_consent_columns[NV_LANG_DATA . '_title']) ? NV_LANG_DATA : substr((string) current(preg_grep('/^[a-z]{2}_title$/', array_keys($_consent_columns))), 0, 2));
+if (!isset($_consent_columns[$lang . '_title'])) {
+    $sql_create_module[] = 'ALTER TABLE ' . $db_config['prefix'] . '_' . $module_data . '_consent ADD ' . $lang . "_title varchar(250) NOT NULL DEFAULT '', ADD " . $lang . '_content mediumtext NULL DEFAULT NULL';
+    if ($_source_lang != '' and $_source_lang != $lang) {
+        $sql_create_module[] = 'UPDATE ' . $db_config['prefix'] . '_' . $module_data . '_consent SET ' . $lang . '_title = ' . $_source_lang . '_title, ' . $lang . '_content = ' . $_source_lang . '_content';
+    }
+    if (!isset($_version_columns[$lang . '_title'])) {
+        $sql_create_module[] = 'ALTER TABLE ' . $db_config['prefix'] . '_' . $module_data . '_consent_version ADD ' . $lang . "_title varchar(250) NOT NULL DEFAULT '', ADD " . $lang . '_content mediumtext NULL DEFAULT NULL';
+    }
+    if ($_source_lang != '' and $_source_lang != $lang and isset($_version_columns[$_source_lang . '_title'])) {
+        $sql_create_module[] = 'UPDATE ' . $db_config['prefix'] . '_' . $module_data . '_consent_version SET ' . $lang . '_title = ' . $_source_lang . '_title, ' . $lang . '_content = ' . $_source_lang . '_content WHERE ' . $lang . "_title = ''";
+    }
+}
 
 $sql_create_module[] = 'INSERT IGNORE INTO ' . $db_config['prefix'] . '_' . $module_data . "_config (config, content, edit_time) VALUES
 ('access_admin', 'a:8:{s:15:\"access_viewlist\";a:3:{i:1;b:1;i:2;b:1;i:3;b:1;}s:12:\"access_addus\";a:3:{i:1;b:1;i:2;b:1;i:3;b:1;}s:14:\"access_waiting\";a:3:{i:1;b:1;i:2;b:1;i:3;b:1;}s:17:\"access_editcensor\";a:3:{i:1;b:1;i:2;b:1;i:3;b:1;}s:13:\"access_editus\";a:3:{i:1;b:1;i:2;b:1;i:3;b:1;}s:12:\"access_delus\";a:3:{i:1;b:1;i:2;b:1;i:3;b:1;}s:13:\"access_passus\";a:3:{i:1;b:1;i:2;b:1;i:3;b:1;}s:13:\"access_groups\";a:3:{i:1;b:1;i:2;b:1;i:3;b:1;}}', " . NV_CURRENTTIME . "),

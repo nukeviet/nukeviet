@@ -15,21 +15,20 @@ if (!defined('NV_IS_FILE_ADMIN')) {
 
 /*
  * Quản lý Điều khoản sử dụng, Chính sách bảo mật và các mục đích xử lý dữ liệu
- * - Lưu chỉ cập nhật bản nháp, phát hành mới chụp nội dung thành phiên bản dùng cho trang công khai, form đăng ký và nhật ký đồng ý
- * - Phiên bản đã phát hành không sửa, không xóa
+ * - Mỗi mục và mỗi phiên bản dùng chung cho cả site, tiêu đề và nội dung là bản dịch ở cột {lang}_title, {lang}_content của từng ngôn ngữ đã cài
+ * - Lưu: ghi nội dung vào mục, mục đã phát hành thì sửa luôn tiêu đề, nội dung của phiên bản đang áp dụng (sửa lỗi nhỏ, người dùng không phải đồng ý lại)
+ * - Lưu và phát hành phiên bản mới: dùng khi chính sách thay đổi, chụp bản dịch của mọi ngôn ngữ và cờ bắt buộc thành phiên bản mới, người dùng phải đồng ý lại
+ * - Phiên bản đã phát hành không xóa
  */
 $page_title = $nv_Lang->getModule('consent');
 $base_url = NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op;
 
-// Mục đang thao tác ở ngôn ngữ hiện tại, dùng chung cho đổi thứ tự, xóa, lịch sử, sửa
+// Mục đang thao tác, dùng chung cho đổi thứ tự, xóa, lịch sử, sửa
 $id = $nv_Request->get_absint('id', 'get,post', 0);
 $row = [];
 if ($id > 0) {
-    $stmt = $db->prepare('SELECT * FROM ' . NV_MOD_TABLE . '_consent WHERE id = :id AND lang = :lang');
-    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-    $stmt->bindValue(':lang', NV_LANG_DATA, PDO::PARAM_STR);
-    $stmt->execute();
-    $row = $stmt->fetch() ?: [];
+    $row = $db->query('SELECT * FROM ' . NV_MOD_TABLE . '_consent WHERE id = ' . $id)->fetch() ?: [];
+    !empty($row) && $row['title'] = ($row[NV_LANG_DATA . '_title'] ?? '') ?: $row['code'];
 }
 
 // Thay đổi thứ tự mục đích, văn bản terms, privacy không tham gia
@@ -48,10 +47,7 @@ if ($nv_Request->isset_request('changeweight', 'post')) {
         ]);
     }
 
-    $stmt = $db->prepare('SELECT id FROM ' . NV_MOD_TABLE . "_consent WHERE lang = :lang AND id != " . (int) $row['id'] . " AND code NOT IN ('terms', 'privacy') ORDER BY weight ASC");
-    $stmt->bindValue(':lang', NV_LANG_DATA, PDO::PARAM_STR);
-    $stmt->execute();
-    $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    $ids = $db->query('SELECT id FROM ' . NV_MOD_TABLE . '_consent WHERE id != ' . (int) $row['id'] . " AND code NOT IN ('terms', 'privacy') ORDER BY weight ASC")->fetchAll(PDO::FETCH_COLUMN);
     array_splice($ids, max(0, $nv_Request->get_absint('new_weight', 'post', 0) - 1), 0, [$row['id']]);
 
     $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . '_consent SET weight = :weight WHERE id = :id');
@@ -89,10 +85,7 @@ if ($nv_Request->isset_request('delete', 'post')) {
     $db->query('DELETE FROM ' . NV_MOD_TABLE . '_consent WHERE id = ' . (int) $row['id']);
 
     // Đánh lại thứ tự các mục đích còn lại
-    $stmt = $db->prepare('SELECT id FROM ' . NV_MOD_TABLE . "_consent WHERE lang = :lang AND code NOT IN ('terms', 'privacy') ORDER BY weight ASC");
-    $stmt->bindValue(':lang', NV_LANG_DATA, PDO::PARAM_STR);
-    $stmt->execute();
-    $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    $ids = $db->query('SELECT id FROM ' . NV_MOD_TABLE . "_consent WHERE code NOT IN ('terms', 'privacy') ORDER BY weight ASC")->fetchAll(PDO::FETCH_COLUMN);
 
     $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . '_consent SET weight = :weight WHERE id = :id');
     foreach ($ids as $weight => $_id) {
@@ -110,7 +103,7 @@ if ($nv_Request->isset_request('delete', 'post')) {
     ]);
 }
 
-// Lịch sử các phiên bản đã phát hành
+// Lịch sử các phiên bản đã phát hành, nội dung theo bản dịch của ngôn ngữ đang xem
 if ($nv_Request->isset_request('history', 'post')) {
     if (!csrf_check($nv_Request->get_string('checkss', 'post'), $csrf_key)) {
         nv_jsonOutput([
@@ -126,7 +119,7 @@ if ($nv_Request->isset_request('history', 'post')) {
         ]);
     }
 
-    $versions = $db->query('SELECT v.id, v.version, v.title, v.content, v.is_required, v.publish_time, u.username,
+    $versions = $db->query('SELECT v.id, v.version_name, v.' . NV_LANG_DATA . '_title title, v.' . NV_LANG_DATA . '_content content, v.is_required, v.publish_time, u.username,
         (SELECT COUNT(*) FROM ' . NV_MOD_TABLE . '_consent_log l WHERE l.version_id = v.id AND l.action = 1) agree_total
     FROM ' . NV_MOD_TABLE . '_consent_version v
     LEFT JOIN ' . NV_MOD_TABLE . ' u ON u.userid = v.admin_id
@@ -159,7 +152,6 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
             'id' => 0,
             'code' => '',
             'title' => '',
-            'content' => '',
             'is_required' => 0,
             'status' => 1,
             'version_id' => 0
@@ -177,10 +169,9 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
 
         $publish = $nv_Request->get_int('publish', 'post', 0) == 1;
         $data = [
-            'title' => $nv_Request->get_title('title', 'post', '', 250),
-            'content' => nv_editor_nl2br($nv_Request->get_editor('content', '', NV_ALLOWED_HTML_TAGS)),
             'is_required' => $is_document ? 1 : (int) $nv_Request->get_bool('is_required', 'post', false),
-            'status' => $is_document ? 1 : (int) $nv_Request->get_bool('status', 'post', false)
+            'status' => $is_document ? 1 : (int) $nv_Request->get_bool('status', 'post', false),
+            'columns' => []
         ];
 
         if (empty($row['id'])) {
@@ -192,8 +183,7 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
                     'mess' => $nv_Lang->getModule('consent_error_code')
                 ]);
             }
-            $stmt = $db->prepare('SELECT COUNT(*) FROM ' . NV_MOD_TABLE . '_consent WHERE lang = :lang AND code = :code');
-            $stmt->bindValue(':lang', NV_LANG_DATA, PDO::PARAM_STR);
+            $stmt = $db->prepare('SELECT COUNT(*) FROM ' . NV_MOD_TABLE . '_consent WHERE code = :code');
             $stmt->bindValue(':code', $row['code'], PDO::PARAM_STR);
             $stmt->execute();
             if ($stmt->fetchColumn()) {
@@ -204,35 +194,58 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
                 ]);
             }
         }
-        if (empty($data['title'])) {
-            nv_jsonOutput([
-                'status' => 'error',
-                'input' => 'title',
-                'mess' => $nv_Lang->getGlobal('empty_data_error')
-            ]);
+
+        // Bản dịch phải đủ ở mọi ngôn ngữ đã cài, thiếu thì mở tab của ngôn ngữ đó. Khóa là tên cột {lang}_title, {lang}_content
+        foreach ($global_config['setup_langs'] as $lang) {
+            $data['columns'][$lang . '_title'] = $nv_Request->get_title('title_' . $lang, 'post', '', 250);
+            $data['columns'][$lang . '_content'] = nv_editor_nl2br($nv_Request->get_editor('content_' . $lang, '', NV_ALLOWED_HTML_TAGS));
+            if (empty($data['columns'][$lang . '_title'])) {
+                nv_jsonOutput([
+                    'status' => 'error',
+                    'tab' => 'consent-tab-' . $lang,
+                    'input' => 'title_' . $lang,
+                    'mess' => $nv_Lang->getGlobal('empty_data_error')
+                ]);
+            }
+            if (empty($data['columns'][$lang . '_content'])) {
+                nv_jsonOutput([
+                    'status' => 'error',
+                    'tab' => 'consent-tab-' . $lang,
+                    'input' => 'content_' . $lang,
+                    'mess' => $nv_Lang->getModule('consent_error_content')
+                ]);
+            }
         }
-        if (empty($data['content'])) {
-            nv_jsonOutput([
-                'status' => 'error',
-                'input' => 'content',
-                'mess' => $nv_Lang->getModule('consent_error_content')
-            ]);
+
+        // Tên phiên bản: phát hành phiên bản mới thì không được trùng các phiên bản trước, Lưu ở mục đã phát hành thì đổi tên phiên bản đang áp dụng
+        $data['version_name'] = $nv_Request->get_title('version_name', 'post', '', 30);
+        if ($publish or !empty($row['version_id'])) {
+            if ($data['version_name'] === '') {
+                nv_jsonOutput([
+                    'status' => 'error',
+                    'input' => 'version_name',
+                    'mess' => $nv_Lang->getModule('consent_error_version_name')
+                ]);
+            }
+            $stmt = $db->prepare('SELECT COUNT(*) FROM ' . NV_MOD_TABLE . '_consent_version WHERE consent_id = ' . (int) $row['id'] . ' AND version_name = :version_name' . ($publish ? '' : ' AND id != ' . (int) $row['version_id']));
+            $stmt->bindValue(':version_name', $data['version_name'], PDO::PARAM_STR);
+            $stmt->execute();
+            if ($stmt->fetchColumn()) {
+                nv_jsonOutput([
+                    'status' => 'error',
+                    'input' => 'version_name',
+                    'mess' => $nv_Lang->getModule('consent_error_version_name_exists')
+                ]);
+            }
         }
 
         if (empty($row['id'])) {
-            $weight = (int) $db->query('SELECT MAX(weight) FROM ' . NV_MOD_TABLE . '_consent WHERE lang = ' . $db->quote(NV_LANG_DATA) . " AND code NOT IN ('terms', 'privacy')")->fetchColumn();
+            $weight = (int) $db->query('SELECT MAX(weight) FROM ' . NV_MOD_TABLE . "_consent WHERE code NOT IN ('terms', 'privacy')")->fetchColumn();
             $row['id'] = $db->insert_id('INSERT INTO ' . NV_MOD_TABLE . '_consent (
-                lang, code, title, content, is_required, weight, status, version_id, add_time, edit_time
+                code, is_required, weight, status, version_id, add_time, edit_time, ' . implode(', ', array_keys($data['columns'])) . '
             ) VALUES (
-                :lang, :code, :title, :content, :is_required, ' . ($weight + 1) . ', :status, 0, ' . NV_CURRENTTIME . ', ' . NV_CURRENTTIME . '
-            )', 'id', [
-                'lang' => NV_LANG_DATA,
-                'code' => $row['code'],
-                'title' => $data['title'],
-                'content' => $data['content'],
-                'is_required' => $data['is_required'],
-                'status' => $data['status']
-            ]);
+                :code, ' . $data['is_required'] . ', ' . ($weight + 1) . ', ' . $data['status'] . ', 0, ' . NV_CURRENTTIME . ', ' . NV_CURRENTTIME . ', :' . implode(', :', array_keys($data['columns'])) . '
+            )', 'id', array_merge(['code' => $row['code']], $data['columns']));
             if (empty($row['id'])) {
                 nv_jsonOutput([
                     'status' => 'error',
@@ -241,27 +254,36 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
             }
         } else {
             $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . '_consent SET
-                title = :title, content = :content, is_required = :is_required, status = :status, edit_time = ' . NV_CURRENTTIME . '
+                is_required = ' . $data['is_required'] . ', status = ' . $data['status'] . ', edit_time = ' . NV_CURRENTTIME . ',
+                ' . implode(', ', array_map(fn($column) => $column . ' = :' . $column, array_keys($data['columns']))) . '
             WHERE id = ' . (int) $row['id']);
-            $stmt->bindValue(':title', $data['title'], PDO::PARAM_STR);
-            $stmt->bindValue(':content', $data['content'], PDO::PARAM_STR);
-            $stmt->bindValue(':is_required', $data['is_required'], PDO::PARAM_INT);
-            $stmt->bindValue(':status', $data['status'], PDO::PARAM_INT);
+            foreach ($data['columns'] as $column => $value) {
+                $stmt->bindValue(':' . $column, $value, PDO::PARAM_STR);
+            }
             $stmt->execute();
         }
 
+        // Lưu: sửa thẳng tên phiên bản và bản dịch của phiên bản đang áp dụng, giữ cờ bắt buộc
+        if (!$publish and !empty($row['version_id'])) {
+            $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . '_consent_version SET
+                version_name = :version_name, ' . implode(', ', array_map(fn($column) => $column . ' = :' . $column, array_keys($data['columns']))) . '
+            WHERE id = ' . (int) $row['version_id']);
+            $stmt->bindValue(':version_name', $data['version_name'], PDO::PARAM_STR);
+            foreach ($data['columns'] as $column => $value) {
+                $stmt->bindValue(':' . $column, $value, PDO::PARAM_STR);
+            }
+            $stmt->execute();
+        }
+
+        // Phát hành phiên bản mới cho cả site, chụp lại cột bản dịch của mọi ngôn ngữ và cờ bắt buộc
         if ($publish) {
             $version = (int) $db->query('SELECT MAX(version) FROM ' . NV_MOD_TABLE . '_consent_version WHERE consent_id = ' . (int) $row['id'])->fetchColumn() + 1;
             $version_id = $db->insert_id('INSERT INTO ' . NV_MOD_TABLE . '_consent_version (
-                consent_id, lang, code, version, title, content, is_required, publish_time, admin_id
-            ) VALUES (
-                ' . (int) $row['id'] . ', :lang, :code, ' . $version . ', :title, :content, :is_required, ' . NV_CURRENTTIME . ', ' . (int) $admin_info['userid'] . '
-            )', 'id', [
-                'lang' => NV_LANG_DATA,
-                'code' => $row['code'],
-                'title' => $data['title'],
-                'content' => $data['content'],
-                'is_required' => $data['is_required']
+                consent_id, code, version, version_name, is_required, publish_time, admin_id, ' . implode(', ', array_keys($data['columns'])) . '
+            ) SELECT
+                id, code, ' . $version . ', :version_name, is_required, ' . NV_CURRENTTIME . ', ' . (int) $admin_info['userid'] . ', ' . implode(', ', array_keys($data['columns'])) . '
+            FROM ' . NV_MOD_TABLE . '_consent WHERE id = ' . (int) $row['id'], 'id', [
+                'version_name' => $data['version_name']
             ]);
             if (empty($version_id)) {
                 nv_jsonOutput([
@@ -270,7 +292,7 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
                 ]);
             }
             $db->query('UPDATE ' . NV_MOD_TABLE . '_consent SET version_id = ' . (int) $version_id . ' WHERE id = ' . (int) $row['id']);
-            nv_insert_logs(NV_LANG_DATA, $module_name, $nv_Lang->getModule('consent_publish'), $row['code'] . ' v' . $version, $admin_info['userid']);
+            nv_insert_logs(NV_LANG_DATA, $module_name, $nv_Lang->getModule('consent_publish'), $row['code'] . ' ' . $data['version_name'], $admin_info['userid']);
         } else {
             nv_insert_logs(NV_LANG_DATA, $module_name, $nv_Lang->getModule('consent'), $row['code'], $admin_info['userid']);
         }
@@ -283,21 +305,26 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
         ]);
     }
 
-    // Bản đã phát hành để so với bản nháp
+    // Phiên bản đang áp dụng
     $published = [];
     if (!empty($row['version_id'])) {
-        $published = $db->query('SELECT version, title, content, is_required, publish_time FROM ' . NV_MOD_TABLE . '_consent_version WHERE id = ' . (int) $row['version_id'])->fetch() ?: [];
+        $published = $db->query('SELECT version_name, is_required, publish_time FROM ' . NV_MOD_TABLE . '_consent_version WHERE id = ' . (int) $row['version_id'])->fetch() ?: [];
     }
-    $row['changed'] = (!empty($published) and ($published['title'] != $row['title'] or $published['content'] != $row['content'] or $published['is_required'] != $row['is_required']));
 
     if (defined('NV_EDITOR')) {
         require_once NV_ROOTDIR . '/' . NV_EDITORSDIR . '/' . NV_EDITOR . '/nv.php';
     }
-    $content = htmlspecialchars(nv_editor_br2nl($row['content']));
-    if (defined('NV_EDITOR') and nv_function_exists('nv_aleditor')) {
-        $editor = nv_aleditor('content', '100%', '400px', $content);
-    } else {
-        $editor = '<textarea class="form-control" name="content" id="content" rows="15">' . $content . '</textarea>';
+
+    // Mỗi ngôn ngữ đã cài một tab gồm tiêu đề và nội dung, ngôn ngữ đang xem mở trước
+    $form_langs = [];
+    foreach ($global_config['setup_langs'] as $lang) {
+        $content = htmlspecialchars(nv_editor_br2nl($row[$lang . '_content'] ?? ''));
+        $form_langs[] = [
+            'key' => $lang,
+            'name' => $language_array[$lang]['name'] ?? $lang,
+            'title' => $row[$lang . '_title'] ?? '',
+            'editor' => (defined('NV_EDITOR') and nv_function_exists('nv_aleditor')) ? nv_aleditor('content_' . $lang, '100%', '400px', $content) : '<textarea class="form-control" name="content_' . $lang . '" id="content_' . $lang . '" rows="15">' . $content . '</textarea>'
+        ];
     }
 
     $page_title = empty($row['id']) ? $nv_Lang->getModule('consent_add') : $row['title'];
@@ -310,9 +337,9 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
     $tpl->assign('BASE_URL', $base_url);
     $tpl->assign('CHECKSS', csrf_create($csrf_key));
     $tpl->assign('ROW', $row);
+    $tpl->assign('FORM_LANGS', $form_langs);
     $tpl->assign('IS_DOCUMENT', $is_document);
     $tpl->assign('PUBLISHED', $published);
-    $tpl->assign('EDITOR', $editor);
     $tpl->assign('PUBLIC_LINK', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . ($is_document ? $module_info['alias'][$row['code']] : $module_info['alias']['privacy'] . '#purpose-' . $row['code']));
 
     $contents = $tpl->fetch('consent_form.tpl');
@@ -322,13 +349,11 @@ if ($id > 0 or $nv_Request->isset_request('add', 'get,post')) {
     include NV_ROOTDIR . '/includes/footer.php';
 }
 
-// Danh sách
-$stmt = $db->prepare('SELECT c.*, v.version, v.title v_title, v.content v_content, v.is_required v_is_required, v.publish_time
+// Danh sách kèm phiên bản đang áp dụng, tiêu đề theo cột bản dịch của ngôn ngữ đang xem
+$result = $db->query('SELECT c.*, v.version_name, v.is_required v_is_required, v.publish_time
     FROM ' . NV_MOD_TABLE . '_consent c
     LEFT JOIN ' . NV_MOD_TABLE . '_consent_version v ON v.id = c.version_id
-    WHERE c.lang = :lang ORDER BY c.weight ASC');
-$stmt->bindValue(':lang', NV_LANG_DATA, PDO::PARAM_STR);
-$stmt->execute();
+    ORDER BY c.weight ASC');
 
 // Hai văn bản luôn đứng đầu theo thứ tự terms, privacy
 $documents = [
@@ -336,9 +361,11 @@ $documents = [
     'privacy' => []
 ];
 $purposes = [];
-while ($row = $stmt->fetch()) {
-    $row['changed'] = (!empty($row['version_id']) and ($row['v_title'] != $row['title'] or $row['v_content'] != $row['content'] or $row['v_is_required'] != $row['is_required']));
-    unset($row['content'], $row['v_content']);
+while ($row = $result->fetch()) {
+    $row['title'] = ($row[NV_LANG_DATA . '_title'] ?? '') ?: $row['code'];
+
+    // Cờ bắt buộc đang áp dụng là của phiên bản hiện hành, đổi cờ chỉ có hiệu lực khi phát hành phiên bản mới
+    !empty($row['version_id']) && $row['is_required'] = $row['v_is_required'];
 
     // Liên kết xem ngoài site, chỉ có khi đã phát hành và đang hiển thị
     $row['link'] = '';

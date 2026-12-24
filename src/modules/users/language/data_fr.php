@@ -16,7 +16,10 @@ if (!defined('NV_ADMIN')) {
 /*
  * Dữ liệu mặc định (tiếng Pháp): Điều khoản sử dụng, Chính sách bảo mật và các mục đích xử lý dữ liệu
  * Bộ cài, admin khi cài module có dữ liệu mẫu hoặc khi thêm ngôn ngữ dữ liệu sẽ nạp file này sau khi đã tạo bảng
- * - Mỗi phần tử được phát hành thành phiên bản 1
+ * - Chạy sau action_mysql.php, lúc này bảng đã có cột {lang}_title, {lang}_content của ngôn ngữ $lang
+ * - Site chưa có mục nào: tạo các mục, ghi nội dung trong file vào cột của ngôn ngữ $lang và phát hành phiên bản 1
+ * - Site đã có mục (cài thêm ngôn ngữ): action_mysql.php đã chép bản dịch tiếng Anh, không có thì ngôn ngữ hiện tại.
+ *   Nếu file đúng ngôn ngữ $lang thì ghi nội dung trong file đè lên bản chép đó ở các mục mặc định, mục đã sửa thì giữ nguyên
  * - code: terms, privacy là hai văn bản; mã khác là mục đích xử lý dữ liệu
  * - is_required: mục đích bắt buộc nằm trong ô đồng ý chung, mục đích không bắt buộc có ô riêng
  * - Biến có sẵn: $db, $db_config, $lang, $module_data
@@ -41,33 +44,49 @@ $consent_data[] = [
     'content' => '<p>Les données que vous fournissez lors de l’inscription et de l’utilisation de votre compte servent à :</p><ul><li>Créer et gérer votre compte, fournir l’assistance et le service client.</li><li>Effectuer les paiements et envoyer les notifications liées aux transactions.</li><li>Traiter les réclamations et résoudre les incidents.</li><li>Prévenir les actes risqués, interdits ou illégaux et faire respecter les conditions d’utilisation.</li><li>Mesurer et améliorer les services, le contenu et la présentation du site.</li></ul>'
 ];
 
-$sth = $db->prepare('INSERT IGNORE INTO ' . $db_config['prefix'] . '_' . $module_data . '_consent (
-    lang, code, title, content, is_required, weight, status, version_id, add_time, edit_time
-) VALUES (
-    :lang, :code, :title, :content, :is_required, :weight, 1, 0, ' . NV_CURRENTTIME . ', ' . NV_CURRENTTIME . '
-)');
-foreach ($consent_data as $consent_weight => $consent_item) {
-    $sth->bindValue(':lang', $lang, PDO::PARAM_STR);
-    $sth->bindValue(':code', $consent_item['code'], PDO::PARAM_STR);
-    $sth->bindValue(':title', $consent_item['title'], PDO::PARAM_STR);
-    $sth->bindValue(':content', $consent_item['content'], PDO::PARAM_STR);
-    $sth->bindValue(':is_required', $consent_item['is_required'], PDO::PARAM_INT);
-    $sth->bindValue(':weight', $consent_weight + 1, PDO::PARAM_INT);
-    $sth->execute();
+// Site chưa có mục nào thì tạo các mục mặc định và phát hành phiên bản 1 cho cả site
+if (!$db->query('SELECT COUNT(*) FROM ' . $db_config['prefix'] . '_' . $module_data . '_consent')->fetchColumn()) {
+    $consent_weight = 0;
+    foreach ($consent_data as $consent_item) {
+        $consent_is_doc = ($consent_item['code'] == 'terms' or $consent_item['code'] == 'privacy');
+        $consent_id = $db->insert_id('INSERT INTO ' . $db_config['prefix'] . '_' . $module_data . '_consent (
+            code, is_required, weight, status, version_id, add_time, edit_time, ' . $lang . '_title, ' . $lang . '_content
+        ) VALUES (
+            :code, ' . (int) $consent_item['is_required'] . ', ' . ($consent_is_doc ? 0 : ++$consent_weight) . ', 1, 0, ' . NV_CURRENTTIME . ', ' . NV_CURRENTTIME . ', :title, :content
+        )', 'id', [
+            'code' => $consent_item['code'],
+            'title' => $consent_item['title'],
+            'content' => $consent_item['content']
+        ]);
+        $consent_version_id = $db->insert_id('INSERT INTO ' . $db_config['prefix'] . '_' . $module_data . '_consent_version (
+            consent_id, code, version, version_name, is_required, publish_time, admin_id, ' . $lang . '_title, ' . $lang . '_content
+        ) SELECT
+            id, code, 1, \'v1.0\', is_required, ' . NV_CURRENTTIME . ', 0, ' . $lang . '_title, ' . $lang . '_content
+        FROM ' . $db_config['prefix'] . '_' . $module_data . '_consent WHERE id = ' . (int) $consent_id, 'id');
+        $db->query('UPDATE ' . $db_config['prefix'] . '_' . $module_data . '_consent SET version_id = ' . (int) $consent_version_id . ' WHERE id = ' . (int) $consent_id);
+    }
+} elseif (basename(__FILE__) == 'data_' . $lang . '.php') {
+    // Ngôn ngữ nguồn action_mysql.php đã chép sang, cách chọn giống action_mysql.php
+    $consent_columns = $db->columns_array($db_config['prefix'] . '_' . $module_data . '_consent');
+    unset($consent_columns[$lang . '_title']);
+    $consent_source = isset($consent_columns['en_title']) ? 'en' : (isset($consent_columns[NV_LANG_DATA . '_title']) ? NV_LANG_DATA : substr((string) current(preg_grep('/^[a-z]{2}_title$/', array_keys($consent_columns))), 0, 2));
+
+    // Chỉ ghi đè bản nháp và phiên bản đang áp dụng còn giống hệt bản chép từ ngôn ngữ nguồn
+    if ($consent_source != '') {
+        $sth_consent = $db->prepare('UPDATE ' . $db_config['prefix'] . '_' . $module_data . '_consent SET
+            ' . $lang . '_title = :title, ' . $lang . '_content = :content
+        WHERE code = :code AND ' . $lang . '_title = ' . $consent_source . '_title AND ' . $lang . '_content = ' . $consent_source . '_content');
+        $sth_version = $db->prepare('UPDATE ' . $db_config['prefix'] . '_' . $module_data . '_consent_version v
+            INNER JOIN ' . $db_config['prefix'] . '_' . $module_data . '_consent c ON c.version_id = v.id
+        SET v.' . $lang . '_title = :title, v.' . $lang . '_content = :content
+        WHERE c.code = :code AND v.' . $lang . '_title = v.' . $consent_source . '_title AND v.' . $lang . '_content = v.' . $consent_source . '_content');
+        foreach ($consent_data as $consent_item) {
+            foreach ([$sth_consent, $sth_version] as $sth) {
+                $sth->bindValue(':title', $consent_item['title'], PDO::PARAM_STR);
+                $sth->bindValue(':content', $consent_item['content'], PDO::PARAM_STR);
+                $sth->bindValue(':code', $consent_item['code'], PDO::PARAM_STR);
+                $sth->execute();
+            }
+        }
+    }
 }
-
-// Phát hành phiên bản 1 cho các mục mặc định chưa có phiên bản, không đụng tới mục admin tự thêm
-$sth = $db->prepare('INSERT INTO ' . $db_config['prefix'] . '_' . $module_data . '_consent_version (
-    consent_id, lang, code, version, title, content, is_required, publish_time, admin_id
-) SELECT id, lang, code, 1, title, content, is_required, ' . NV_CURRENTTIME . ", 0
-FROM " . $db_config['prefix'] . '_' . $module_data . "_consent
-WHERE lang = :lang AND version_id = 0 AND code IN ('terms', 'privacy', 'service')");
-$sth->bindValue(':lang', $lang, PDO::PARAM_STR);
-$sth->execute();
-
-$sth = $db->prepare('UPDATE ' . $db_config['prefix'] . '_' . $module_data . '_consent c
-INNER JOIN ' . $db_config['prefix'] . '_' . $module_data . "_consent_version v ON v.consent_id = c.id AND v.version = 1
-SET c.version_id = v.id
-WHERE c.lang = :lang AND c.version_id = 0 AND c.code IN ('terms', 'privacy', 'service')");
-$sth->bindValue(':lang', $lang, PDO::PARAM_STR);
-$sth->execute();

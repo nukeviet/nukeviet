@@ -759,30 +759,33 @@ function nv_users_field_choice($choice_config, $default)
 }
 
 /**
- * Lấy bản đã phát hành của các mục đồng ý ở ngôn ngữ hiện tại
- * Gồm hai văn bản terms, privacy và các mục đích đang hiển thị, sắp theo thứ tự
+ * Lấy bản đã phát hành của các mục đồng ý, tiêu đề và nội dung lấy ở cột {lang}_title, {lang}_content của ngôn ngữ hiện tại
+ * Phiên bản dùng chung mọi ngôn ngữ nên version_id giống nhau ở mọi ngôn ngữ
+ * Gồm hai văn bản terms, privacy đứng đầu, sau đó các mục đích đang hiển thị theo thứ tự admin sắp
+ * Weight của mục đích đánh số riêng, trùng với weight của hai văn bản nên phải xếp văn bản lên trước
  *
  * @return array Mảng theo code, mỗi phần tử gồm version_id, version, title, content, is_required, publish_time
  */
 function nv_users_consent_published()
 {
-    global $db, $nv_Cache, $module_name;
+    global $nv_Cache, $module_name;
 
-    return $nv_Cache->db('SELECT c.code, c.weight, v.id version_id, v.version, v.title, v.content, v.is_required, v.publish_time
+    return $nv_Cache->db('SELECT c.code, c.weight, v.id version_id, v.version, v.' . NV_LANG_DATA . '_title title, v.' . NV_LANG_DATA . '_content content, v.is_required, v.publish_time
         FROM ' . NV_MOD_TABLE . '_consent c
-        INNER JOIN ' . NV_MOD_TABLE . '_consent_version v ON v.id = c.version_id
-        WHERE c.lang = ' . $db->quote(NV_LANG_DATA) . ' AND c.status = 1
-        ORDER BY c.weight ASC', 'code', $module_name);
+        INNER JOIN ' . NV_MOD_TABLE . "_consent_version v ON v.id = c.version_id
+        WHERE c.status = 1
+        ORDER BY CASE c.code WHEN 'terms' THEN 0 WHEN 'privacy' THEN 1 ELSE 2 END ASC, c.weight ASC", 'code', $module_name);
 }
 
 /**
  * Ghi nhật ký đồng ý của tài khoản
  *
  * @param int          $userid
- * @param array|string $consent Mảng gồm versions, time, ip hoặc chuỗi JSON lưu ở bảng _reg
+ * @param array|string $consent Mảng gồm versions, lang, time, ip hoặc chuỗi JSON lưu ở bảng _reg. Thiếu lang thì lấy ngôn ngữ hiện tại
  * @param string       $source  Nơi ghi nhận
+ * @param int          $action  1: đồng ý, 0: rút lại
  */
-function nv_users_consent_save($userid, $consent, $source = 'register')
+function nv_users_consent_save($userid, $consent, $source = 'register', $action = 1)
 {
     global $db;
 
@@ -794,12 +797,13 @@ function nv_users_consent_save($userid, $consent, $source = 'register')
     }
 
     $sth = $db->prepare('INSERT INTO ' . NV_MOD_TABLE . '_consent_log (
-        userid, version_id, action, source, ip, add_time
+        userid, version_id, lang, action, source, ip, add_time
     ) VALUES (
-        ' . (int) $userid . ', :version_id, 1, :source, :ip, :add_time
+        ' . (int) $userid . ', :version_id, :lang, ' . ($action ? 1 : 0) . ', :source, :ip, :add_time
     )');
     foreach ($consent['versions'] as $version_id) {
         $sth->bindValue(':version_id', (int) $version_id, PDO::PARAM_INT);
+        $sth->bindValue(':lang', (string) ($consent['lang'] ?? NV_LANG_DATA), PDO::PARAM_STR);
         $sth->bindValue(':source', $source, PDO::PARAM_STR);
         $sth->bindValue(':ip', (string) ($consent['ip'] ?? ''), PDO::PARAM_STR);
         $sth->bindValue(':add_time', (int) ($consent['time'] ?? NV_CURRENTTIME), PDO::PARAM_INT);

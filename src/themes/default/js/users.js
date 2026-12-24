@@ -1344,6 +1344,39 @@ $(function() {
         });
     });
 
+    // Đồng ý hoặc rút lại một mục đích không bắt buộc, lỗi thì trả công tắc về trạng thái cũ
+    $(document).off('change.users', '[data-toggle="usersConsentToggle"]').on('change.users', '[data-toggle="usersConsentToggle"]', function() {
+        const input = $(this);
+        const page = input.closest('[data-area="usersSecurityPrivacy"]');
+        const checked = input.is(':checked');
+
+        input.prop('disabled', true);
+        $.ajax({
+            url: privacyUrl(),
+            type: 'POST',
+            data: {
+                checkss: page.data('checkss'),
+                consent_code: input.data('code'),
+                consent_action: checked ? 1 : 0
+            },
+            dataType: 'json',
+            cache: false,
+            success: function(res) {
+                input.prop('disabled', false);
+                if (res.status != 'ok') {
+                    input.prop('checked', !checked);
+                    return nukeviet.toast(res.mess, 'error');
+                }
+                nukeviet.toast(res.mess, 'success');
+            },
+            error: function(xhr, text, err) {
+                input.prop('disabled', false).prop('checked', !checked);
+                nukeviet.toast(err || text, 'error');
+                console.log(xhr, text, err);
+            }
+        });
+    });
+
     // Xóa tài khoản: tích xác nhận đã đọc kỹ mới cho phép gửi yêu cầu
     $(document).off('change.users', '[data-toggle="usersDelConfirm"]').on('change.users', '[data-toggle="usersDelConfirm"]', function() {
         const page = $(this).closest('[data-area="usersDataDeletion"]');

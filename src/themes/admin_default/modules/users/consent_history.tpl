@@ -7,7 +7,7 @@
         <h2 class="accordion-header">
             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#consent-history-{$version.id}" aria-expanded="false" aria-controls="consent-history-{$version.id}">
                 <span class="d-flex flex-wrap align-items-center gap-2 w-100 me-2">
-                    <span class="fw-medium">{$LANG->getModule('consent_version')} {$version.version}</span>
+                    <span class="fw-medium">{$LANG->getModule('consent_version')} {$version.version_name}</span>
                     {if $version.id eq $ROW.version_id}
                     <span class="badge text-bg-success">{$LANG->getModule('consent_current')}</span>
                     {/if}

@@ -1396,9 +1396,10 @@ function user_data_deletion(array $data): string
  *
  * @param array $array
  * @param array $array_logins
+ * @param array $array_consents Các văn bản, mục đích đã phát hành, mỗi phần tử gồm code, title, link, required, agreed
  * @return string
  */
-function user_security_privacy(array $array, array $array_logins): string
+function user_security_privacy(array $array, array $array_logins, array $array_consents): string
 {
     global $checkss, $limit, $module_name, $nv_Lang;
 
@@ -1420,6 +1421,7 @@ function user_security_privacy(array $array, array $array_logins): string
     $tpl->assign('NEXT_OFFSET', $array_logins[$limit - 1]['id'] ?? 0);
     $tpl->assign('HAS_MORE', count($array_logins) > ($limit - 1));
     $tpl->assign('HAS_LOGOUT_ALL', count($array_logins) > 1);
+    $tpl->assign('CONSENTS', $array_consents);
 
     return $tpl->fetch('security_privacy.tpl');
 }

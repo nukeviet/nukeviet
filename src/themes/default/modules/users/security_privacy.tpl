@@ -36,6 +36,35 @@
             </div>
             {/if}
             {/if}
+            {if not empty($CONSENTS)}
+            <hr class="my-4">
+            <h2 class="h5 mb-3">{$LANG->getModule('consent_my')}</h2>
+            <p class="mb-3">{$LANG->getModule('consent_my_explain')}.</p>
+            <ul class="list-group mb-3">
+                {foreach from=$CONSENTS item=consent}
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                    <div>
+                        <a href="{$consent.link}" target="_blank">{$consent.title}</a>
+                        <div class="small text-muted">{if $consent.required}{$LANG->getModule('consent_required')}{else}{$LANG->getModule('consent_optional')}{/if}</div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        {if $consent.required}
+                        {if $consent.agreed}
+                        <span class="badge text-bg-success">{$LANG->getModule('consent_agreed')}</span>
+                        {else}
+                        <span class="badge text-bg-warning">{$LANG->getModule('consent_notagreed')}</span>
+                        {/if}
+                        {else}
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" data-toggle="usersConsentToggle" data-code="{$consent.code}" aria-label="{$consent.title}"{if $consent.agreed} checked{/if}>
+                        </div>
+                        {/if}
+                    </div>
+                </li>
+                {/foreach}
+            </ul>
+            <div class="small text-muted">{$LANG->getModule('consent_withdraw_required', $DATA.link_delete)}.</div>
+            {/if}
             <hr class="my-4">
             <div class="text-center">
                 <a class="link-danger small" href="{$DATA.link_delete}">{$LANG->getModule('secacts_delaccount')}</a>

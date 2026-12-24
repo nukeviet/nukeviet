@@ -85,7 +85,10 @@
                         </select>
                     </div>
                     <div class="col-6 col-lg-4 col-xl-auto flex-xl-fill">
-                        <label for="f_consent" class="form-label text-truncate">{$LANG->getModule('consent_filter')}</label>
+                        <label for="f_consent" class="form-label text-truncate">
+                            {$LANG->getModule('consent_filter')}
+                            <i class="fa-solid fa-circle-info text-secondary ms-1" data-bs-toggle="tooltip" data-bs-title="{$LANG->getModule('consent_filter_note')}" data-bs-trigger="hover"></i>
+                        </label>
                         <select class="form-select" name="consent" id="f_consent">
                             {foreach from=$CONSENT_OPTIONS item=cs}
                             <option value="{$cs.val}"{if $cs.selected} selected{/if}>{$cs.name}</option>

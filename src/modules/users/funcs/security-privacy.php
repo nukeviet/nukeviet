@@ -92,6 +92,50 @@ if (($array['loadmorelogins'] or $array['dellogin'] or $array['delloginall']) an
         'mess' => $nv_Lang->getGlobal('error_checkss')
     ]);
 }
+
+// Các văn bản, mục đích đã phát hành và thao tác mới nhất của tài khoản với phiên bản hiện hành
+$consent_items = nv_users_consent_published();
+$consent_actions = [];
+if (!empty($consent_items)) {
+    $result = $db->query('SELECT version_id, action FROM ' . NV_MOD_TABLE . '_consent_log WHERE userid = ' . $user_info['userid'] . ' AND version_id IN (' . implode(',', array_map('intval', array_column($consent_items, 'version_id'))) . ') ORDER BY id DESC');
+    while ($row = $result->fetch()) {
+        isset($consent_actions[$row['version_id']]) || $consent_actions[$row['version_id']] = (int) $row['action'];
+    }
+}
+
+// Đồng ý hoặc rút lại một mục đích không bắt buộc
+if ($nv_Request->isset_request('consent_code', 'post')) {
+    if (!csrf_check($array['checkss'], $csrf_key)) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'mess' => $nv_Lang->getGlobal('error_checkss')
+        ]);
+    }
+
+    $code = $nv_Request->get_title('consent_code', 'post', '');
+    if (!isset($consent_items[$code]) or $code == 'terms' or $code == 'privacy' or !empty($consent_items[$code]['is_required'])) {
+        nv_jsonOutput([
+            'status' => 'error',
+            'mess' => $nv_Lang->getGlobal('error_submit')
+        ]);
+    }
+
+    // Trạng thái không đổi thì không ghi thêm nhật ký
+    $action = (int) $nv_Request->get_bool('consent_action', 'post', false);
+    if (($consent_actions[$consent_items[$code]['version_id']] ?? 0) !== $action) {
+        nv_users_consent_save($user_info['userid'], [
+            'versions' => [$consent_items[$code]['version_id']],
+            'time' => NV_CURRENTTIME,
+            'ip' => NV_CLIENT_IP
+        ], 'security_privacy', $action);
+    }
+
+    nv_jsonOutput([
+        'status' => 'ok',
+        'mess' => $nv_Lang->getModule($action ? 'consent_agree_ok' : 'consent_withdraw_ok')
+    ]);
+}
+
 // Kiểm tra xác nhận mật khẩu
 if (($array['dellogin'] or $array['delloginall']) and !$confirm_pwd) {
     $pending_action = [
@@ -204,7 +248,20 @@ while ($row = $result->fetch()) {
 
 $array['link_delete'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=datadeletion';
 
-$contents = user_security_privacy($array, $array_logins);
+// Danh sách đồng ý: văn bản và mục đích bắt buộc chỉ xem trạng thái, mục đích không bắt buộc được bật tắt
+$array_consents = [];
+foreach ($consent_items as $code => $item) {
+    $is_doc = ($code == 'terms' or $code == 'privacy');
+    $array_consents[] = [
+        'code' => $code,
+        'title' => $item['title'],
+        'link' => NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . ($is_doc ? $module_info['alias'][$code] : $module_info['alias']['privacy'] . '#purpose-' . $code),
+        'required' => ($is_doc or !empty($item['is_required'])),
+        'agreed' => !empty($consent_actions[$item['version_id']])
+    ];
+}
+
+$contents = user_security_privacy($array, $array_logins, $array_consents);
 
 if ($array['loadmorelogins']) {
     nv_jsonOutput([

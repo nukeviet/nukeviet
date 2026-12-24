@@ -333,6 +333,7 @@ if (!empty($checkss)) {
     // Hai văn bản và các mục đích bắt buộc luôn được ghi nhận, mục đích không bắt buộc chỉ ghi khi người dùng chọn
     $consent_info = [
         'versions' => [],
+        'lang' => NV_LANG_DATA,
         'time' => NV_CURRENTTIME,
         'ip' => NV_CLIENT_IP
     ];

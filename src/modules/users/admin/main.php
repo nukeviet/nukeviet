@@ -42,11 +42,17 @@ if ($nv_Request->isset_request('consentlog', 'post')) {
         ]);
     }
 
-    $logs = $db->query('SELECT l.version_id, l.action, l.source, l.ip, l.add_time, v.version, v.title, c.version_id current_id
+    // Tiêu đề lấy ở cột bản dịch của ngôn ngữ người dùng đã đọc, cột đó không còn thì lấy ngôn ngữ đang xem
+    $logs = $db->query('SELECT v.*, l.version_id, l.lang, l.action, l.source, l.ip, l.add_time, c.version_id current_id
     FROM ' . NV_MOD_TABLE . '_consent_log l
     LEFT JOIN ' . NV_MOD_TABLE . '_consent_version v ON v.id = l.version_id
     LEFT JOIN ' . NV_MOD_TABLE . '_consent c ON c.id = v.consent_id
     WHERE l.userid = ' . (int) $row['userid'] . ' ORDER BY l.add_time DESC, l.id DESC')->fetchAll();
+    foreach ($logs as &$log) {
+        $log['title'] = ($log[$log['lang'] . '_title'] ?? '') ?: ($log[NV_LANG_DATA . '_title'] ?? '');
+        $log['lang_name'] = $language_array[$log['lang']]['name'] ?? $log['lang'];
+    }
+    unset($log);
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_module_tpl_dir('consent_log.tpl'));
