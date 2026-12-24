@@ -224,8 +224,9 @@ function nv_site_theme($contents, $full = true)
     }
     $tpl->assign('HTML_JS', $html_js);
 
-    // Thông báo thu thập cookie lần đầu
+    // Thông báo thu thập cookie lần đầu, link tới Chính sách bảo mật của module users theo alias của func
     $tpl->assign('COOKIE_NOTICE', ($global_config['cookie_notice_popup'] and !isset($_COOKIE[$global_config['cookie_prefix'] . '_cn'])));
+    $tpl->assign('COOKIE_NOTICE_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=users&amp;' . NV_OP_VARIABLE . '=' . ($site_mods['users']['alias']['privacy'] ?? 'privacy'));
 
     // Breadcrumbs
     $breadcrumbs = [];

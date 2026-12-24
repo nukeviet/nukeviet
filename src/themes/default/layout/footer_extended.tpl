@@ -8,7 +8,7 @@
 {if $COOKIE_NOTICE}
 <div class="cookie-notice">
     <button type="button" class="btn-close" aria-label="{$LANG->getGlobal('close')}" data-toggle="cookie_notice_hide"></button>
-    {$LANG->getGlobal('cookie_notice', "{$smarty.const.NV_BASE_SITEURL}index.php?{$smarty.const.NV_LANG_VARIABLE}={$smarty.const.NV_LANG_DATA}&amp;{$smarty.const.NV_NAME_VARIABLE}=siteterms&amp;{$smarty.const.NV_OP_VARIABLE}=privacy{$GCONFIG.rewrite_exturl}")}
+    {$LANG->getGlobal('cookie_notice', $COOKIE_NOTICE_URL)}
 </div>
 {/if}
 <footer class="site-footer">

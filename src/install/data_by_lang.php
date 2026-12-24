@@ -494,7 +494,7 @@ $copyright['copyright_by'] = '';
 $copyright['copyright_url'] = '';
 $copyright['design_by'] = 'VINADES.,JSC';
 $copyright['design_url'] = 'https://vinades.vn/';
-$copyright['siteterms_url'] = NV_BASE_SITEURL . 'index.php?language=' . $lang_data . '&amp;nv=siteterms';
+$copyright['siteterms_url'] = NV_BASE_SITEURL . 'index.php?language=' . $lang_data . '&amp;nv=users&amp;op=terms';
 $copyright = serialize($copyright);
 
 /**
