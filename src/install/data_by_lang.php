@@ -157,12 +157,6 @@ $installMods['users'] = [
             'in_submenu' => 1,
             'theme_default' => 'ssbar-content'
         ],
-        'groups' => [
-            'func_custom_name' => $install_lang['modfuncs']['users']['groups'],
-            'show_func' => 1,
-            'in_submenu' => 1,
-            'theme_default' => 'ssbar-content'
-        ],
         'avatar' => [
             'func_custom_name' => $install_lang['modfuncs']['users']['avatar'],
             'show_func' => 1,

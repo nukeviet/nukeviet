@@ -222,7 +222,7 @@
             {/if}
 
             {* Đồng ý điều khoản *}
-            {if $SHOW_AGREECHECK and (not empty($CONSENT_DOCS) or not empty($CONSENT_OPTIONAL))}
+            {if not empty($CONSENT_DOCS) or not empty($CONSENT_OPTIONAL)}
             <div class="col-12">
                 <hr class="mt-2">
                 {if not empty($CONSENT_DOCS)}

@@ -21,11 +21,10 @@ if (!defined('NV_IS_MOD_USER')) {
  * @param array  $data_questions
  * @param array  $array_field_config
  * @param array  $custom_fields
- * @param int    $group_id
  * @param array  $consent_items Các văn bản và mục đích xin đồng ý đã phát hành
  * @return string
  */
-function user_register($gfx_chk, $checkss, $data_questions, $array_field_config, $custom_fields, $group_id, $consent_items)
+function user_register($gfx_chk, $checkss, $data_questions, $array_field_config, $custom_fields, $consent_items)
 {
     global $module_info, $global_config, $nv_Lang, $module_name, $module_captcha, $op, $nv_redirect, $global_array_genders, $global_users_config;
 
@@ -40,16 +39,7 @@ function user_register($gfx_chk, $checkss, $data_questions, $array_field_config,
     $tpl->assign('CHECKSS', $checkss);
     $tpl->assign('NV_REDIRECT', $nv_redirect);
 
-    // Action
-    $user_register = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=register';
-    if ($group_id != 0) {
-        $user_register .= '/' . $group_id;
-    }
-    $tpl->assign('USER_REGISTER', $user_register);
-
-    // Hiển thị điều khoản khi đăng ký thông thường, không phải trưởng nhóm tạo tài khoản
-    $show_agreecheck = $group_id == 0 || (defined('NV_IS_USER') && !defined('ACCESS_ADDUS'));
-    $tpl->assign('SHOW_AGREECHECK', $show_agreecheck);
+    $tpl->assign('USER_REGISTER', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=register');
 
     // Ô đồng ý bắt buộc dẫn tới hai văn bản, mỗi mục đích không bắt buộc có ô riêng
     $consent_docs = $consent_optional = [];
@@ -536,7 +526,7 @@ function user_lostactivelink($data, $question)
  */
 function user_info($data, $array_field_config, $custom_fields, $types, $data_questions, $data_openid, $groups, $pass_empty)
 {
-    global $module_info, $global_config, $nv_Lang, $module_name, $op, $global_array_genders, $is_custom_field, $user_info, $global_users_config, $group_lists, $group_id, $language_array, $client_info;
+    global $module_info, $global_config, $nv_Lang, $module_name, $op, $global_array_genders, $is_custom_field, $user_info, $global_users_config, $language_array, $client_info;
 
     $tpl = new \NukeViet\Template\NVSmarty();
     $tpl->setTemplateDir(get_module_tpl_dir('info.tpl'));
@@ -548,25 +538,7 @@ function user_info($data, $array_field_config, $custom_fields, $types, $data_que
     $tpl->assign('PASS_EMPTY', $pass_empty);
     $tpl->assign('TEMPLATE_JS', get_tpl_dir([$global_config['module_theme'], $global_config['site_theme']], NV_DEFAULT_SITE_THEME, 'js/users.passkey.js'));
 
-    // Trưởng nhóm có quyền đổi mật khẩu thành viên thì không cần mật khẩu cũ
-    $tpl->assign('SHOW_OLD_PASS', !$pass_empty and !defined('ACCESS_PASSUS'));
-
-    // Form action, trưởng nhóm sửa thông tin thành viên thì kèm nhóm và thành viên
-    $editinfo_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=editinfo';
-    if (defined('ACCESS_EDITUS')) {
-        $editinfo_url .= '/' . $data['group_id'] . '/' . $data['userid'];
-    }
-    $tpl->assign('EDITINFO_FORM', $editinfo_url);
-
-    // Liên kết quay lại trang quản lý nhóm khi trưởng nhóm sửa thông tin thành viên
-    $group_manage = [];
-    if (defined('ACCESS_EDITUS')) {
-        $group_manage = [
-            'link' => NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=groups/' . $group_id,
-            'title' => $nv_Lang->getModule('return_group_manage', $group_lists[$group_id]['title'])
-        ];
-    }
-    $tpl->assign('GROUP_MANAGE', $group_manage);
+    $tpl->assign('EDITINFO_FORM', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=editinfo');
 
     $tpl->assign('CHANGEPASS_INFO', ((int) $user_info['pass_reset_request'] == 2 and $data['type'] != 'password') ? $nv_Lang->getModule('pass_reset2_info', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=editinfo/password') : '');
     $tpl->assign('CHANGEEMAIL_INFO', ((int) $user_info['email_reset_request'] == 2 and $data['type'] != 'email') ? $nv_Lang->getModule('email_reset2_info', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=editinfo/email') : '');
@@ -756,7 +728,6 @@ function user_info($data, $array_field_config, $custom_fields, $types, $data_que
             $group['status_mess'] = $nv_Lang->getModule('group_status_' . $group['status']);
             $group['group_type_mess'] = $nv_Lang->getModule('group_type_' . $group['group_type']);
             $group['group_type_note'] = $nv_Lang->existsModule('group_type_' . $group['group_type'] . '_note') ? $nv_Lang->getModule('group_type_' . $group['group_type'] . '_note') : '';
-            $group['leader_url'] = $group['is_leader'] ? nv_url_rewrite(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=groups/' . $group['group_id'], true) : '';
             if (!$group['checked']) {
                 $group_check_all = false;
             }
@@ -851,9 +822,6 @@ function user_info($data, $array_field_config, $custom_fields, $types, $data_que
                 foreach ($filelist as $file_item) {
                     $file = file_type_name($file_item);
                     $file['url'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;userfile=' . $file_item . '&amp;field=' . $row['field'];
-                    if (defined('ACCESS_EDITUS')) {
-                        $file['url'] .= '&amp;groupid=' . $data['group_id'] . '&amp;userid=' . $data['userid'];
-                    }
                     $row['files'][] = $file;
                 }
                 $row['addfile_hidden'] = (!empty($row['filemaxnum']) and count($row['files']) >= $row['filemaxnum']);
@@ -953,7 +921,6 @@ function user_welcome(array $array_field_config, array $custom_fields): string
     $tpl->assign('LANG', $nv_Lang);
     $tpl->assign('MODULE_NAME', $module_name);
     $tpl->assign('URL_AVATAR', nv_url_rewrite(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=avatar/upd', true));
-    $tpl->assign('URL_GROUPS', nv_url_rewrite(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=groups', true));
     $tpl->assign('URL_2STEP', nv_url_rewrite(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=two-step-verification', true));
 
     $tpl->assign('CHANGEPASS_INFO', (int) $user_info['pass_reset_request'] === 2 ? $nv_Lang->getModule('pass_reset2_info', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=editinfo/password') : '');
@@ -1014,7 +981,6 @@ function user_welcome(array $array_field_config, array $custom_fields): string
     ));
     $tpl->assign('SHOW_PASS_EMPTY', empty($user_info['st_login']));
     $tpl->assign('SHOW_QUESTION_EMPTY', empty($user_info['valid_question']));
-    $tpl->assign('SHOW_GROUP_MANAGE', $user_info['group_manage'] > 0);
 
     // Các trường dữ liệu tùy biến
     $array_custom_fields = [];
@@ -1141,7 +1107,7 @@ function openid_account_confirm($gfx_chk, $attribs, $user)
 }
 
 /**
- * Danh sách người dùng, dành cho admin hoặc trưởng nhóm
+ * Danh sách người dùng
  *
  * @param array  $users_array
  * @param string $orderby
@@ -1186,7 +1152,7 @@ function nv_memberslist_theme($users_array, $orderby, $sortby, $array_order_new,
 }
 
 /**
- * Chi tiết người dùng, dành cho admin hoặc trưởng nhóm xem thành viên khác
+ * Chi tiết người dùng
  *
  * @param array $item
  * @param array $array_field_config
@@ -1561,190 +1527,6 @@ function user_pending_deletion(array $array): string
     $tpl->assign('NV_REDIRECT', $nv_redirect);
 
     return $tpl->fetch('data_deletion_request_pending.tpl');
-}
-
-/**
- * Giao diện danh sách nhóm đang quản lý
- *
- * @param array $groupsList
- * @return string
- */
-function user_groups(array $groupsList): string
-{
-    global $global_config, $op, $module_name, $module_info, $nv_Lang, $nv_redirect;
-
-    $tpl = new \NukeViet\Template\NVSmarty();
-    $tpl->setTemplateDir(get_module_tpl_dir('groups.tpl'));
-    $tpl->registerPlugin('modifier', 'ddatetime', 'nv_datetime_format');
-    $tpl->registerPlugin('modifier', 'dnumber', 'nv_number_format');
-
-    $tpl->assign('LANG', $nv_Lang);
-    $tpl->assign('MODULE_NAME', $module_name);
-    $tpl->assign('GCONFIG', $global_config);
-    $tpl->assign('OP', $op);
-    $tpl->assign('MODULE_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE);
-
-    // Danh sách nhóm
-    $groups = [];
-    foreach ($groupsList as $group_id => $values) {
-        $groups[$group_id] = [
-            'group_id' => $group_id,
-            'title' => $values['title'],
-            'add_time' => (int) $values['add_time'],
-            'exp_time' => (int) $values['exp_time'],
-            'numbers' => (int) $values['numbers'],
-            'link_userlist' => nv_url_rewrite(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op . '/' . $group_id, true)
-        ];
-    }
-    $tpl->assign('GROUPS', $groups);
-
-    // Menu điều hướng cuối trang
-    $navs = [];
-    $_lis = \NukeViet\Module\users\Shared\Navs::getNavs($module_info['funcs']);
-    $_alias = $module_info['alias'];
-    foreach ($_lis as $_li) {
-        $href = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $_alias[$_li['func_name']];
-        if (!empty($nv_redirect)) {
-            $href .= '&amp;nv_redirect=' . $nv_redirect;
-        }
-        $navs[] = [
-            'href' => $href,
-            'title' => $_li['func_name'] == 'main' ? $nv_Lang->getModule('user_info') : $_li['func_custom_name']
-        ];
-    }
-    $tpl->assign('NAVS', $navs);
-
-    return $tpl->fetch('groups.tpl');
-}
-
-/**
- * Giao diện trang danh sách người dùng của nhóm
- *
- * @param array $group_data
- * @param array $group_users
- * @param array $array_users
- * @param array $array_search
- * @return string
- */
-function user_groups_list_users(array $group_data, array $group_users, array $array_users, array $array_search): string
-{
-    global $global_config, $op, $module_name, $per_page, $nv_Lang;
-
-    $tpl = new \NukeViet\Template\NVSmarty();
-    $tpl->setTemplateDir(get_module_tpl_dir('groups_users.tpl'));
-    $tpl->registerPlugin('modifier', 'dnumber', 'nv_number_format');
-
-    $tpl->assign('LANG', $nv_Lang);
-    $tpl->assign('MODULE_NAME', $module_name);
-    $tpl->assign('GCONFIG', $global_config);
-    $tpl->assign('OP', $op);
-    $tpl->assign('MODULE_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE);
-
-    // Công cụ quản lý nhóm chỉ dành cho nhóm tự tạo
-    $show_tools = $group_data['group_id'] > 9;
-
-    $tpl->assign('DATA', $group_data);
-    $tpl->assign('GROUP_USERS', $group_users);
-    $tpl->assign('PER_PAGE', $per_page);
-    $tpl->assign('SHOW_TOOLS', $show_tools);
-    $tpl->assign('SHOW_ADD_MEMBER', $show_tools && !empty($group_data['config']['access_groups_add']));
-    $tpl->assign('MIN_SEARCH', $nv_Lang->getModule('min_search', NV_MIN_SEARCH_LENGTH));
-    $tpl->assign('EDIT_GROUP_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op . '/' . $group_data['group_id'] . '/edit');
-    $tpl->assign('INFORM_NOTIFICATIONS_URL', ($show_tools && !empty($global_config['inform_active'])) ? NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op . '/' . $group_data['group_id'] . '/inform' : '');
-
-    return $tpl->fetch('groups_users.tpl');
-}
-
-/**
- * Giao diện trang tìm kiếm người dùng đợi kích hoạt của nhóm
- *
- * @param int $gid
- * @return string
- */
-function user_groups_getuserid(int $gid): string
-{
-    global $global_config, $op, $module_name, $nv_Lang, $g_csrf_key, $op_file;
-
-    $tpl = new \NukeViet\Template\NVSmarty();
-    $tpl->setTemplateDir(get_module_tpl_dir('groups_getuserid.tpl'));
-
-    $tpl->assign('LANG', $nv_Lang);
-    $tpl->assign('MODULE_NAME', $module_name);
-    $tpl->assign('GCONFIG', $global_config);
-    $tpl->assign('OP', $op);
-    $tpl->assign('CHECKSS', csrf_create($g_csrf_key[$op_file]));
-    $tpl->assign('FORM_ACTION', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op . '&amp;gid=' . $gid . '&amp;getuserid=1');
-
-    return $tpl->fetch('groups_getuserid.tpl');
-}
-
-/**
- * Giao diện kết quả tìm kiếm người dùng đợi kích hoạt trong nhóm
- *
- * @param array $array
- * @param array $array_user
- * @return string
- */
-function user_groups_getuserid_result(array $array, array $array_user): string
-{
-    global $nv_Lang;
-
-    $tpl = new \NukeViet\Template\NVSmarty();
-    $tpl->setTemplateDir(get_module_tpl_dir('groups_getuserid_result.tpl'));
-
-    $tpl->assign('LANG', $nv_Lang);
-    $tpl->assign('SEARCH', $array);
-    $tpl->assign('USERS', $array_user);
-    $tpl->assign('GENERATE_PAGE', !empty($array_user) ? ($array['generate_page'] ?? '') : '');
-
-    return $tpl->fetch('groups_getuserid_result.tpl');
-}
-
-/**
- * Giao diện chỉnh sửa thông tin nhóm
- *
- * @param array $group_data
- * @return string
- */
-function user_groups_edit(array $group_data): string
-{
-    global $global_config, $op, $module_name, $nv_Lang;
-
-    $tpl = new \NukeViet\Template\NVSmarty();
-    $tpl->setTemplateDir(get_module_tpl_dir('groups_edit.tpl'));
-
-    $tpl->assign('LANG', $nv_Lang);
-    $tpl->assign('MODULE_NAME', $module_name);
-    $tpl->assign('GCONFIG', $global_config);
-    $tpl->assign('OP', $op);
-    $tpl->assign('DATA', $group_data);
-    $tpl->assign('FORM_ACTION', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op . '/' . $group_data['group_id'] . '/edit');
-
-    return $tpl->fetch('groups_edit.tpl');
-}
-
-/**
- * Giao diện thông báo của nhóm
- *
- * @param array $group_data
- * @return string
- */
-function user_groups_inform(array $group_data): string
-{
-    global $global_config, $op, $module_name, $nv_Lang;
-
-    $tpl = new \NukeViet\Template\NVSmarty();
-    $tpl->setTemplateDir(get_module_tpl_dir('groups_inform.tpl'));
-
-    $tpl->assign('LANG', $nv_Lang);
-    $tpl->assign('MODULE_NAME', $module_name);
-    $tpl->assign('GCONFIG', $global_config);
-    $tpl->assign('OP', $op);
-    $tpl->assign('DATA', $group_data);
-    $tpl->assign('GROUP_MANAGER_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op . '/' . $group_data['group_id']);
-    $tpl->assign('INFORM_MANAGER_URL', NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=inform&amp;manager=' . $group_data['group_id'] . '&amp;filter=active');
-
-    return $tpl->fetch('groups_inform.tpl');
 }
 
 /**

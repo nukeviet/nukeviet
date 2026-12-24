@@ -73,15 +73,6 @@ $module_emails[Emails::NEW_INFO_OAUTH] = [
     's' => 'Your account was created',
     'c' => '{$greeting_user}<br /><br />Your account at website {$site_name} activated. To log into your account please visit the page: <a href="{$link}">{$link}</a> and press the button: Sign in with {$oauth_name}.<br /><br />This is email automatic sending from website {$site_name}.'
 ];
-$module_emails[Emails::ADDED_BY_LEADER] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Notification of account created by group leader',
-    's' => 'Your account was created',
-    'c' => '{$greeting_user}<br /><br />Your account at website {$site_name} activated. Your login information:<br /><br />URL: <a href="{$link}">{$link}</a><br />Username: {$username}<br />Email: {$email}<br /><br />This is email automatic sending from website {$site_name}.'
-];
 $module_emails[Emails::ADDED_BY_ADMIN] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -127,15 +118,6 @@ $module_emails[Emails::VERIFY_EMAIL] = [
     's' => 'Activation information for changing email',
     'c' => '{$greeting_user}<br /><br />You sent a request to change the email address of the personal Account on the website {$site_name}. To complete this change, you must confirm your new email address by entering the verifykey below in the appropriate fields in the area Edit Account Information:<br /><br />Verifykey: <strong>{$code}</strong><br /><br />This key expires on {$deadline}.<br /><br />These are automatic messages sent to your e-mail inbox from website {$site_name}. If you do not understand anything about the contents of this letter, simply delete it.'
 ];
-$module_emails[Emails::GROUP_JOIN] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Notice asking to join the group',
-    's' => 'Request to join group',
-    'c' => 'Hello leader <strong>{$group_name}</strong>,<br /><br /><strong>{$full_name}</strong> has sent the request to join the group <strong>{$group_name}</strong> you are managing. You need to approve this request!<br /><br />Please <a href="{$link}"> visit this link </a> to approve membership.'
-];
 $module_emails[Emails::LOST_ACTIVE] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -172,15 +154,6 @@ $module_emails[Emails::R2S_REQUEST] = [
     's' => 'Information about turning off 2-step verification',
     'c' => '{$greeting_user}<br /><br />We have received a request to turn off 2-step verification for your account at the {$site_name} website. If you sent this request yourself, please use the Verification Code below to proceed:<br /><br />Verification Code: <strong>{$code}</strong><br /><br />This is email automatic sending from website {$site_name}.'
 ];
-$module_emails[Emails::OAUTH_LEADER_ADD] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Notification oauth is added to the account by the team leader',
-    's' => 'Privacy Notice',
-    'c' => '{$greeting_user}<br /><br />We are informing you that a third party account <strong>{$oauth_name}</strong> has just been connected to your <strong>{$username}</strong> account by the group leader.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Third-party accounts Management</a>'
-];
 $module_emails[Emails::OAUTH_SELF_ADD] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -189,15 +162,6 @@ $module_emails[Emails::OAUTH_SELF_ADD] = [
     't' => 'Notification oauth is added to the account by the user themselves',
     's' => 'Privacy Notice',
     'c' => '{$greeting_user}<br /><br />The third party account <strong>{$oauth_name}</strong> has just been connected to your <strong>{$username}</strong> account. If this was not your intention, please quickly remove it from your account by visiting the third party account management area.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Third-party accounts Management</a>'
-];
-$module_emails[Emails::OAUTH_LEADER_DEL] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Notification oauth is removed to the account by the team leader',
-    's' => 'Privacy Notice',
-    'c' => '{$greeting_user}<br /><br />We are informing you that the third party account <strong>{$oauth_name}</strong> has just been disconnected from your <strong>{$username}</strong> account by the group leader.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Third-party accounts Management</a>'
 ];
 $module_emails[Emails::OAUTH_SELF_DEL] = [
     'is_system' => $is_system,

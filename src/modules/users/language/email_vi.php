@@ -73,15 +73,6 @@ $module_emails[Emails::NEW_INFO_OAUTH] = [
     's' => 'Tài khoản của bạn đã được tạo',
     'c' => '{$greeting_user}<br /><br />Tài khoản của bạn tại website {$site_name} đã được kích hoạt. Để đăng nhập vui lòng truy cập vào trang: <a href="{$link}">{$link}</a> và click vào nút: Đăng nhập bằng {$oauth_name}.<br /><br />Đây là thư tự động được gửi đến email của bạn từ website {$site_name}. Nếu bạn không hiểu gì về nội dung bức thư này, đơn giản hãy xóa nó đi.'
 ];
-$module_emails[Emails::ADDED_BY_LEADER] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Thông báo tài khoản được trưởng nhóm khởi tạo',
-    's' => 'Tài khoản của bạn đã được tạo',
-    'c' => '{$greeting_user}<br /><br />Tài khoản của bạn tại website {$site_name} đã được kích hoạt. Dưới đây là thông tin đăng nhập:<br /><br />URL: <a href="{$link}">{$link}</a><br />Tên đăng nhập: {$username}<br />Email: {$email}<br /><br />Đây là thư tự động được gửi đến email của bạn từ website {$site_name}. Nếu bạn không hiểu gì về nội dung bức thư này, đơn giản hãy xóa nó đi.'
-];
 $module_emails[Emails::ADDED_BY_ADMIN] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -127,15 +118,6 @@ $module_emails[Emails::VERIFY_EMAIL] = [
     's' => 'Thông tin kích hoạt thay đổi email',
     'c' => '{$greeting_user}<br /><br />Bạn đã gửi đề nghị thay đổi email của tài khoản người dùng trên website {$site_name}. Để hoàn tất thay đổi này, bạn cần xác nhận email mới bằng cách nhập Mã xác minh dưới đây vào ô tương ứng tại khu vực Sửa thông tin tài khoản:<br /><br />Mã xác minh: <strong>{$code}</strong><br /><br />Mã này hết hạn vào {$deadline}.<br /><br />Đây là thư tự động được gửi đến email của bạn từ website {$site_name}. Nếu bạn không hiểu gì về nội dung bức thư này, đơn giản hãy xóa nó đi.'
 ];
-$module_emails[Emails::GROUP_JOIN] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Thông báo có yêu cầu tham gia nhóm',
-    's' => 'Yêu cầu tham gia nhóm',
-    'c' => 'Xin chào trưởng nhóm <strong>{$group_name}</strong>,<br /><br /><strong>{$full_name}</strong> đã gửi yêu cầu tham gia nhóm <strong>{$group_name}</strong> do bạn đang quản lý. Vui lòng xét duyệt yêu cầu bằng cách nhấn vào <a href="{$link}">liên kết này</a>.'
-];
 $module_emails[Emails::LOST_ACTIVE] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -172,15 +154,6 @@ $module_emails[Emails::R2S_REQUEST] = [
     's' => 'Thông tin tắt xác thực 2 bước',
     'c' => '{$greeting_user}<br /><br />Chúng tôi vừa nhận được yêu cầu tắt xác thực 2 bước cho tài khoản của bạn tại website {$site_name}. Nếu bạn là người gửi yêu cầu này, hãy sử dụng Mã xác minh dưới đây để tiến hành tắt:<br /><br />Mã xác minh: <strong>{$code}</strong><br /><br />Đây là thư tự động được gửi đến hòm thư điện tử của bạn từ website {$site_name}. Nếu bạn không hiểu gì về nội dung bức thư này, đơn giản hãy xóa nó đi.'
 ];
-$module_emails[Emails::OAUTH_LEADER_ADD] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Thông báo oauth được thêm vào tài khoản bởi trưởng nhóm',
-    's' => 'Thông báo bảo mật',
-    'c' => '{$greeting_user}<br /><br />Chúng tôi thông tin đến bạn là tài khoản bên thứ ba <strong>{$oauth_name}</strong> vừa được kết nối với tài khoản <strong>{$username}</strong> của bạn bởi trưởng nhóm.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Quản lý tài khoản bên thứ ba</a>'
-];
 $module_emails[Emails::OAUTH_SELF_ADD] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -189,15 +162,6 @@ $module_emails[Emails::OAUTH_SELF_ADD] = [
     't' => 'Thông báo oauth được thêm vào tài khoản bởi chính người dùng',
     's' => 'Thông báo bảo mật',
     'c' => '{$greeting_user}<br /><br />Tài khoản bên thứ ba <strong>{$oauth_name}</strong> vừa được kết nối với tài khoản <strong>{$username}</strong> của bạn. Nếu đây không phải là chủ ý của bạn, vui lòng nhanh chóng xóa nó khỏi tài khoản của mình bằng cách truy cập vào khu vực quản lý tài khoản bên thứ ba.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Quản lý tài khoản bên thứ ba</a>'
-];
-$module_emails[Emails::OAUTH_LEADER_DEL] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Thông báo oauth được xóa khỏi tài khoản bởi trưởng nhóm',
-    's' => 'Thông báo bảo mật',
-    'c' => '{$greeting_user}<br /><br />Chúng tôi thông tin đến bạn là tài khoản bên thứ ba <strong>{$oauth_name}</strong> vừa được ngắt kết nối khỏi tài khoản <strong>{$username}</strong> của bạn bởi trưởng nhóm.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Quản lý tài khoản bên thứ ba</a>'
 ];
 $module_emails[Emails::OAUTH_SELF_DEL] = [
     'is_system' => $is_system,

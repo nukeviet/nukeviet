@@ -3391,7 +3391,6 @@ function nv_site_mods($lang = '')
                     'logout',
                     'editinfo',
                     'avatar',
-                    'groups',
                     'security-privacy',
                     'verify-password'
                 ];

@@ -26,7 +26,7 @@ class Emails
     public const REGISTER_ACTIVE = 1;
 
     /**
-     * @var integer Trưởng nhóm xóa tài khoản, quản trị xóa tài khoản
+     * @var integer Quản trị xóa tài khoản
      */
     public const USER_DELETE = 2;
 
@@ -44,11 +44,6 @@ class Emails
      * @var integer Đăng kí thành công qua Oauth
      */
     public const NEW_INFO_OAUTH = 5;
-
-    /**
-     * @var integer Trưởng nhóm kích hoạt tài khoản thành viên
-     */
-    public const ADDED_BY_LEADER = 6;
 
     /**
      * @var integer Quản trị tạo tài khoản thành viên
@@ -76,11 +71,6 @@ class Emails
     public const VERIFY_EMAIL = 11;
 
     /**
-     * @var integer Gửi thông báo cho trưởng nhóm khi người dùng yêu cầu tham gia nhóm
-     */
-    public const GROUP_JOIN = 12;
-
-    /**
      * @var integer Gửi mã xác minh khi người dùng lấy lại link kích hoạt
      */
     public const LOST_ACTIVE = 13;
@@ -101,19 +91,9 @@ class Emails
     public const R2S_REQUEST = 16;
 
     /**
-     * @var integer Thông báo oauth được thêm vào tài khoản bởi trưởng nhóm
-     */
-    public const OAUTH_LEADER_ADD = 17;
-
-    /**
      * @var integer Thông báo oauth được thêm vào tài khoản bởi chính người dùng
      */
     public const OAUTH_SELF_ADD = 18;
-
-    /**
-     * @var integer Thông báo oauth được xóa khỏi tài khoản bởi trưởng nhóm
-     */
-    public const OAUTH_LEADER_DEL = 19;
 
     /**
      * @var integer Thông báo oauth được xóa khỏi tài khoản bởi quản trị

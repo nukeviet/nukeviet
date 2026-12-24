@@ -194,11 +194,6 @@
                                 <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> {$LANG->getModule('editinfo_confirm')}</button>
                                 <button type="button" class="btn btn-outline-secondary" data-toggle="nv-reset-form"><i class="fa-solid fa-rotate-left"></i> {$LANG->getGlobal('reset')}</button>
                             </div>
-                            {if not empty($GROUP_MANAGE)}
-                            <div class="mt-3">
-                                <a href="{$GROUP_MANAGE.link}"><i class="fa-solid fa-caret-right"></i> {$GROUP_MANAGE.title}</a>
-                            </div>
-                            {/if}
                         </form>
                     </div>
                 </div>
@@ -381,7 +376,7 @@
                         <h2 class="h5 border-bottom pb-3 mb-3">{$LANG->getModule('edit_password')}</h2>
                         <form action="{$EDITINFO_FORM}/password" method="post" data-toggle="ajax-form" data-form="usersEditinfo" data-precheck="nv_precheck_form" autocomplete="off" novalidate>
                             <div class="row g-3">
-                                {if $SHOW_OLD_PASS}
+                                {if not $PASS_EMPTY}
                                 <div class="col-12">
                                     <label class="form-label" for="ei_nv_password">{$LANG->getModule('pass_old')} <span class="text-danger">*</span></label>
                                     <div class="input-group">
@@ -431,11 +426,6 @@
                                 <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> {$LANG->getModule('editinfo_confirm')}</button>
                                 <button type="button" class="btn btn-outline-secondary" data-toggle="nv-reset-form"><i class="fa-solid fa-rotate-left"></i> {$LANG->getGlobal('reset')}</button>
                             </div>
-                            {if not empty($GROUP_MANAGE)}
-                            <div class="mt-3">
-                                <a href="{$GROUP_MANAGE.link}"><i class="fa-solid fa-caret-right"></i> {$GROUP_MANAGE.title}</a>
-                            </div>
-                            {/if}
                         </form>
                     </div>
                 </div>
@@ -705,9 +695,6 @@
                                             <td>
                                                 <a href="#" data-bs-toggle="modal" data-bs-target="#usersGroupModal-{$group.group_id}"><strong>{$group.title}</strong></a>
                                                 <div class="small text-success">{$group.group_type_mess}</div>
-                                                {if $group.is_leader}
-                                                <div class="small"><a class="link-danger" href="{$group.leader_url}"><i class="fa-solid fa-users"></i> {$LANG->getModule('group_manage')}</a></div>
-                                                {/if}
                                             </td>
                                             <td>{$group.description}</td>
                                             <td class="text-end">
@@ -749,11 +736,6 @@
                                 <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> {$LANG->getModule('editinfo_confirm')}</button>
                                 <button type="button" class="btn btn-outline-secondary" data-toggle="nv-reset-form"><i class="fa-solid fa-rotate-left"></i> {$LANG->getGlobal('reset')}</button>
                             </div>
-                            {if not empty($GROUP_MANAGE)}
-                            <div class="mt-3">
-                                <a href="{$GROUP_MANAGE.link}"><i class="fa-solid fa-caret-right"></i> {$GROUP_MANAGE.title}</a>
-                            </div>
-                            {/if}
                         </form>
                     </div>
                 </div>

@@ -73,15 +73,6 @@ $module_emails[Emails::NEW_INFO_OAUTH] = [
     's' => 'Votre compte a été créé',
     'c' => '{$greeting_user}<br /><br />Votre compte sur le site Web {$site_name} est activé. Pour vous connecter à votre compte, veuillez visiter la page: <a href="{$link}">{$link}</a> et appuyez sur le bouton: Connectez-vous avec {$oauth_name}.<br /><br />Cela est un message automatique qui était envoyé à votre boîte mail à partir du site {$site_name}. Si vous ne comprenez pas le contenu de ce mail, vous pouvez simplement le supprimer.'
 ];
-$module_emails[Emails::ADDED_BY_LEADER] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Notification de compte créé par le responsable d\'équipe',
-    's' => 'Votre compte a été créé',
-    'c' => '{$greeting_user}<br /><br />Votre compte Site de {$site_name} été activé. Voici vos informations de connexion:<br /><br />URL: <a href="{$link}">{$link}</a><br />Nom: {$username}<br />Email: {$email}<br /><br />Ceci est un message automatique envoyé à votre boîte de réception e-mail à partir du site {$site_name}. Si vous ne comprenez pas quelque chose sur le contenu de cette lettre, il suffit de le supprimer.'
-];
 $module_emails[Emails::ADDED_BY_ADMIN] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -127,15 +118,6 @@ $module_emails[Emails::VERIFY_EMAIL] = [
     's' => 'Infos d\'activation de changement d\'email',
     'c' => '{$greeting_user}<br /><br />Vous avez demandé l\'utilisation du mode sans échec sur le site {$site_name}. Pour valider le changement, vous devez declarer votre nouvel email en saisissant le code de certifier en dessous dans le zone Modification des infos:<br /><br />Code de certifier: <strong>{$code}</strong><br /><br />Ce code est utilisable jusqu\'à {$deadline}.<br /><br />C\'est un courier automatique qui est envoyé à votre email à partir du site {$site_name}. SI vous ne comprenez pas le contenu de ce courrier vous pouvez le supprimer simplement.'
 ];
-$module_emails[Emails::GROUP_JOIN] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'Avis demandant de rejoindre le groupe',
-    's' => 'Demander à joindre le groupe',
-    'c' => 'Bonjour chef <strong>{$group_name}</strong>,<br /><br /><strong>{$full_name}</strong> a envoyé la demande à rejoindre le groupe <strong>{$group_name}</strong> parce que vous gérez. Vous devez approuver cette demande!<br /><br />S\'il vous plaît visitez <a href="{$link}">ce lien</a> d\'approuver l\'adhésion.'
-];
 $module_emails[Emails::LOST_ACTIVE] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -172,15 +154,6 @@ $module_emails[Emails::R2S_REQUEST] = [
     's' => 'Informations sur la désactivation de la vérification en deux étapes',
     'c' => '{$greeting_user}<br /><br />Nous avons reçu une demande de suppression de la vérification en deux étapes pour votre compte sur le site Web {$site_name}. Si vous avez envoyé cette demande vous-même, veuillez utiliser le code de vérification ci-dessous pour procéder à la suppression:<br /><br />Code de vérification: <strong>{$code}</strong><br /><br />Il s\'agit d\'un envoi automatique d\'e-mail depuis le site Web {$site_name}.'
 ];
-$module_emails[Emails::OAUTH_LEADER_ADD] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'La notification oauth est ajoutée au compte par le chef d\'équipe',
-    's' => 'Avis de confidentialité',
-    'c' => '{$greeting_user}<br /><br />Nous vous informons qu\'un compte tiers <strong>{$oauth_name}</strong> vient d\'être connecté à votre compte <strong>{$username}</strong> par le chef d\'équipe.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Gérer les comptes tiers</a>'
-];
 $module_emails[Emails::OAUTH_SELF_ADD] = [
     'is_system' => $is_system,
     'pids' => $pids,
@@ -189,15 +162,6 @@ $module_emails[Emails::OAUTH_SELF_ADD] = [
     't' => 'La notification oauth est ajoutée au compte par l\'utilisateur lui-même',
     's' => 'Avis de confidentialité',
     'c' => '{$greeting_user}<br /><br />Le compte tiers <strong>{$oauth_name}</strong> vient d\'être connecté à votre compte <strong>{$username}</strong>. Si ce n\'était pas votre intention, veuillez le supprimer rapidement de votre compte en vous rendant dans la zone de gestion des comptes tiers.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Gérer les comptes tiers</a>'
-];
-$module_emails[Emails::OAUTH_LEADER_DEL] = [
-    'is_system' => $is_system,
-    'pids' => $pids,
-    'pfile' => $pfile,
-    'catid' => $catid,
-    't' => 'La notification oauth est supprimée du compte par le chef d\'équipe',
-    's' => 'Avis de confidentialité',
-    'c' => '{$greeting_user}<br /><br />Nous vous informons que le compte tiers <strong>{$oauth_name}</strong> vient d\'être déconnecté de votre compte <strong>{$username}</strong> par le chef d\'équipe.<br /><br /><a href="{$link}" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Gérer les comptes tiers</a>'
 ];
 $module_emails[Emails::OAUTH_SELF_DEL] = [
     'is_system' => $is_system,

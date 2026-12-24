@@ -16,14 +16,11 @@ if (!defined('NV_IS_MOD_USER')) {
 use NukeViet\Module\users\Shared\Emails;
 
 // Dang nhap thanh vien thi khong duoc truy cap
-if (defined('NV_IS_USER') and !defined('ACCESS_ADDUS')) {
+if (defined('NV_IS_USER')) {
     nv_redirect_location(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name);
 }
 
 $page_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name . '&' . NV_OP_VARIABLE . '=' . $op;
-if (defined('ACCESS_ADDUS')) {
-    $page_url .= '/' . $group_id;
-}
 
 // Ngung dang ki thanh vien
 if (!$global_config['allowuserreg']) {
@@ -181,11 +178,6 @@ if ($nv_Request->isset_request('checkLogin', 'post') and !empty($checkss)) {
     ]);
 }
 
-if (defined('NV_IS_USER') and defined('ACCESS_ADDUS')) {
-    $nv_Lang->setModule('register', $nv_Lang->getModule('add_users'));
-    $nv_Lang->setModule('info', $nv_Lang->getModule('info_user'));
-}
-
 // Dang ky thong thuong
 $page_title = $nv_Lang->getModule('register');
 $key_words = $module_info['keywords'];
@@ -320,7 +312,7 @@ if (!empty($checkss)) {
         ]);
     }
 
-    if (empty($array_register['agreecheck']) and !defined('ACCESS_ADDUS') and (isset($consent_items['terms']) or isset($consent_items['privacy']))) {
+    if (empty($array_register['agreecheck']) and (isset($consent_items['terms']) or isset($consent_items['privacy']))) {
         reg_result([
             'status' => 'error',
             'input' => 'agreecheck',
@@ -339,18 +331,14 @@ if (!empty($checkss)) {
     }
 
     // Hai văn bản và các mục đích bắt buộc luôn được ghi nhận, mục đích không bắt buộc chỉ ghi khi người dùng chọn
-    // Trưởng nhóm tạo tài khoản thì không ghi nhận đồng ý thay người dùng
-    $consent_info = [];
-    if (!defined('ACCESS_ADDUS')) {
-        $consent_info = [
-            'versions' => [],
-            'time' => NV_CURRENTTIME,
-            'ip' => NV_CLIENT_IP
-        ];
-        foreach ($consent_items as $code => $item) {
-            if ($code == 'terms' or $code == 'privacy' or !empty($item['is_required']) or in_array($code, $array_register['consent'], true)) {
-                $consent_info['versions'][] = (int) $item['version_id'];
-            }
+    $consent_info = [
+        'versions' => [],
+        'time' => NV_CURRENTTIME,
+        'ip' => NV_CLIENT_IP
+    ];
+    foreach ($consent_items as $code => $item) {
+        if ($code == 'terms' or $code == 'privacy' or !empty($item['is_required']) or in_array($code, $array_register['consent'], true)) {
+            $consent_info['versions'][] = (int) $item['version_id'];
         }
     }
 
@@ -361,7 +349,7 @@ if (!empty($checkss)) {
         $array_register['first_name'] = $array_register['username'];
     }
 
-    if (!defined('ACCESS_ADDUS') and ($global_config['allowuserreg'] == 2 or $global_config['allowuserreg'] == 3)) {
+    if ($global_config['allowuserreg'] == 2 or $global_config['allowuserreg'] == 3) {
         // Kích hoạt qua email hoặc nguời quản trị kích hoạt
         $sth = $db->prepare("INSERT INTO " . NV_MOD_TABLE . "_reg (
             username, md5username, password, email, first_name, last_name, gender, birthday, sig, regdate, question, answer, checknum, users_info, consent_info, idsite
@@ -464,7 +452,7 @@ if (!empty($checkss)) {
             :pass_creation_time, 0, :email_creation_time, -1, 'SYSTEM'
         )");
 
-        $group_id_new = (defined('ACCESS_ADDUS') ? $group_id : ($global_users_config['active_group_newusers'] ? 7 : 4));
+        $group_id_new = $global_users_config['active_group_newusers'] ? 7 : 4;
         $sth->bindValue(':group_id', $group_id_new, PDO::PARAM_INT);
         $sth->bindValue(':username', $array_register['username'], PDO::PARAM_STR);
         $sth->bindValue(':md5username', nv_md5safe($array_register['username']), PDO::PARAM_STR);
@@ -496,23 +484,7 @@ if (!empty($checkss)) {
             userInfoTabDb($query_field);
             nv_users_consent_save($userid, $consent_info);
 
-            if (defined('ACCESS_ADDUS')) {
-                $stmt = $db->prepare("INSERT INTO " . NV_MOD_TABLE . "_groups_users (
-                    group_id, userid, is_leader, approved, data, time_requested, time_approved
-                ) VALUES (
-                    :group_id, :userid, 0, 1, '0', :time_requested, :time_approved
-                )");
-                $stmt->bindValue(':group_id', $group_id, PDO::PARAM_INT);
-                $stmt->bindValue(':userid', $userid, PDO::PARAM_INT);
-                $stmt->bindValue(':time_requested', NV_CURRENTTIME, PDO::PARAM_INT);
-                $stmt->bindValue(':time_approved', NV_CURRENTTIME, PDO::PARAM_INT);
-                $stmt->execute();
-            }
-
-            $group_id_update = defined('ACCESS_ADDUS') ? $group_id : ($global_users_config['active_group_newusers'] ? 7 : 4);
-            $stmt = $db->prepare('UPDATE ' . NV_MOD_TABLE . '_groups SET numbers = numbers + 1 WHERE group_id = :group_id');
-            $stmt->bindValue(':group_id', $group_id_update, PDO::PARAM_INT);
-            $stmt->execute();
+            $db->query('UPDATE ' . NV_MOD_TABLE . '_groups SET numbers = numbers + 1 WHERE group_id = ' . $group_id_new);
 
             // Gửi email thông báo
             $send_data = [[
@@ -529,10 +501,7 @@ if (!empty($checkss)) {
             ]];
             nv_sendmail_template_async([$module_name, Emails::NEW_INFO], $send_data, NV_LANG_INTERFACE);
 
-            if (defined('ACCESS_ADDUS')) {
-                // Trưởng nhóm thêm thành viên thì chuyển về trang nhóm
-                $url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name . '&' . NV_OP_VARIABLE . '=groups/' . $group_id;
-            } elseif (!empty($global_config['auto_login_after_reg'])) {
+            if (!empty($global_config['auto_login_after_reg'])) {
                 // Auto login, chuyển hướng về trang trước
                 $array_user = [
                     'userid' => $userid,
@@ -571,7 +540,7 @@ if (!empty($checkss)) {
     }
 }
 
-$contents = user_register($gfx_chk, $array_register['checkss'], $data_questions, $array_field_config, $custom_fields, $group_id, $consent_items);
+$contents = user_register($gfx_chk, $array_register['checkss'], $data_questions, $array_field_config, $custom_fields, $consent_items);
 
 $canonicalUrl = getCanonicalUrl($page_url);
 

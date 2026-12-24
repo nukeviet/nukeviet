@@ -95,10 +95,6 @@ $callback = function ($vars, $from_data, $receive_data) {
             'name' => $nv_Lang->getModule('mf_deadline'),
             'data' => ''
         ];
-        $merge_fields['group_name'] = [
-            'name' => $nv_Lang->getModule('group_name'),
-            'data' => ''
-        ];
         $merge_fields['security_key'] = [
             'name' => $nv_Lang->getModule('edit_seckey'),
             'data' => ''
@@ -151,7 +147,7 @@ $callback = function ($vars, $from_data, $receive_data) {
 
             // Các field dạng chuỗi thuần
             $direct_keys = [
-                'username', 'email', 'link', 'oauth_name', 'password', 'code', 'label', 'newvalue', 'group_name',
+                'username', 'email', 'link', 'oauth_name', 'password', 'code', 'label', 'newvalue',
                 'ip', 'security_key', 'passkey', 'user_agent', 'tstep_link', 'pass_link', 'code_link', 'passkey_link'
             ];
             foreach ($direct_keys as $key) {

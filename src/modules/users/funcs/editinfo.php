@@ -346,19 +346,7 @@ if (defined('SSO_CLIENT_DOMAIN')) {
     }
 }
 
-if (isset($array_op[2]) and !defined('ACCESS_EDITUS')) {
-    if (empty($_POST)) {
-        nv_redirect_location(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name);
-    }
-    nv_jsonOutput([
-        'status' => 'error',
-        'input' => '',
-        'mess' => $nv_Lang->getModule('no_premission_leader')
-    ]);
-}
-
-// Nếu là trưởng nhóm sửa thì $edit_userid = $userid được sửa còn không thì là $user_info['userid'] của thành viên tự sửa
-$edit_userid = (defined('ACCESS_EDITUS')) ? $userid : $user_info['userid'];
+$edit_userid = $user_info['userid'];
 
 $sth = $db->prepare('SELECT * FROM ' . NV_MOD_TABLE . ' WHERE userid = :userid');
 $sth->bindValue(':userid', $edit_userid, PDO::PARAM_INT);
@@ -366,11 +354,8 @@ $sth->execute();
 $row = $sth->fetch();
 empty($row['gender']) && $row['gender'] = 'N';
 
-/*
- * Lấy thông tin đợi duyệt trước đó
- * Trưởng nhóm edit thì không phải duyệt
- */
-if ($array_data['editcensor'] and !defined('ACCESS_EDITUS')) {
+// Lấy thông tin đợi duyệt trước đó
+if ($array_data['editcensor']) {
     $sth = $db->prepare('SELECT * FROM ' . NV_MOD_TABLE . '_edit WHERE userid = :userid');
     $sth->bindValue(':userid', $edit_userid, PDO::PARAM_INT);
     $sth->execute();
@@ -473,74 +458,51 @@ $array_field_config = $array_field_config[0];
 $groups_list = [];
 
 $types = [
-    'basic'
+    'basic',
+    'avatar',
+    'question',
+    'password',
+    '2step',
+    'passkey'
 ];
 
-// Trưởng nhóm không thể sửa ảnh đại diện và câu hỏi bí mật của thành viên
-if (!defined('ACCESS_EDITUS')) {
-    $types[] = 'avatar';
-    $types[] = 'question';
-}
-// Thành viên đổi mật khẩu hoặc trưởng nhóm có quyền đổi mật khẩu
-if (!defined('ACCESS_EDITUS') or (defined('ACCESS_EDITUS') and defined('ACCESS_PASSUS'))) {
-    $types[] = 'password';
-}
-// Thành viên mới có quyền bật tắt xác thực hai bước và khóa đăng nhập
-if (!defined('ACCESS_EDITUS')) {
-    $types[] = '2step';
-    $types[] = 'passkey';
+$redirect_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name . '&' . NV_OP_VARIABLE . '=editinfo/passkey';
+$array_data['confirm_pass_url'] = go_verified_password('passkey', $redirect_url, false);
 
-    $redirect_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name . '&' . NV_OP_VARIABLE . '=editinfo/passkey';
-    $array_data['confirm_pass_url'] = go_verified_password('passkey', $redirect_url, false);
-}
 // Thành viên có quyền đổi tên đăng nhập
-if ($array_data['allowloginchange'] and !defined('ACCESS_EDITUS')) {
+if ($array_data['allowloginchange']) {
     $types[] = 'username';
 }
 // Thành viên có quyền đổi email
-if ($array_data['allowmailchange'] and !defined('ACCESS_EDITUS')) {
+if ($array_data['allowmailchange']) {
     $types[] = 'email';
 }
 // Thành viên đổi ngôn ngữ giao diện
-if ($global_config['lang_multi'] and !defined('ACCESS_EDITUS')) {
+if ($global_config['lang_multi']) {
     $types[] = 'langinterface';
 }
 // Thành viên quản lý OpenID
-if (defined('NV_OPENID_ALLOWED') and !defined('ACCESS_EDITUS')) {
+if (defined('NV_OPENID_ALLOWED')) {
     $types[] = 'openid';
 }
 // Bật đăng ký vào nhóm công cộng. Thành viên tự đăng ký tham gia
-if ($global_config['allowuserpublic'] and !defined('ACCESS_EDITUS')) {
+if ($global_config['allowuserpublic']) {
     $groups_list = nv_groups_list_pub2($edit_userid);
     if (!empty($groups_list['all'])) {
         $types[] = 'group';
     }
 }
 // Thành viên quản lý chế độ an toàn
-if (!defined('ACCESS_EDITUS')) {
-    $types[] = 'safemode';
-}
+$types[] = 'safemode';
 // Các trường tùy chỉnh
 if ($is_custom_field) {
     $types[] = 'others';
 }
-
 // Bảo mật và quyền riêng tư
-if (!defined('ACCESS_EDITUS')) {
-    $types[] = 'securityprivacy';
-}
+$types[] = 'securityprivacy';
 
-// Trường hợp trưởng nhóm truy cập sửa thông tin member
-if (defined('ACCESS_EDITUS')) {
-    $array_data['group_id'] = $group_id;
-    $array_data['userid'] = $edit_userid;
-    $array_data['type'] = (isset($array_op[3]) and !empty($array_op[3]) and in_array($array_op[3], $types, true)) ? $array_op[3] : ((isset($array_op[3]) and !empty($array_op[3]) and $array_op[3] == 'password') ? $array_op[3] : 'basic');
-
-    $page_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=editinfo/' . $group_id . '/' . $edit_userid;
-} else {
-    $array_data['type'] = (isset($array_op[1]) and !empty($array_op[1]) and in_array($array_op[1], $types, true)) ? $array_op[1] : 'basic';
-    $page_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=editinfo';
-}
+$array_data['type'] = (isset($array_op[1]) and !empty($array_op[1]) and in_array($array_op[1], $types, true)) ? $array_op[1] : 'basic';
+$page_url = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=editinfo';
 if (!empty($nv_redirect)) {
     $page_url .= '&amp;nv_redirect=' . $nv_redirect;
 }
@@ -654,8 +616,7 @@ if (in_array('openid', $types, true) and $nv_Request->isset_request('server', 'g
         ]
     ]];
 
-    $tpl_id = defined('ACCESS_EDITUS') ? [$module_name, Emails::OAUTH_LEADER_ADD] : [$module_name, Emails::OAUTH_SELF_ADD];
-    nv_sendmail_template_async($tpl_id, $send_data, NV_LANG_INTERFACE);
+    nv_sendmail_template_async([$module_name, Emails::OAUTH_SELF_ADD], $send_data, NV_LANG_INTERFACE);
 
     nv_insert_logs(NV_LANG_DATA, $module_name, $nv_Lang->getModule('openid_add'), $user_info['username'] . ' | ' . $client_info['ip'] . ' | ' . $opid, 0);
 
@@ -719,7 +680,7 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
 
     nv_insert_logs(NV_LANG_DATA, $module_name, $nv_Lang->getModule('edit_title'), $client_info['ip'] . ' | ' . $edit_userid, $user_info['userid']);
 
-    if ($array_data['editcensor'] and !defined('ACCESS_EDITUS') and !defined('NV_IS_MODADMIN')) {
+    if ($array_data['editcensor'] and !defined('NV_IS_MODADMIN')) {
         // Lưu thông tin và thông báo kiểm duyệt
         if (empty($array_data['awaitinginfo'])) {
             $sql = 'INSERT INTO ' . NV_MOD_TABLE . '_edit (userid, lastedit, info_basic, info_custom) VALUES (' . $edit_userid . ', ' . NV_CURRENTTIME . ', :info_basic, :info_custom)';
@@ -1033,16 +994,7 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
     $new_password = $nv_Request->get_title('new_password', 'post', '');
     $re_password = $nv_Request->get_title('re_password', 'post', '');
 
-    // Kiểm tra lại quyền sửa mật khẩu
-    if (!empty($group_id) and !empty($edit_userid) and !defined('ACCESS_PASSUS')) {
-        nv_jsonOutput([
-            'status' => 'error',
-            'input' => '',
-            'mess' => $nv_Lang->getModule('no_premission_pass')
-        ]);
-    }
-
-    if (!empty($row['password']) and !$crypt->validate_password($nv_password, $row['password']) and !defined('ACCESS_PASSUS')) {
+    if (!empty($row['password']) and !$crypt->validate_password($nv_password, $row['password'])) {
         nv_jsonOutput([
             'status' => 'error',
             'input' => 'nv_password',
@@ -1204,8 +1156,7 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
             ]
         ]];
 
-        $tpl_id = defined('ACCESS_EDITUS') ? [$module_name, Emails::OAUTH_LEADER_DEL] : [$module_name, Emails::OAUTH_SELF_DEL];
-        nv_sendmail_template_async($tpl_id, $send_data, NV_LANG_INTERFACE);
+        nv_sendmail_template_async([$module_name, Emails::OAUTH_SELF_DEL], $send_data, NV_LANG_INTERFACE);
     }
 
     nv_jsonOutput([
@@ -1264,34 +1215,9 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
     if (!empty($in_groups_add)) {
         foreach ($in_groups_add as $gid) {
             $approved = $groups_list['all'][$gid]['group_type'] == 1 ? 0 : 1;
-            if (nv_groups_add_user($gid, $edit_userid, $approved, $module_data)) {
-                // Gửi thư thông báo kiểm duyệt đến các trưởng nhóm
-                if ($groups_list['all'][$gid]['group_type'] == 1) {
-                    // Danh sách email trưởng nhóm
-                    $send_data = [];
-                    $url_group = urlRewriteWithDomain(NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=groups/' . $gid, NV_MY_DOMAIN);
-                    $sth = $db->prepare('SELECT t2.email FROM ' . NV_MOD_TABLE . '_groups_users t1 INNER JOIN ' . NV_MOD_TABLE . ' t2 ON t1.userid = t2.userid WHERE t1.is_leader = 1 AND t1.group_id = :gid');
-                    $sth->bindValue(':gid', $gid, PDO::PARAM_INT);
-                    $sth->execute();
-                    while ($row = $sth->fetch()) {
-                        $send_data[] = [
-                            'to' => $row['email'],
-                            'data' => [
-                                'first_name' => $user_info['first_name'],
-                                'last_name' => $user_info['last_name'],
-                                'username' => $user_info['username'],
-                                'email' => $user_info['email'],
-                                'gender' => $user_info['gender'],
-                                'lang' => NV_LANG_INTERFACE,
-                                'group_name' => $groups_list['all'][$gid]['title'],
-                                'link' => $url_group
-                            ]
-                        ];
-                    }
-                    if (!empty($send_data)) {
-                        nv_sendmail_template_async([$module_name, Emails::GROUP_JOIN], $send_data, NV_LANG_INTERFACE);
-                    }
-                } elseif (in_array($gid, $groups_list['share'], true)) {
+            // Nhóm cần duyệt thì chờ quản trị duyệt, nhóm không cần duyệt thì gửi lời chào thành viên mới
+            if (nv_groups_add_user($gid, $edit_userid, $approved, $module_data) and $approved) {
+                if (in_array($gid, $groups_list['share'], true)) {
                     $messages = [];
                     foreach ($global_config['setup_langs'] as $lang) {
                         if ($lang == NV_LANG_DATA) {
@@ -1338,7 +1264,7 @@ if ($checkss_valid and $array_data['type'] == 'basic') {
         nv_jsonOutput($check);
     }
 
-    if ($array_data['editcensor'] and !defined('ACCESS_EDITUS') and !defined('NV_IS_MODADMIN')) {
+    if ($array_data['editcensor'] and !defined('NV_IS_MODADMIN')) {
         // Lưu thông tin và thông báo kiểm duyệt
         if (empty($array_data['awaitinginfo'])) {
             $sql = 'INSERT INTO ' . NV_MOD_TABLE . '_edit (userid, lastedit, info_basic, info_custom) VALUES (' . $edit_userid . ', ' . NV_CURRENTTIME . ', :info_basic, :info_custom)';

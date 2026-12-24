@@ -213,7 +213,7 @@ nv_add_hook($module_name, 'change_site_buffer', $priority, $callback, $hook_modu
 | `modules/<module>/hooks/<tên>.php` | Tự đăng ký khi cài module ([src/admin/modules/setup.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/admin/modules/setup.php), tìm `// Kiểm tra các module liên quan nếu module này có hook`) |
 
 ::: info Ví dụ
-Hook sự kiện `user_delete`: module `users` phát khi xóa thành viên ([src/modules/users/functions.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/users/functions.php), tìm `nv_apply_hook($module_name, 'user_delete'`). Module khác đăng ký plugin tại hook này để xóa dữ liệu của thành viên đó.
+Hook sự kiện `user_delete`: module `users` phát khi xóa thành viên ([src/modules/users/admin/del.php](https://github.com/nukeviet/nukeviet/blob/nukeviet5.0/src/modules/users/admin/del.php), tìm `nv_apply_hook($module_name, 'user_delete'`). Module khác đăng ký plugin tại hook này để xóa dữ liệu của thành viên đó.
 :::
 
 ::: warning

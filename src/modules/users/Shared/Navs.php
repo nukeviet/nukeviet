@@ -30,7 +30,7 @@ class Navs
     {
         global $global_config;
 
-        $ignore_names = ['avatar', 'groups', 'verify-password', 'security-privacy', 'datadeletion'];
+        $ignore_names = ['avatar', 'verify-password', 'security-privacy', 'datadeletion'];
         if (empty($global_config['allowuserreg'])) {
             $ignore_names[] = 'register';
         }

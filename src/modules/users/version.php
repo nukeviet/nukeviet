@@ -15,8 +15,8 @@ if (!defined('NV_ADMIN') or !defined('NV_MAINFILE')) {
 
 $module_version = [
     'name' => 'Users',
-    'modfuncs' => 'main,login,logout,register,lostpass,active,editinfo,avatar,lostactivelink,memberlist,groups,r2s,datadeletion,security-privacy,verify-password,terms,privacy',
-    'submenu' => 'main,login,logout,register,lostpass,active,editinfo,lostactivelink,groups,memberlist',
+    'modfuncs' => 'main,login,logout,register,lostpass,active,editinfo,avatar,lostactivelink,memberlist,r2s,datadeletion,security-privacy,verify-password,terms,privacy',
+    'submenu' => 'main,login,logout,register,lostpass,active,editinfo,lostactivelink,memberlist',
     'change_alias' => 'terms,privacy',
     'is_sysmod' => 1,
     'virtual' => 1,

@@ -125,14 +125,6 @@
                 <div class="text-muted">{$LANG->getModule('birthday')}:</div>
                 <div class="fw-medium">{$USER.birthday}</div>
             </div>
-            {if $SHOW_GROUP_MANAGE}
-            <div class="col-lg-6">
-                <div class="text-muted">{$LANG->getModule('group_manage_count')}:</div>
-                <div class="fw-medium">
-                    <a href="{$URL_GROUPS}" title="{$LANG->getModule('group_manage_list')}">{$USER.group_manage}</a>
-                </div>
-            </div>
-            {/if}
             <div class="col-lg-6">
                 <div class="text-muted">{$LANG->getModule('st_login2')}:</div>
                 <div class="fw-medium">{$USER.st_login}</div>

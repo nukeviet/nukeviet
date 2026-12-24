@@ -13,8 +13,6 @@ if (!defined('NV_SYSTEM')) {
     exit('Stop!!!');
 }
 
-use NukeViet\Module\users\Shared\Emails;
-
 define('NV_IS_MOD_USER', true);
 define('NV_MOD_TABLE', ($module_data == 'users') ? NV_USERS_GLOBALTABLE : $db_config['prefix'] . '_' . $module_data);
 
@@ -336,86 +334,6 @@ function nv_check_username_reg($login)
 }
 
 /**
- * nv_del_user()
- *
- * @param int $userid
- * @return int
- * @throws PDOException
- */
-function nv_del_user($userid)
-{
-    global $db, $global_config, $module_name, $user_info, $module_upload;
-
-    $userid = (int) $userid;
-    $sql = 'SELECT group_id, username, first_name, last_name, gender, email, photo, in_groups, idsite, language
-    FROM ' . NV_MOD_TABLE . ' WHERE userid=' . $userid;
-    $row = $db->query($sql)->fetch(3);
-    if (empty($row)) {
-        return 0;
-    }
-
-    [$group_id, $username, $first_name, $last_name, $gender, $email, $photo, $in_groups, $idsite, $lang] = $row;
-
-    if ($global_config['idsite'] > 0 and $idsite != $global_config['idsite']) {
-        return 0;
-    }
-
-    $query = $db->query('SELECT COUNT(*) FROM ' . NV_MOD_TABLE . '_groups_users WHERE group_id IN (1,2,3) AND userid=' . $userid);
-    if ($query->fetchColumn()) {
-        return 0;
-    }
-
-    $result = $db->exec('DELETE FROM ' . NV_MOD_TABLE . ' WHERE userid=' . $userid);
-    if (!$result) {
-        return 0;
-    }
-
-    $in_groups = array_map('intval', explode(',', $in_groups));
-
-    $db->query('UPDATE ' . NV_MOD_TABLE . '_groups SET numbers = numbers-1 WHERE group_id IN (SELECT group_id FROM ' . NV_MOD_TABLE . '_groups_users WHERE userid=' . $userid . ' AND approved = 1)');
-    $db->query('UPDATE ' . NV_MOD_TABLE . '_groups SET numbers = numbers-1 WHERE group_id=' . (($group_id == 7 or in_array(7, $in_groups, true)) ? 7 : 4));
-    $db->query('DELETE FROM ' . NV_MOD_TABLE . '_groups_users WHERE userid=' . $userid);
-    $db->query('DELETE FROM ' . NV_MOD_TABLE . '_openid WHERE userid=' . $userid);
-    $db->query('DELETE FROM ' . NV_MOD_TABLE . '_info WHERE userid=' . $userid);
-    $db->query('DELETE FROM ' . NV_MOD_TABLE . '_passkey WHERE userid=' . $userid);
-    $db->query('DELETE FROM ' . NV_MOD_TABLE . '_deleted WHERE userid=' . $userid);
-    $db->query('DELETE FROM ' . NV_MOD_TABLE . '_consent_log WHERE userid=' . $userid);
-
-    nv_insert_logs(NV_LANG_DATA, $module_name, 'log_del_user', 'userid ' . $userid, $user_info['userid']);
-
-    if (!empty($photo) and nv_is_file(NV_ROOTDIR . '/' . $photo, SYSTEM_UPLOADS_DIR . '/' . $module_upload)) {
-        @nv_deletefile(NV_ROOTDIR . '/' . $photo);
-    }
-
-    // Gửi email thông báo xóa tài khoản
-    if (empty($lang)) {
-        $lang = NV_LANG_INTERFACE;
-    }
-    $send_data = [[
-        'to' => $email,
-        'data' => [
-            'first_name' => $first_name,
-            'last_name' => $last_name,
-            'username' => $username,
-            'email' => $email,
-            'gender' => $gender,
-            'lang' => $lang
-        ]
-    ]];
-    nv_sendmail_template_async([$module_name, Emails::USER_DELETE], $send_data, $lang);
-
-    /**
-     * @hook user_delete Sau khi xóa một tài khoản thành viên
-     * Gọi khi xóa thành viên trong module users và khi xóa quản trị kèm xóa tài khoản
-     * @param int $userid ID tài khoản đã xóa
-     * @param array $row Dữ liệu tài khoản trước khi xóa
-     */
-    nv_apply_hook($module_name, 'user_delete', [$userid, $row]);
-
-    return $userid;
-}
-
-/**
  * opidr_login()
  *
  * @param array $openid_info
@@ -503,73 +421,6 @@ if (
     }
 
     nv_redirect_location($sso_reset, 307);
-}
-
-$group_id = 0;
-// Xử lý cho trường hợp trưởng nhóm tạo và sửa thông tin tài khoản nhóm mình quản lý
-if (defined('NV_IS_USER') and isset($array_op[1]) and ($array_op[0] == 'register' or $array_op[0] == 'editinfo')) {
-    $sql = 'SELECT g.group_id, d.title, g.config FROM ' . NV_MOD_TABLE . '_groups g
-    LEFT JOIN ' . NV_MOD_TABLE . "_groups_detail d ON ( g.group_id = d.group_id AND d.lang='" . NV_LANG_DATA . "' )";
-    $_query = $db->query($sql);
-    $group_lists = [];
-    while ($_row = $_query->fetch()) {
-        $group_lists[$_row['group_id']] = $_row;
-    }
-    $_query->closeCursor();
-
-    /*
-     * Trường hợp trưởng nhóm truy cập sửa thông tin member thì $array_op[1]= group_id
-     * ngoài trường hợp này thì $array_op[1] có thể là các string loại chỉnh sửa của thành viên thông thường
-     */
-    if (isset($group_lists[$array_op[1]])) {
-        $sql = 'SELECT group_id FROM ' . NV_MOD_TABLE . '_groups_users WHERE group_id = ' . $array_op[1] . '
-        AND userid = ' . $user_info['userid'] . ' AND is_leader = 1';
-        $result = $db->query($sql);
-        $row = $result->fetch();
-
-        if (!empty($row)) {
-            $group = $group_lists[$row['group_id']];
-            $group['config'] = unserialize($group['config'], NV_UNSERIALIZE_SAFE);
-
-            if ($group['config']['access_addus'] and $array_op[0] == 'register') {
-                // Trưởng nhóm tạo tài khoản
-                $op = 'register';
-                $module_info['funcs'][$op] = $sys_mods[$module_name]['funcs'][$op];
-                $group_id = $row['group_id'];
-                define('ACCESS_ADDUS', $group['config']['access_addus']);
-            } elseif ($group['config']['access_editus'] and $array_op[0] == 'editinfo' and !empty($array_op[2]) and is_numeric($array_op[2])) {
-                // Trưởng nhóm sửa tài khoản trong nhóm mình
-                $group_id = $row['group_id'];
-
-                $result = $db->query('SELECT group_id FROM ' . NV_MOD_TABLE . '_groups_users
-                WHERE group_id = ' . $group_id . ' AND userid = ' . intval($array_op[2]) . ' AND is_leader = 0');
-                $row = $result->fetch();
-
-                /*
-                 * Không cho trưởng nhóm sửa tài khoản quản trị
-                 * và tài khoản còn thuộc nhóm tùy chỉnh khác (nhóm của trưởng nhóm khác)
-                 */
-                if (!empty($row)) {
-                    $is_protected = $db->query('SELECT COUNT(*) FROM ' . NV_AUTHORS_GLOBALTABLE . ' WHERE admin_id = ' . intval($array_op[2]))->fetchColumn();
-                    $is_protected = $is_protected ?: $db->query('SELECT COUNT(*) FROM ' . NV_MOD_TABLE . '_groups_users
-                    WHERE userid = ' . intval($array_op[2]) . ' AND (group_id IN (1,2,3) OR (group_id >= 10 AND group_id != ' . $group_id . '))')->fetchColumn();
-                    if ($is_protected) {
-                        $row = [];
-                    }
-                }
-
-                if (!empty($row)) {
-                    // Nếu tài khoản nằm trong nhóm đó thì được quyền sửa
-                    $userid = intval($array_op[2]);
-
-                    if ($group['config']['access_passus']) {
-                        define('ACCESS_PASSUS', $group['config']['access_passus']);
-                    }
-                    define('ACCESS_EDITUS', $group['config']['access_editus']);
-                }
-            }
-        }
-    }
 }
 
 // Upload file vào thư mục tmp
@@ -773,19 +624,6 @@ if ($nv_Request->isset_request('userfile', 'get')) {
         }
 
         $uid = $user_info['userid'];
-        if ($nv_Request->isset_request('userid', 'get')) {
-            $_user_id = $nv_Request->get_int('userid', 'get', 0);
-            if (!empty($_user_id) and $_user_id != $user_info['userid']) {
-                if ($nv_Request->isset_request('groupid', 'get')) {
-                    $groupid = $nv_Request->get_int('groupid', 'get', 0);
-                    if ($db->query('SELECT COUNT(*) FROM ' . NV_MOD_TABLE . '_groups_users WHERE group_id = ' . $groupid . ' AND userid = ' . $user_info['userid'] . ' AND is_leader = 1')->fetchColumn()) {
-                        if ($db->query('SELECT COUNT(*) FROM ' . NV_MOD_TABLE . '_groups_users WHERE group_id = ' . $groupid . ' and userid = ' . $_user_id . ' and is_leader = 0')->fetchColumn()) {
-                            $uid = $_user_id;
-                        }
-                    }
-                }
-            }
-        }
         $values = $db->query('SELECT ' . $field . ' FROM ' . NV_MOD_TABLE . '_info WHERE userid = ' . $uid)->fetchColumn();
         $values = !empty($values) ? array_map('trim', explode(',', $values)) : [];
         if (empty($values) or !in_array($userfile, $values, true)) {
