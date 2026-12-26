@@ -251,9 +251,9 @@
             'dev_requirement' => false,
         ),
         'spomky-labs/pki-framework' => array(
-            'pretty_version' => '1.6.4',
-            'version' => '1.6.4.0',
-            'reference' => '7768557b0dfce77f4be5fa45085fedf195b3b589',
+            'pretty_version' => '1.7.0',
+            'version' => '1.7.0.0',
+            'reference' => '1b1f82dcc32c7d88257d73262899748160bbf135',
             'type' => 'library',
             'install_path' => __DIR__ . '/../spomky-labs/pki-framework',
             'aliases' => array(),
