@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 5.0.00
+- Improve the marker replacement in class XTemplate. Thanks Yanchon918s from GitHub @Yanchon918s
 - Improve the HTML attribute handling in class Sanitizer and the display of messages and replies in the Contact admin area. Thanks ranj3et from GitHub @ranj3et
 - Users module: the registration form no longer accepts values for custom fields that are not shown at registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - Users module: improve the verification code handling for email change, password recovery, account activation and OAuth registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
