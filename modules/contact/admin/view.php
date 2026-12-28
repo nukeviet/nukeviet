@@ -90,6 +90,8 @@ $part_row_title = '<a href="' . NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIAB
 $row['part_row_title'] = $part_row_title;
 $row['url_back'] = NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name;
 
+$row['content'] = nv_contact_isolate_html($row['content']);
+
 $xtpl->assign('DATA', $row);
 
 if (!empty($row['sender_phone'])) {
@@ -106,16 +108,16 @@ $xtpl->assign('URL_FORWARD', NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE 
 
 if ($row['is_reply'] >= 1) {
     $result = $db->query('SELECT * FROM ' . NV_PREFIXLANG . '_' . $module_data . '_reply WHERE id=' . $id);
-    while ($row = $result->fetch()) {
-        $sql = 'SELECT t2.username as admin_login, t2.email as admin_email, t2.first_name, t2.last_name FROM ' . NV_AUTHORS_GLOBALTABLE . ' t1 INNER JOIN ' . NV_USERS_GLOBALTABLE . ' t2 ON t1.admin_id = t2.userid WHERE t1.admin_id=' . (int) ($row['reply_aid']);
+    while ($reply = $result->fetch()) {
+        $sql = 'SELECT t2.username as admin_login, t2.email as admin_email, t2.first_name, t2.last_name FROM ' . NV_AUTHORS_GLOBALTABLE . ' t1 INNER JOIN ' . NV_USERS_GLOBALTABLE . ' t2 ON t1.admin_id = t2.userid WHERE t1.admin_id=' . (int) ($reply['reply_aid']);
         $adm_row = $db->query($sql)->fetch();
         $reply_name = nv_show_name_user($adm_row['first_name'], $adm_row['last_name'], $adm_row['admin_login']);
-        $reply_name = '<a href="' . NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=authors&amp;id=' . (int) ($row['reply_aid']) . '">' . $reply_name . '</a>';
+        $reply_name = '<a href="' . NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=authors&amp;id=' . (int) ($reply['reply_aid']) . '">' . $reply_name . '</a>';
 
         $adm_row['reply_name'] = $reply_name;
-        $adm_row['reply_time'] = nv_date('H:i d/m/Y', $row['reply_time']);
+        $adm_row['reply_time'] = nv_date('H:i d/m/Y', $reply['reply_time']);
         $adm_row['sender_name'] = $sender_name;
-        $adm_row['reply_content'] = $row['reply_content'];
+        $adm_row['reply_content'] = nv_contact_isolate_html($reply['reply_content']);
 
         $xtpl->assign('REPLY', $adm_row);
 

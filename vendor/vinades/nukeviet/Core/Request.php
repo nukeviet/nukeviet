@@ -785,7 +785,7 @@ class Request
         $value = preg_replace('/([\x00-\x08][\x0b-\x0c][\x0e-\x20])/', '', $value);
         $value = preg_replace('/%u0([a-z0-9]{3})/i', '&#x\\1;', $value);
         $value = preg_replace('/%([a-z0-9]{2})/i', '&#x\\1;', $value);
-        $value = str_ireplace(['&#x53;&#x43;&#x52;&#x49;&#x50;&#x54;', '&#x26;&#x23;&#x78;&#x36;&#x41;&#x3B;&#x26;&#x23;&#x78;&#x36;&#x31;&#x3B;&#x26;&#x23;&#x78;&#x37;&#x36;&#x3B;&#x26;&#x23;&#x78;&#x36;&#x31;&#x3B;&#x26;&#x23;&#x78;&#x37;&#x33;&#x3B;&#x26;&#x23;&#x78;&#x36;&#x33;&#x3B;&#x26;&#x23;&#x78;&#x37;&#x32;&#x3B;&#x26;&#x23;&#x78;&#x36;&#x39;&#x3B;&#x26;&#x23;&#x78;&#x37;&#x30;&#x3B;&#x26;&#x23;&#x78;&#x37;&#x34;&#x3B;', '/*', '*/', '<!--', '-->', '<!-- -->', '&#x0A;', '&#x0D;', '&#x09;', ''], '', $value);
+        $value = str_ireplace(['/*', '*/', '<!--', '-->', '<!-- -->', '&#x0A;', '&#x0D;', '&#x09;', ''], '', $value);
 
         /*
         * Loại bỏ các hex entity biểu diễn ký tự điều khiển ASCII (U+0000–U+001F),
@@ -812,6 +812,23 @@ class Request
         $search = ['&#60', '&#060', '&#0060', '&#00060', '&#000060', '&#0000060', '&#60;', '&#060;', '&#0060;', '&#00060;', '&#000060;', '&#0000060;', '&#x3c', '&#x03c', '&#x003c', '&#x0003c', '&#x00003c', '&#x000003c', '&#x3c;', '&#x03c;', '&#x003c;', '&#x0003c;', '&#x00003c;', '&#x000003c;', '&#X3c', '&#X03c', '&#X003c', '&#X0003c', '&#X00003c', '&#X000003c', '&#X3c;', '&#X03c;', '&#X003c;', '&#X0003c;', '&#X00003c;', '&#X000003c;', '&#x3C', '&#x03C', '&#x003C', '&#x0003C', '&#x00003C', '&#x000003C', '&#x3C;', '&#x03C;', '&#x003C;', '&#x0003C;', '&#x00003C;', '&#x000003C;', '&#X3C', '&#X03C', '&#X003C', '&#X0003C', '&#X00003C', '&#X000003C', '&#X3C;', '&#X03C;', '&#X003C;', '&#X0003C;', '&#X00003C;', '&#X000003C;', '\x3c', '\x3C', '\u003c', '\u003C'];
 
         return str_ireplace($search, '<', $value);
+    }
+
+    /**
+     * Giải mã HTML entity để dò từ khóa nguy hiểm. Việc giải mã do html_entity_decode() thực hiện,
+     * ở đây chỉ chuẩn hóa trước những entity số mà trình duyệt vẫn đọc được nhưng PHP thì bỏ qua.
+     *
+     * @param string $value
+     * @return string
+     */
+    private function decodeEntitiesLikeBrowser($value)
+    {
+        // Bổ sung dấu ";" còn thiếu cho entity số
+        $value = preg_replace('/&#(x[0-9a-f]+|[0-9]+);?/i', '&#$1;', $value);
+        // Bỏ entity của ký tự điều khiển và khoảng trắng (0-32)
+        $value = preg_replace('/&#(?:x0*(?:1[0-9a-f]|20|[0-9a-f])|0*(?:3[0-2]|[12]?[0-9]));/i', '', $value);
+
+        return html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
@@ -948,7 +965,7 @@ class Request
                     continue;
                 }
 
-                $browserValue = html_entity_decode($attrSubSet[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $browserValue = $this->decodeEntitiesLikeBrowser($attrSubSet[1]);
                 $browserValue = preg_replace('/[\x00-\x20]+/', '', $browserValue);
                 if (preg_match('/(?:javascript|vbscript|livescript|mocha|behaviou?r|expression)\s*:/i', $browserValue)) {
                     continue;
