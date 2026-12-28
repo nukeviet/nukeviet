@@ -207,7 +207,9 @@ class SanitizerClassTest extends \Codeception\Test\Unit
             'giãn cách ký tự' => 'j a v a s c r i p t :alert(1)',
             // Chỉ gỡ dấu chú thích, không gỡ nội dung bên trong: "java/*x*/script" giữ nguyên chữ x
             'dấu chú thích rỗng' => 'java/**/script:alert(1)',
-            'dấu chú thích HTML' => 'java<!---->script:alert(1)'
+            'dấu chú thích HTML' => 'java<!---->script:alert(1)',
+            'entity hex thiếu ; đứng trước chú thích' => 'javascript&#x3a/*0*/alert(1)',
+            'entity decimal thiếu ; đứng trước chú thích' => 'javascript&#58/*0*/alert(1)'
         ];
 
         foreach ($payloads as $label => $payload) {
@@ -233,6 +235,8 @@ class SanitizerClassTest extends \Codeception\Test\Unit
             '&#0000000000106;avascript:alert(1)',
             'java&#13;script:alert(1)',
             'javascript&colon;alert(1)',
+            'javascript&#x3a/*0*/alert(1)',
+            'javascript&#58/*0*/alert(1)',
             'vbscript:msgbox(1)'
         ];
 

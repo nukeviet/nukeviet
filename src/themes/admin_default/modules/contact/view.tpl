@@ -1,3 +1,28 @@
+{*
+    Hiển thị HTML do bên ngoài gửi trong iframe sandbox
+    - Không có allow-scripts: script trong nội dung không chạy, kể cả nội dung đã lưu từ trước
+    - allow-same-origin: để trang cha đo chiều cao, không được dùng chung với allow-scripts
+    - CSP script-src 'none': chặn liên kết javascript: mở ra tab mới (tab mới thoát khỏi sandbox)
+*}
+{function isolate_html html=''}
+{capture assign='srcdoc'}<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <base target="_blank">
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; font: 14px/1.5 Arial, Helvetica, sans-serif; color: var(--text-color); overflow-wrap: break-word; }
+        a { color: var(--link-color); }
+        img, video, iframe { box-sizing: border-box; max-width: 100%; }
+    </style>
+</head>
+<body>{$html}</body>
+</html>{/capture}
+<iframe class="contact-content-isolated" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="{$srcdoc|escape:'html'}"></iframe>
+{/function}
 <div class="row page" data-url="{$smarty.const.NV_BASE_ADMINURL}index.php?{$smarty.const.NV_LANG_VARIABLE}={$smarty.const.NV_LANG_DATA}&amp;{$smarty.const.NV_NAME_VARIABLE}={$MODULE_NAME}" data-id="{$DATA.id}" data-checkss="{$CHECKSS}">
     <div class="col-lg-8 col-xxl-7">
         <div class="card">
@@ -95,9 +120,7 @@
                 </li>
                 <li class="list-group-item">
                     <div class="alert alert-warning contact-content-warning"><i class="fa-solid fa-triangle-exclamation"></i> {$LANG->getModule('content_security_warning')}</div>
-                    <div class="contact-content-isolated" style="min-height:150px">
-                        {$DATA.content}
-                    </div>
+                    {isolate_html html=$DATA.content}
                 </li>
             </ul>
         </div>
@@ -204,7 +227,7 @@
                         </li>
                         {/if}
                         <li class="list-group-item">
-                            {$REPLY.reply_content}
+                            {isolate_html html=$REPLY.reply_content}
                         </li>
                     </ul>
                 </div>

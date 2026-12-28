@@ -224,7 +224,10 @@ class RequestClassTest extends \Codeception\Test\Unit
             'hex 8 số 0' => '&#x000000006a;avascript:',
             'hex 9 số 0 (PoC gốc)' => '&#x0000000006a;avascript:',
             'hex 20 số 0' => '&#x000000000000000000006a;avascript:',
-            'decimal 10 số 0' => '&#0000000000106;avascript:'
+            'decimal 10 số 0' => '&#0000000000106;avascript:',
+            // Dấu ":" là entity thiếu ";", gỡ dấu chú thích trước khi giải mã sẽ làm mất nó
+            'hex dấu hai chấm + chú thích' => 'javascript&#x3a/*0*/',
+            'decimal dấu hai chấm + chú thích' => 'javascript&#58/*0*/'
         ];
 
         foreach ($schemes as $label => $scheme) {

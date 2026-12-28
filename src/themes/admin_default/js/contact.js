@@ -60,13 +60,57 @@ function department_view(url, icon, id = undefined) {
 }
 
 $(function() {
-    // Luôn mở tab mới đối với liên kết trong nội dung liên hệ ngoài site gửi về
-    $('.contact-content-isolated a[href]').each(function() {
-        $(this).attr({
-            target: '_blank',
-            rel: 'noopener noreferrer nofollow',
-            title: this.href
+    // Nội dung liên hệ ngoài site gửi về nằm trong iframe sandbox
+    $('iframe.contact-content-isolated').each(function() {
+        const frame = this;
+
+        const fitHeight = () => {
+            const doc = frame.contentDocument;
+            // Khung đang ẩn (accordion đóng) thì chưa đo được
+            if (!doc || !doc.body || !frame.offsetWidth) {
+                return;
+            }
+            frame.style.height = '0';
+            // Giới hạn chiều cao, nội dung dài hơn thì cuộn trong khung
+            frame.style.height = Math.min(Math.max(doc.documentElement.scrollHeight, 40), 3000) + 'px';
+        };
+
+        // Nền iframe trong suốt, màu chữ và liên kết lấy theo giao diện sáng/tối
+        const syncTheme = () => {
+            const doc = frame.contentDocument;
+            if (!doc || !doc.documentElement) {
+                return;
+            }
+            const css = getComputedStyle(frame);
+            const root = doc.documentElement.style;
+            // color-scheme phải trùng với trang cha thì trình duyệt mới để nền trong suốt
+            root.colorScheme = css.colorScheme;
+            root.setProperty('--text-color', css.color);
+            root.setProperty('--link-color', css.getPropertyValue('--bs-link-color'));
+        };
+
+        const setup = () => {
+            syncTheme();
+            // Luôn mở tab mới đối với liên kết
+            $('a[href], area[href]', frame.contentDocument).each(function() {
+                $(this).attr({
+                    target: '_blank',
+                    rel: 'noopener noreferrer nofollow',
+                    title: this.href
+                });
+            });
+            fitHeight();
+        };
+
+        $(frame).on('load', setup);
+        $(window).on('resize', fitHeight);
+        new MutationObserver(syncTheme).observe(document.documentElement, {
+            attributeFilter: ['data-bs-theme']
         });
+        $(frame).closest('.accordion-collapse').on('shown.bs.collapse', fitHeight);
+        if (frame.contentDocument && frame.contentDocument.readyState === 'complete') {
+            setup();
+        }
     });
 
     $('.view_feedback').on('click', function() {
