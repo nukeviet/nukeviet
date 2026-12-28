@@ -194,13 +194,37 @@ function nv_open_file($_this) {
 }
 
 $(document).ready(function() {
-    // Luôn mở tab mới đối với liên kết trong nội dung liên hệ ngoài site gửi về
-    $('.contact-content-isolated a[href]').each(function() {
-        $(this).attr({
-            target: '_blank',
-            rel: 'noopener noreferrer nofollow',
-            title: this.href
-        });
+    // Nội dung liên hệ ngoài site gửi về nằm trong iframe sandbox
+    $('iframe.contact-content-isolated').each(function() {
+        var frame = this;
+
+        function fitHeight() {
+            var doc = frame.contentDocument;
+            if (!doc || !doc.body) {
+                return;
+            }
+            frame.style.height = '0';
+            // Giới hạn chiều cao, nội dung dài hơn thì cuộn trong khung
+            frame.style.height = Math.min(Math.max(doc.documentElement.scrollHeight, 40), 3000) + 'px';
+        }
+
+        function setup() {
+            // Luôn mở tab mới đối với liên kết
+            $('a[href], area[href]', frame.contentDocument).each(function() {
+                $(this).attr({
+                    target: '_blank',
+                    rel: 'noopener noreferrer nofollow',
+                    title: this.href
+                });
+            });
+            fitHeight();
+        }
+
+        $(frame).on('load', setup);
+        $(window).on('resize', fitHeight);
+        if (frame.contentDocument && frame.contentDocument.readyState === 'complete') {
+            setup();
+        }
     });
 
     $('#departmentid').change(function() {
