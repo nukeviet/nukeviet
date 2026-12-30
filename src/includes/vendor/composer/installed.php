@@ -119,9 +119,9 @@
             'dev_requirement' => false,
         ),
         'phpmailer/phpmailer' => array(
-            'pretty_version' => 'v7.4.1',
-            'version' => '7.4.1.0',
-            'reference' => '4ddb1d8485a4216f8a97beaf185361669c619dc2',
+            'pretty_version' => 'v7.5.3',
+            'version' => '7.5.3.0',
+            'reference' => '8329e383f55ed60ac0b877fcc8d319ac0c7ceb44',
             'type' => 'library',
             'install_path' => __DIR__ . '/../phpmailer/phpmailer',
             'aliases' => array(),
