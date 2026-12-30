@@ -14,13 +14,12 @@
 @import "../../node_modules/bootstrap/scss/functions";
 @import "../../node_modules/bootstrap/scss/variables";
 
-// Cô lập nội dung người gửi nhập để tránh CSS phủ đè giao diện quản trị
+// Iframe sandbox chứa nội dung người gửi nhập
 .contact-content-isolated {
-    position: relative;
-    contain: paint;
-    isolation: isolate;
-    overflow: auto;
-    max-width: 100%;
+    display: block;
+    width: 100%;
+    height: 300px;
+    border: 0;
 }
 
 .contact-content-warning {

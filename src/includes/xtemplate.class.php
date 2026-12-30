@@ -657,9 +657,13 @@ class XTemplate
 
         $var_array = $var_array[1];
 
+        // Gom giá trị của các thẻ rồi thay một lượt ở cuối, tránh giá trị có chứa {TAG} bị thay thế tiếp
+        $replacements = [];
+        $tag_start = str_replace('\\', '', $this->tag_start_delim);
+        $tag_end = str_replace('\\', '', $this->tag_end_delim);
+
         foreach ($var_array as $v) {
-            // Use in regexes later
-            $orig_v = $v;
+            $marker = $tag_start . $v . $tag_end;
 
             // Are there any comments in the tags {tag#a comment for documenting the template}
             $comment = '';
@@ -690,17 +694,7 @@ class XTemplate
                 $nul = (!isset($this->_null_block[$bname2])) ? $this->_null_block[''] : $this->_null_block[$bname2];
 
                 if ($var === '') {
-                    if ($nul == '') {
-                        // -----------------------------------------------------------
-                        // Removed requirement for blocks to be at the start of string
-                        // -----------------------------------------------------------
-                        //                      $copy=preg_replace("/^\s*\{".$v."\}\s*\n*/m","",$copy);
-                        // Now blocks don't need to be at the beginning of a line,
-                        //$copy=preg_replace("/\s*" . $this->tag_start_delim . $v . $this->tag_end_delim . "\s*\n*/m","",$copy);
-                        $copy = preg_replace($this->preg_delimiter . $this->tag_start_delim . $v . $this->tag_end_delim . $this->preg_delimiter . 'm', '', $copy);
-                    } else {
-                        $copy = preg_replace($this->preg_delimiter . $this->tag_start_delim . $v . $this->tag_end_delim . $this->preg_delimiter . 'm', "$nul", $copy);
-                    }
+                    $replacements[$marker] = (string) $nul;
                 } else {
                     //$var = trim($var);
                     switch (true) {
@@ -717,14 +711,7 @@ class XTemplate
                             break;
                     }
 
-                    // SF Bug no. 810773 - thanks anonymous
-                    $var = str_replace('\\', '\\\\', $var);
-                    // Ensure dollars in strings are not evaluated reported by SadGeezer 31/3/04
-                    $var = str_replace('$', '\\$', $var);
-                    // Replaced str_replaces with preg_quote
-                    //$var = preg_quote($var);
-                    $var = str_replace('\\|', '|', $var);
-                    $copy = preg_replace($this->preg_delimiter . $this->tag_start_delim . $v . $this->tag_end_delim . $this->preg_delimiter . 'm', "$var", $copy);
+                    $replacements[$marker] = $var;
 
                     if (preg_match($this->preg_delimiter . "^\n" . $this->preg_delimiter, $copy) and preg_match($this->preg_delimiter . "\n$" . $this->preg_delimiter, $copy)) {
                         $copy = substr($copy, 1, -1);
@@ -845,29 +832,15 @@ class XTemplate
                 $nul = (!isset($this->_null_string[$v])) ? ($this->_null_string['']) : ($this->_null_string[$v]);
                 $var = (!isset($var)) ? $nul : $var;
 
-                // Prevent cast to strings when arrays passed in
-                if (is_string($var)) {
-                    if ($var === '') {
-                        $copy = preg_replace($this->preg_delimiter . $this->tag_start_delim . preg_quote($orig_v) . $this->tag_end_delim . $this->preg_delimiter . 'm', '', $copy);
-                    } else {
-                        //$var = trim($var);
-                        // SF Bug no. 810773 - thanks anonymous
-                        $var = str_replace('\\', '\\\\', $var);
-                        // Ensure dollars in strings are not evaluated reported by SadGeezer 31/3/04
-                        $var = str_replace('$', '\\$', $var);
-                        // Replace str_replaces with preg_quote
-                        //$var = preg_quote($var);
-                        $var = str_replace('\\|', '|', $var);
-                    }
-                }
-
-                $copy = preg_replace($this->preg_delimiter . $this->tag_start_delim . preg_quote($orig_v) . $this->tag_end_delim . $this->preg_delimiter . 'm', "$var", $copy);
+                $replacements[$marker] = "$var";
 
                 if (preg_match($this->preg_delimiter . "^\n" . $this->preg_delimiter, $copy) and preg_match($this->preg_delimiter . "\n$" . $this->preg_delimiter, $copy)) {
                     $copy = substr($copy, 1);
                 }
             }
         }
+
+        $copy = strtr($copy, $replacements);
 
         if (isset($this->parsed_blocks[$bname])) {
             $this->parsed_blocks[$bname] .= $copy;

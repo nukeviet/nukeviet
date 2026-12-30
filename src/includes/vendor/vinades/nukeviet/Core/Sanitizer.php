@@ -209,6 +209,13 @@ class Sanitizer
             return (string) $value;
         }
 
+        /*
+         * Giải mã entity trước tiên, trên đúng chuỗi trình duyệt nhận được. Nếu gỡ ký hiệu chú
+         * thích trước thì "&#x3a/*0" bị ghép thành "&#x3a0", dấu ":" biến mất khỏi bản kiểm tra
+         * trong khi trình duyệt vẫn đọc ra "javascript:".
+         */
+        $value = self::canonicalize($value);
+
         // Cặp ký hiệu chú thích dùng để cắt vụn từ khóa
         $value = str_ireplace(['/*', '*/', '<!--', '-->'], '', $value);
 

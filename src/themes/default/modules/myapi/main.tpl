@@ -149,7 +149,7 @@
                                     <div class="mb-3">
                                         <label class="form-label" for="{$key}-credential_secret"><strong>{$LANG->getModule('api_credential_secret')}</strong></label>
                                         <div class="input-group">
-                                            <input type="text" name="{$key}_secret" id="{$key}-credential_secret" value="{$method.secret|default:''}" class="form-control bg-body-secondary" readonly>
+                                            <input type="text" name="{$key}_secret" id="{$key}-credential_secret" value="" class="form-control bg-body-secondary" readonly>
                                             <button class="btn btn-outline-secondary" type="button" data-bs-toggle="clipboard" data-bs-target="#{$key}-credential_secret" data-bs-title="{$LANG->getModule('value_copied')}" data-bs-placement="left" data-bs-container="body" data-bs-trigger="manual" aria-label="{$LANG->getGlobal('copy')}">
                                                 <i class="fa-solid fa-copy" aria-hidden="true"></i>
                                             </button>

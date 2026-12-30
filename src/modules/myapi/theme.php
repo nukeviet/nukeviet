@@ -56,7 +56,6 @@ function main_theme($type, $roleCount, $roleList, $api_user, $generate_page)
         $methods[$key] = [
             'name' => $name,
             'ident' => $data['ident'] ?? '',
-            'secret' => $data['secret'] ?? '',
             'ips' => $data['ips'] ?? '',
             'not_access_authentication' => empty($api_user[$key])
         ];
