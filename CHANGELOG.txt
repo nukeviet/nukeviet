@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.5.15
+- Language module: improve the language file editing page. Thanks m0nk3ygod from GitHub @m0nk3ygod
 - Fix an endless loop in class Request when filtering malformed script tags, which could keep a PHP process busy until max_execution_time. Thanks m0nk3ygod from GitHub @m0nk3ygod
 - Improve the marker replacement in class XTemplate. Thanks Yanchon918s from GitHub @Yanchon918s
 - Improve the HTML attribute handling in class Request and the display of messages and replies in the Contact admin area. Thanks ranj3et from GitHub @ranj3et
