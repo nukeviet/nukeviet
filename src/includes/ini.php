@@ -51,8 +51,11 @@ function server_info_update($config_ini_file)
     curl_setopt($ch, CURLOPT_HEADER, true);
     curl_setopt($ch, CURLOPT_NOBODY, true);
     curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2_0);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+    if (empty(ini_get('curl.cainfo')) and empty(ini_get('openssl.cafile')) and file_exists(NV_ROOTDIR . '/' . NV_CERTS_DIR . '/cacert.pem')) {
+        curl_setopt($ch, CURLOPT_CAINFO, NV_ROOTDIR . '/' . NV_CERTS_DIR . '/cacert.pem');
+    }
     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
     curl_setopt($ch, CURLOPT_TIMEOUT, 5);
     curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
@@ -67,7 +70,7 @@ function server_info_update($config_ini_file)
                 $key = strtolower(trim($t[0]));
                 $value = trim($t[1]);
                 if (!empty($key) and !in_array($key, $unset, true)) {
-                    $server_headers[] = "'" . addslashes($key) . "' => '" . addslashes($value) . "'";
+                    $server_headers[] = var_export($key, true) . ' => ' . var_export($value, true);
                 }
             } else {
                 if (stripos(strtolower($line), 'http/2') !== false) {
@@ -102,11 +105,15 @@ function server_info_update($config_ini_file)
 
     $contents = file_get_contents($config_ini_file);
     if (!empty($contents)) {
-        $contents = preg_replace('/(\$sys\_info\[\'server\_headers\'\]\s*\=\s*\[)[^\]]*(\]\;)/', '\\1' . $server_headers . '\\2', $contents);
         $contents = preg_replace('/(\$sys\_info\[\'is\_http2\'\]\s*\=\s*)[^\;]+\;/', '\\1' . ($is_http2 ? 'true' : 'false') . ';', $contents);
         $contents = preg_replace('/(\$sys\_info\[\'http\_only\'\]\s*\=\s*)[^\;]+\;/', '\\1' . ($http_only ? 'true' : 'false') . ';', $contents);
         $contents = preg_replace('/(\$sys\_info\[\'https\_only\'\]\s*\=\s*)[^\;]+\;/', '\\1' . ($https_only ? 'true' : 'false') . ';', $contents);
         $contents = preg_replace('/(\$serverInfoUpdated\s*\=\s*)[^\;]+\;/', '\\1true;', $contents);
+
+        // Chèn sau cùng và dùng callback để giữ nguyên giá trị header
+        $contents = preg_replace_callback('/(\$sys\_info\[\'server\_headers\'\]\s*\=\s*\[)[^\]]*(\]\;)/', function ($matches) use ($server_headers) {
+            return $matches[1] . $server_headers . $matches[2];
+        }, $contents);
 
         @file_put_contents($config_ini_file, $contents, LOCK_EX);
     }

@@ -98,9 +98,12 @@ if (!isset($_SERVER['HTTPS']) or $_SERVER['HTTPS'] != 'on') {
     unset($html_headers['Strict-Transport-Security']);
 }
 
+// Các header bảo mật luôn được gửi, không phụ thuộc vào server_headers đã lưu trong cache
+$security_headers = ['x-frame-options', 'content-security-policy', 'referrer-policy', 'permissions-policy', 'feature-policy', 'strict-transport-security', 'x-content-type-options', 'x-xss-protection'];
+
 foreach ($html_headers as $key => $value) {
     $_key = strtolower($key);
-    if (!isset($sys_info['server_headers'][$_key])) {
+    if (in_array($_key, $security_headers, true) or !isset($sys_info['server_headers'][$_key])) {
         if (!is_array($value)) {
             $value = [$value];
         }
