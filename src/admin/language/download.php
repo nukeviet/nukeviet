@@ -14,73 +14,75 @@ if (!defined('NV_IS_FILE_LANG')) {
 }
 
 $dirlang = $nv_Request->get_title('dirlang', 'get', '');
+if (!preg_match('/^([a-z]{2})$/', $dirlang) or !isset($language_array[$dirlang])) {
+    nv_redirect_location(NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name);
+}
+
 $page_title = $language_array[$dirlang]['name'] . ': ' . $nv_Lang->getModule('nv_admin_read');
 
 if (csrf_check($nv_Request->get_string('checkss', 'get'), $admin_info['admin_id'] . '_' . $module_name . '_downloadallfile')) {
-    if (preg_match('/^([a-z]{2})$/', $dirlang)) {
-        $allowfolder = [];
-        $dirs = nv_scandir(NV_ROOTDIR . '/modules', $global_config['check_module']);
-        $err = 0;
+    $allowfolder = [];
+    $dirs = nv_scandir(NV_ROOTDIR . '/modules', $global_config['check_module']);
+    $err = 0;
 
-        foreach ($dirs as $module) {
-            // Lang module site
-            if (file_exists(NV_ROOTDIR . '/modules/' . $module . '/language/' . $dirlang . '.php')) {
-                $allowfolder[] = NV_ROOTDIR . '/modules/' . $module . '/language/' . $dirlang . '.php';
-            }
-
-            // Lang data sample
-            if (file_exists(NV_ROOTDIR . '/modules/' . $module . '/language/data_' . $dirlang . '.php')) {
-                $allowfolder[] = NV_ROOTDIR . '/modules/' . $module . '/language/data_' . $dirlang . '.php';
-            }
+    foreach ($dirs as $module) {
+        // Lang module site
+        if (file_exists(NV_ROOTDIR . '/modules/' . $module . '/language/' . $dirlang . '.php')) {
+            $allowfolder[] = NV_ROOTDIR . '/modules/' . $module . '/language/' . $dirlang . '.php';
         }
 
-        if (is_dir(NV_ROOTDIR . '/includes/language/' . $dirlang)) {
-            $allowfolder[] = NV_ROOTDIR . '/includes/language/' . $dirlang;
+        // Lang data sample
+        if (file_exists(NV_ROOTDIR . '/modules/' . $module . '/language/data_' . $dirlang . '.php')) {
+            $allowfolder[] = NV_ROOTDIR . '/modules/' . $module . '/language/data_' . $dirlang . '.php';
         }
-
-        //package js language
-        if (file_exists(NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/' . $dirlang . '.js')) {
-            $allowfolder[] = NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/' . $dirlang . '.js';
-        } elseif (file_exists(NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/en.js')) {
-            $allowfolder[] = NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/en.js';
-        }
-
-        $pattern_lang_js = '/[a-zA-Z0-9\-\_\.]+\-' . $dirlang . '\.js$/';
-        $array_lang_js = nv_scandir(NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language', $pattern_lang_js);
-
-        if (!empty($array_lang_js)) {
-            foreach ($array_lang_js as $fjs) {
-                $allowfolder[] = NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/' . $fjs;
-            }
-        }
-
-        // Lang theme default
-        if (file_exists(NV_ROOTDIR . '/themes/default/language/' . $dirlang . '.php')) {
-            $allowfolder[] = NV_ROOTDIR . '/themes/default/language/' . $dirlang . '.php';
-        }
-
-        //package samples data
-        if (file_exists(NV_ROOTDIR . '/install/data_' . $dirlang . '.php')) {
-            $allowfolder[] = NV_ROOTDIR . '/install/data_' . $dirlang . '.php';
-        } elseif (file_exists(NV_ROOTDIR . '/install/data_en.php')) {
-            $allowfolder[] = NV_ROOTDIR . '/install/data_en.php';
-        }
-
-        $file_src = NV_ROOTDIR . '/' . NV_TEMP_DIR . '/' . NV_TEMPNAM_PREFIX . $dirlang . '.zip';
-        if (file_exists($file_src)) {
-            unlink($file_src);
-        }
-
-        //Zip file
-        $zip = new PclZip($file_src);
-        $zip->create($allowfolder, PCLZIP_OPT_REMOVE_PATH, NV_ROOTDIR);
-
-        //Download file
-        $file_basename = 'Language_' . $dirlang . '.zip';
-        $download = new NukeViet\Files\Download($file_src, NV_ROOTDIR . '/' . NV_TEMP_DIR, $file_basename);
-        $download->download_file();
-        exit();
     }
+
+    if (is_dir(NV_ROOTDIR . '/includes/language/' . $dirlang)) {
+        $allowfolder[] = NV_ROOTDIR . '/includes/language/' . $dirlang;
+    }
+
+    //package js language
+    if (file_exists(NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/' . $dirlang . '.js')) {
+        $allowfolder[] = NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/' . $dirlang . '.js';
+    } elseif (file_exists(NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/en.js')) {
+        $allowfolder[] = NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/en.js';
+    }
+
+    $pattern_lang_js = '/[a-zA-Z0-9\-\_\.]+\-' . $dirlang . '\.js$/';
+    $array_lang_js = nv_scandir(NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language', $pattern_lang_js);
+
+    if (!empty($array_lang_js)) {
+        foreach ($array_lang_js as $fjs) {
+            $allowfolder[] = NV_ROOTDIR . '/' . NV_ASSETS_DIR . '/js/language/' . $fjs;
+        }
+    }
+
+    // Lang theme default
+    if (file_exists(NV_ROOTDIR . '/themes/default/language/' . $dirlang . '.php')) {
+        $allowfolder[] = NV_ROOTDIR . '/themes/default/language/' . $dirlang . '.php';
+    }
+
+    //package samples data
+    if (file_exists(NV_ROOTDIR . '/install/data_' . $dirlang . '.php')) {
+        $allowfolder[] = NV_ROOTDIR . '/install/data_' . $dirlang . '.php';
+    } elseif (file_exists(NV_ROOTDIR . '/install/data_en.php')) {
+        $allowfolder[] = NV_ROOTDIR . '/install/data_en.php';
+    }
+
+    $file_src = NV_ROOTDIR . '/' . NV_TEMP_DIR . '/' . NV_TEMPNAM_PREFIX . $dirlang . '.zip';
+    if (file_exists($file_src)) {
+        unlink($file_src);
+    }
+
+    //Zip file
+    $zip = new PclZip($file_src);
+    $zip->create($allowfolder, PCLZIP_OPT_REMOVE_PATH, NV_ROOTDIR);
+
+    //Download file
+    $file_basename = 'Language_' . $dirlang . '.zip';
+    $download = new NukeViet\Files\Download($file_src, NV_ROOTDIR . '/' . NV_TEMP_DIR, $file_basename);
+    $download->download_file();
+    exit();
 } else {
     throw new \NukeViet\Http\HttpException('error checkss', 403);
 }

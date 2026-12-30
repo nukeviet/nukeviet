@@ -17,9 +17,16 @@ $select_options = [];
 $contents = '';
 
 $dirlang = $nv_Request->get_title('dirlang', 'get', '');
-if (empty($dirlang) or !isset($language_array[$dirlang])) {
+if (!preg_match('/^([a-z]{2})$/', $dirlang) or !isset($language_array[$dirlang])) {
     nv_redirect_location(NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name . '&' . NV_OP_VARIABLE . '=interface');
 }
+
+// Ngôn ngữ chưa được đọc vào CSDL thì chưa có cột tương ứng để sửa
+$columns_array = $db->columns_array(NV_LANGUAGE_GLOBALTABLE . '_file');
+if (!isset($columns_array['author_' . $dirlang])) {
+    nv_redirect_location(NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name . '&' . NV_OP_VARIABLE . '=interface', 302);
+}
+
 $idfile = $nv_Request->get_int('idfile', 'get', 0);
 $module = '';
 if (!empty($idfile)) {

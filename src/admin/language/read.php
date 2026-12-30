@@ -194,9 +194,16 @@ function nv_admin_read_lang($dirlang, $module, $admin_file = 1)
 }
 
 $dirlang = $nv_Request->get_title('dirlang', 'get', '');
+if (!preg_match('/^([a-z]{2})$/', $dirlang) or !isset($language_array[$dirlang])) {
+    nv_jsonOutput([
+        'success' => 0,
+        'text' => 'Wrong request data!!!'
+    ]);
+}
+
 $page_title = $language_array[$dirlang]['name'] . ': ' . $nv_Lang->getModule('nv_admin_read');
 
-if (csrf_check($nv_Request->get_string('checkss', 'get'), $admin_info['admin_id'] . '_' . $module_name . '_readallfile') and preg_match('/^([a-z]{2})$/', $dirlang) and is_dir(NV_ROOTDIR . '/includes/language/' . $dirlang)) {
+if (csrf_check($nv_Request->get_string('checkss', 'get'), $admin_info['admin_id'] . '_' . $module_name . '_readallfile') and is_dir(NV_ROOTDIR . '/includes/language/' . $dirlang)) {
     $array_filename = [];
 
     nv_admin_add_field_lang($dirlang);
