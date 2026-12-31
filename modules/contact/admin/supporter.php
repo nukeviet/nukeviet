@@ -14,9 +14,13 @@ if (!defined('NV_IS_FILE_ADMIN')) {
 }
 
 // change status
-if ($nv_Request->isset_request('change_status', 'post, get')) {
-    $id = $nv_Request->get_int('id', 'post, get', 0);
+if ($nv_Request->isset_request('change_status', 'post')) {
+    $id = $nv_Request->get_int('id', 'post', 0);
     $content = 'NO_' . $id;
+
+    if (!csrf_check($nv_Request->get_string('checkss', 'post', ''), 'contact_supporter_status')) {
+        nv_htmlOutput($content);
+    }
 
     nv_insert_logs(NV_LANG_DATA, $module_name, 'LOG_STATUS_SUPPORTER', 'ID: ' . $id, $admin_info['userid']);
 
@@ -138,6 +142,7 @@ $xtpl->assign('MODULE_NAME', $module_name);
 $xtpl->assign('MODULE_UPLOAD', $module_upload);
 $xtpl->assign('OP', $op);
 $xtpl->assign('ROW', $row);
+$xtpl->assign('STATUS_CHECKSS', csrf_create('contact_supporter_status'));
 $xtpl->assign('URL_ADD_SUPPORTER', NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=supporter-content&departmentid=' . $departmentid);
 
 $base_url = NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=' . $module_name . '&amp;' . NV_OP_VARIABLE . '=' . $op;
