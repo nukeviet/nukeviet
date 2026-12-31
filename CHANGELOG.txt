@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.6.04
+- Comment module: improve the display of commenters' email. Thanks Thien Nguyen from WhiteHub @tk3nx
 - Users module: improve the request handling of the pending account activation by group leaders. Thanks Thien Nguyen from WhiteHub @tk3nx
 - Improve the request handling of the menu reload, news tag deletion, plugin order and contact supporter status actions in the admin area (custom admin themes that override the related templates or JS files need to be updated accordingly). Thanks Thien Nguyen from WhiteHub @tk3nx
 - Improve the server info detection and always send the security headers managed by NukeViet. Thanks Jace from GitHub @manus-use
