@@ -92,8 +92,8 @@ if ($nv_Request->isset_request('gid, getuserid', 'post, get')) {
     }
 
     // Kich hoat thanh vien
-    if ($nv_Request->isset_request('act', 'get, post')) {
-        $userid = $nv_Request->get_int('userid', 'get, post', 0);
+    if ($nv_Request->isset_request('act', 'post')) {
+        $userid = $nv_Request->get_int('userid', 'post', 0);
 
         $sql = 'SELECT * FROM ' . NV_MOD_TABLE . '_reg WHERE userid=' . $userid;
         $row = $db->query($sql)->fetch();
