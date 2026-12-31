@@ -68,11 +68,15 @@ if ($nv_Request->isset_request('dpid', 'get')) {
         }
     }
     nv_redirect_location(NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name . '&' . NV_OP_VARIABLE . '=' . $op . '&rand=' . nv_genpass());
-} elseif ($nv_Request->isset_request('pid', 'get') and $nv_Request->isset_request('weight', 'get')) {
-    $pid = $nv_Request->get_int('pid', 'get');
+} elseif ($nv_Request->isset_request('pid', 'post') and $nv_Request->isset_request('weight', 'post')) {
+    if (!hash_equals($checkss, $nv_Request->get_string('checkss', 'post', ''))) {
+        nv_htmlOutput('Security check failed!!!');
+    }
+
+    $pid = $nv_Request->get_int('pid', 'post');
     $row = $db->query('SELECT * FROM ' . $db_config['prefix'] . '_plugin WHERE pid=' . $pid)->fetch();
     if (!empty($row)) {
-        $new = $nv_Request->get_int('weight', 'get');
+        $new = $nv_Request->get_int('weight', 'post');
 
         $weight = 0;
         $_query = $db->query('SELECT pid FROM ' . $db_config['prefix'] . '_plugin WHERE plugin_area=' . $row['plugin_area'] . ' AND pid != ' . $pid . ' ORDER BY weight ASC');
@@ -89,7 +93,7 @@ if ($nv_Request->isset_request('dpid', 'get')) {
 
         nv_save_file_config_global();
     }
-    nv_redirect_location(NV_BASE_ADMINURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&' . NV_NAME_VARIABLE . '=' . $module_name . '&' . NV_OP_VARIABLE . '=' . $op . '&rand=' . nv_genpass());
+    nv_htmlOutput('OK');
 }
 
 $xtpl = new XTemplate($op . '.tpl', NV_ROOTDIR . '/themes/' . $global_config['module_theme'] . '/modules/' . $module_file);

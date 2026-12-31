@@ -13,20 +13,25 @@ if (!defined('NV_IS_FILE_ADMIN')) {
     exit('Stop!!!');
 }
 
-if ($nv_Request->isset_request('reload', 'post,get')) {
-    $id = $nv_Request->get_int('id', 'post,get', 0);
-    $mid = $nv_Request->get_int('mid', 'post,get', 0);
+if ($nv_Request->isset_request('reload', 'post')) {
+    if (!csrf_check($nv_Request->get_string('checkss', 'post', ''), 'menu_reload')) {
+        exit('NO_' . $lang_module['action_menu_reload_none_success']);
+    }
+
+    $id = $nv_Request->get_int('id', 'post', 0);
     $array_sub_id = [];
 
-    $rows = $db->query('SELECT id, parentid, module_name, lev, subitem FROM ' . NV_PREFIXLANG . '_' . $module_data . '_rows WHERE id=' . $id)->fetch();
+    $rows = $db->query('SELECT id, mid, parentid, module_name, lev, subitem FROM ' . NV_PREFIXLANG . '_' . $module_data . '_rows WHERE id=' . $id)->fetch();
 
+    // Chỉ nạp lại được menu thuộc về một module đang tồn tại
+    if (empty($rows) or !isset($site_mods[$rows['module_name']])) {
+        exit('NO_' . $lang_module['action_menu_reload_none_success']);
+    }
+
+    $mid = (int) $rows['mid'];
     $mod_name = $rows['module_name'];
     $mod_data = $site_mods[$rows['module_name']]['module_data'];
     $mod_file = $site_mods[$rows['module_name']]['module_file'];
-
-    if (empty($rows)) {
-        exit('NO_' . $lang_module['action_menu_reload_none_success']);
-    }
 
     // Xoa menu cu
     if (!empty($rows['subitem'])) {
@@ -462,6 +467,7 @@ if (!empty($post['image']) and file_exists(NV_UPLOADS_REAL_DIR . '/' . $module_u
 
 $xtpl->assign('DATA', $post);
 $xtpl->assign('UPLOAD_CURRENT', NV_UPLOADS_DIR . '/' . $module_upload);
+$xtpl->assign('RELOAD_CHECKSS', csrf_create('menu_reload'));
 
 if (!empty($arr_table)) {
     foreach ($arr_table as $rows) {

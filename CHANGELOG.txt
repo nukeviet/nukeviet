@@ -1,6 +1,7 @@
 CHANGE LOG: NUKEVIET CMS
 http://nukeviet.vn
 NUKEVIET 4.5.15
+- Improve the request handling of the menu reload, news tag deletion and plugin order actions in the admin area (custom admin themes that override the related templates or JS files need to be updated accordingly). Thanks Thien Nguyen from WhiteHub @tk3nx
 - Fix pre-auth SSRF via spoofed Host header in set_ini_file server info request (CVE-2026-94561, CVE-2026-94566). Thanks prat1kz from GitHub @prat1kz
 - Improve the server info detection and always send the security headers managed by NukeViet. Thanks Jace from GitHub @manus-use
 - Language module: improve the language file editing page. Thanks m0nk3ygod from GitHub @m0nk3ygod

@@ -330,9 +330,12 @@ function nv_search_tag(tid) {
     return false;
 }
 
-function nv_del_tags(tid) {
+function nv_del_tags(tid, checkss) {
     if (confirm(nv_is_del_confirm[0])) {
-        $("#module_show_list").html('<p class="text-center"><img src="' + nv_base_siteurl + 'assets/images/load_bar.gif" alt="Waiting..."/></p>').load(script_name + "?" + nv_lang_variable + "=" + nv_lang_data + "&" + nv_name_variable + "=" + nv_module_name + "&" + nv_fc_variable + "=tags&del_tid=" + tid + "&num=" + nv_randomPassword(10));
+        $("#module_show_list").html('<p class="text-center"><img src="' + nv_base_siteurl + 'assets/images/load_bar.gif" alt="Waiting..."/></p>').load(script_name + "?" + nv_lang_variable + "=" + nv_lang_data + "&" + nv_name_variable + "=" + nv_module_name + "&" + nv_fc_variable + "=tags&num=" + nv_randomPassword(10), {
+            del_tid: tid,
+            checkss: checkss
+        });
     }
     return false;
 }

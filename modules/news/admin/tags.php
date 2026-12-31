@@ -70,6 +70,7 @@ function nv_show_tags_list($q = '', $incomplete = false)
     $xtpl->assign('GLANG', $lang_global);
     $xtpl->assign('MODULE_NAME', $module_name);
     $xtpl->assign('OP', $op);
+    $xtpl->assign('DEL_CHECKSS', csrf_create('news_deltag'));
 
     $number = 0;
     while ($row = $sth->fetch()) {
@@ -113,13 +114,17 @@ if (!empty($del_listid) and NV_CHECK_SESSION == $checkss) {
     $db->query('DELETE FROM ' . NV_PREFIXLANG . '_' . $module_data . '_tags_id WHERE tid IN (' . implode(',', $del_listid) . ')');
 }
 
-if ($nv_Request->isset_request('del_tid', 'get')) {
-    $tid = $nv_Request->get_int('del_tid', 'get', 0);
-    if ($tid) {
+if ($nv_Request->isset_request('del_tid', 'post')) {
+    $tid = $nv_Request->get_int('del_tid', 'post', 0);
+    $is_valid = csrf_check($nv_Request->get_string('checkss', 'post', ''), 'news_deltag');
+    if ($tid and $is_valid) {
         $db->query('DELETE FROM ' . NV_PREFIXLANG . '_' . $module_data . '_tags WHERE tid=' . $tid);
         $db->query('DELETE FROM ' . NV_PREFIXLANG . '_' . $module_data . '_tags_id WHERE tid=' . $tid);
     }
     include NV_ROOTDIR . '/includes/header.php';
+    if (!$is_valid) {
+        echo '<div class="alert alert-danger">Security check failed!!!</div>';
+    }
     echo nv_show_tags_list();
     include NV_ROOTDIR . '/includes/footer.php';
 } elseif ($nv_Request->isset_request('q', 'get')) {
