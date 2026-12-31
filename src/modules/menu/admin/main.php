@@ -22,19 +22,20 @@ if ($nv_Request->isset_request('reload', 'post')) {
     }
 
     $id = $nv_Request->get_int('id', 'post', 0);
-    $mid = $nv_Request->get_int('mid', 'post', 0);
     $array_sub_id = [];
 
-    $stmt = $db->prepare('SELECT id, parentid, module_name, lev, subitem FROM ' . NV_PREFIXLANG . '_' . $module_data . '_rows WHERE id = :id');
+    $stmt = $db->prepare('SELECT id, mid, parentid, module_name, lev, subitem FROM ' . NV_PREFIXLANG . '_' . $module_data . '_rows WHERE id = :id');
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
     $rows = $stmt->fetch();
     $stmt->closeCursor();
 
-    if (empty($rows)) {
+    // Chỉ nạp lại được menu thuộc về một module đang tồn tại
+    if (empty($rows) or !isset($site_mods[$rows['module_name']])) {
         exit('NO_' . $nv_Lang->getModule('action_menu_reload_none_success'));
     }
 
+    $mid = (int) $rows['mid'];
     $mod_name = $rows['module_name'];
     $mod_data = $site_mods[$rows['module_name']]['module_data'];
     $mod_file = $site_mods[$rows['module_name']]['module_file'];

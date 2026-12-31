@@ -234,7 +234,7 @@ $(function () {
                 icon.removeClass(orig).addClass('fa-spinner fa-spin-pulse');
                 $.post(
                     $('#menulist').attr('action'),
-                    'reload=1&mid=' + $('#menulist').data('mid') + '&id=' + btn.closest('.item').data('id') + '&checkss=' + $('#menulist').data('checkss'),
+                    'reload=1&id=' + btn.closest('.item').data('id') + '&checkss=' + $('#menulist').data('checkss'),
                     function (res) {
                         icon.removeClass('fa-spinner fa-spin-pulse').addClass(orig);
                         location.reload();
