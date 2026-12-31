@@ -299,6 +299,7 @@ $lang_module['security_alert_openid_add1'] = 'OpenID <strong>%s</strong> vừa �
 $lang_module['security_alert_openid_delete'] = 'OpenID <strong>%s</strong> vừa được gỡ khỏi tài khoản <strong>%s</strong> của bạn bởi người trưởng nhóm. Chúng tôi gửi cho bạn email này để thông tin đến bạn.<br /><br /><a href="%s" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Quản lý OpenID</a>';
 $lang_module['security_alert_openid_delete1'] = 'OpenID <strong>%s</strong> vừa được gỡ khỏi tài khoản <strong>%s</strong> của bạn. Chúng tôi gửi cho bạn email này để đảm bảo người thực hiện chính là bạn.<br /><br /><a href="%s" style="font-family:Roboto,RobotoDraft,Helvetica,Arial,sans-serif;line-height:16px;color:#ffffff;font-weight:400;text-decoration:none;font-size:14px;display:inline-block;padding:10px 24px;background-color:#4184f3;border-radius:5px;min-width:90px">Quản lý OpenID</a>';
 $lang_module['openid_not_found'] = 'OpenID chưa được đăng ký';
+$lang_module['openid_connect_2step'] = 'Tài khoản này đã bật xác thực hai bước nên không thể kết nối OpenID tại đây. Vui lòng đăng nhập bằng tên đăng nhập và mật khẩu, sau đó thêm OpenID trong phần quản lý tài khoản.';
 $lang_module['group'] = 'Nhóm';
 $lang_module['no_in_group'] = 'Bạn chưa đăng ký nhóm nào.';
 $lang_module['group_name'] = 'Tên nhóm';

@@ -293,6 +293,7 @@ $lang_module['openid_choose'] = 'Please choose at least one  openID.';
 $lang_module['openid_default'] = 'OpenID can not be deleted because it is being used to log your account';
 $lang_module['openid_added'] = 'New OpenID is added to your account. Please wait a few second';
 $lang_module['openid_not_found'] = 'OpenID not registered';
+$lang_module['openid_connect_2step'] = 'This account has two-step authentication enabled, so OpenID cannot be connected here. Please log in with your username and password, then add the OpenID in your account settings.';
 $lang_module['group'] = 'Group';
 $lang_module['no_in_group'] = 'You have not registered in any group';
 $lang_module['group_name'] = 'Name of group';
