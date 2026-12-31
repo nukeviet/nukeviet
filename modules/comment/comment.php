@@ -67,7 +67,7 @@ function nv_comment_data($module, $area, $id, $page, $sortcomm, $base_url)
 
     if ($num_items) {
         $emailcomm = $module_config[$module]['emailcomm'];
-        $db_slave->select('a.cid, a.pid, a.content, a.attach, a.post_time, a.post_name, a.post_email, a.likes, a.dislikes, b.userid, b.username, b.email, b.first_name, b.last_name, b.photo, b.view_mail')
+        $db_slave->select('a.cid, a.pid, a.content, a.attach, a.post_time, a.post_name, a.post_email, a.likes, a.dislikes, a.userid comment_userid, b.userid, b.username, b.email, b.first_name, b.last_name, b.photo, b.view_mail')
             ->limit($per_page_comment)
             ->offset(($page - 1) * $per_page_comment);
 
@@ -88,7 +88,10 @@ function nv_comment_data($module, $area, $id, $page, $sortcomm, $base_url)
                 $row['post_name'] = $row['first_name'];
             }
             $row['check_like'] = md5($row['cid'] . '_' . NV_CHECK_SESSION);
-            $row['post_email'] = ($emailcomm) ? $row['post_email'] : '';
+            // Ẩn email nếu thành viên không cho hiển thị hoặc tài khoản đã bị xóa
+            if (!$emailcomm or ($row['comment_userid'] > 0 and empty($row['view_mail']))) {
+                $row['post_email'] = '';
+            }
             if (!empty($row['attach'])) {
                 $row['attach'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=comment&amp;' . NV_OP_VARIABLE . '=down&cid=' . $row['cid'] . '&amp;tokend=' . md5($row['cid'] . '_' . NV_CHECK_SESSION);
             }
@@ -137,7 +140,7 @@ function nv_comment_get_reply($cid, $module, $session_id, $sortcomm)
         ->fetchColumn();
     if ($num_items_sub) {
         $emailcomm = $module_config[$module]['emailcomm'];
-        $db_slave->select('a.cid, a.pid, a.content, a.attach, a.post_time, a.post_name, a.post_email, a.likes, a.dislikes, b.userid, b.email, b.first_name, b.last_name, b.photo, b.view_mail');
+        $db_slave->select('a.cid, a.pid, a.content, a.attach, a.post_time, a.post_name, a.post_email, a.likes, a.dislikes, a.userid comment_userid, b.userid, b.email, b.first_name, b.last_name, b.photo, b.view_mail');
 
         if ($sortcomm == 1) {
             $db_slave->order('a.cid ASC');
@@ -149,8 +152,14 @@ function nv_comment_get_reply($cid, $module, $session_id, $sortcomm)
         $result = $db_slave->query($db_slave->sql());
         $comment_list_id_reply = [];
         while ($row = $result->fetch()) {
+            if ($row['userid'] > 0) {
+                $row['post_email'] = $row['email'];
+            }
             $row['check_like'] = md5($row['cid'] . '_' . $session_id);
-            $row['post_email'] = ($emailcomm) ? $row['post_email'] : '';
+            // Ẩn email nếu thành viên không cho hiển thị hoặc tài khoản đã bị xóa
+            if (!$emailcomm or ($row['comment_userid'] > 0 and empty($row['view_mail']))) {
+                $row['post_email'] = '';
+            }
             if (!empty($row['attach'])) {
                 $row['attach'] = NV_BASE_SITEURL . 'index.php?' . NV_LANG_VARIABLE . '=' . NV_LANG_DATA . '&amp;' . NV_NAME_VARIABLE . '=comment&amp;' . NV_OP_VARIABLE . '=down&cid=' . $row['cid'] . '&amp;tokend=' . md5($row['cid'] . '_' . NV_CHECK_SESSION);
             }
