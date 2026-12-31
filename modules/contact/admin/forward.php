@@ -32,7 +32,7 @@ if (defined('NV_EDITOR')) {
 }
 
 $mess_content = $error = '';
-$forward_to = $nv_Request->get_string('email', 'post,get');
+$forward_to = $nv_Request->get_string('email', 'post', '');
 
 if ($nv_Request->get_int('save', 'post') == '1') {
     $mess_content = $nv_Request->get_editor('mess_content', '', NV_ALLOWED_HTML_TAGS);
