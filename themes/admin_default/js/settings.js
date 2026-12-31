@@ -21,8 +21,18 @@ function nv_is_del_cron(cronid, checkss) {
     return false;
 }
 
-function nv_chang_weight(pid) {
-    window.location.href = script_name + '?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&' + nv_fc_variable + '=plugin&pid=' + pid + '&weight=' + $('#weight_' + pid).val();
+function nv_chang_weight(pid, checkss) {
+    var url = script_name + '?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&' + nv_fc_variable + '=plugin';
+    $.post(url + '&nocache=' + new Date().getTime(), {
+        pid: pid,
+        weight: $('#weight_' + pid).val(),
+        checkss: checkss
+    }, function(res) {
+        if (res != 'OK') {
+            alert(res);
+        }
+        window.location.href = url;
+    });
 }
 
 $(document).ready(function() {

@@ -142,9 +142,9 @@ function nv_main_action(oForm, msgnocheck) {
     return false;
 }
 
-function nv_menu_reload(mid, id, parentid, lang_confirm) {
+function nv_menu_reload(mid, id, parentid, lang_confirm, checkss) {
     if (confirm(lang_confirm)) {
-        $.post(script_name + '?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&' + nv_fc_variable + '=rows&nocache=' + new Date().getTime(), 'reload=1&mid=' + mid + '&id=' + id, function(res) {
+        $.post(script_name + '?' + nv_lang_variable + '=' + nv_lang_data + '&' + nv_name_variable + '=' + nv_module_name + '&' + nv_fc_variable + '=rows&nocache=' + new Date().getTime(), 'reload=1&id=' + id + '&checkss=' + checkss, function(res) {
             var r_split = res.split('_');
             alert(r_split[1]);
             if (r_split[0] == 'OK') {

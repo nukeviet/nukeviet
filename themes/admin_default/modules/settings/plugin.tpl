@@ -18,7 +18,7 @@
 				<tr>
 					<td>{DATA.plugin_area}</td>
 					<td class="text-center">
-					<select id="weight_{DATA.pid}" onchange="nv_chang_weight('{DATA.pid}');" class="form-control w100">
+					<select id="weight_{DATA.pid}" onchange="nv_chang_weight('{DATA.pid}', '{CHECKSS}');" class="form-control w100">
 						<!-- BEGIN: weight -->
 						<option value="{WEIGHT}" {WEIGHT_SELECTED}>{WEIGHT}</option>
 						<!-- END: weight -->
