@@ -293,6 +293,7 @@ $lang_module['openid_choose'] = 'Choisissez au moins un OpenID';
 $lang_module['openid_default'] = 'Cet OpenID ne peut pas être supprimé car vous êtes en train de l\'utiliser pour la connexion';
 $lang_module['openid_added'] = 'Nouvel OpenID est ajouté dans votre compte. Attendez pendant quelques secondes';
 $lang_module['openid_not_found'] = 'OpenID non enregistré';
+$lang_module['openid_connect_2step'] = 'La connexion en deux étapes est activée pour ce compte, donc OpenID ne peut pas être connecté ici. Veuillez vous connecter avec votre nom de connexion et votre mot de passe, puis ajouter OpenID dans la gestion de votre compte.';
 $lang_module['group'] = 'Groupe';
 $lang_module['no_in_group'] = 'Vous n\'avez pas enregistré à aucun groupe';
 $lang_module['group_name'] = 'Nom de groupe';

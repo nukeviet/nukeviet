@@ -662,6 +662,18 @@ if (defined('NV_OPENID_ALLOWED') and $nv_Request->isset_request('server', 'get')
                 ]);
             }
 
+            /*
+             * Oauth này chưa gắn với tài khoản nên việc đăng nhập ở đây chỉ dựa vào mật khẩu.
+             * Tài khoản đã bật xác thực hai bước phải đăng nhập thông thường rồi thêm Oauth ở trang quản lý tài khoản.
+             * Kiểm tra này phải đặt sau bước kiểm tra mật khẩu để không làm lộ trạng thái xác thực hai bước
+             */
+            if (!empty($row['active2step'])) {
+                opidr_login([
+                    'status' => 'error',
+                    'mess' => $lang_module['openid_connect_2step']
+                ]);
+            }
+
             validUserLog($row, 1, '');
         }
 
