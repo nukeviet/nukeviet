@@ -4,7 +4,7 @@ NUKEVIET 5.0.00
 - Improve the server info detection and always send the security headers managed by NukeViet. Thanks Jace from GitHub @manus-use
 - Fix an endless loop in class Request when filtering malformed script tags, which could keep a PHP process busy until max_execution_time. Thanks m0nk3ygod from GitHub @m0nk3ygod
 - Improve the marker replacement in class XTemplate. Thanks Yanchon918s from GitHub @Yanchon918s
-- Improve the HTML attribute handling in class Sanitizer and the display of messages and replies in the Contact admin area. Thanks ranj3et from GitHub @ranj3et
+- Improve the HTML attribute handling in class Sanitizer and the display of messages and replies in the Contact admin area. Thanks Ranjeet Kumar Singh from GitHub @ranj3et
 - Users module: the registration form no longer accepts values for custom fields that are not shown at registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - Users module: improve the verification code handling for email change, password recovery, account activation and OAuth registration. Thanks alcyoneus3604 from WhiteHub @alcyoneus3604
 - News module: improve the handling and display of the article source. Thanks Nguyễn Quang Sáng from WhiteHub @sangnq290
